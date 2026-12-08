@@ -1,0 +1,3024 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="handbook">
+  <title>Chương 6: Lập trình Hướng đối tượng (OOP) – Lớp & Đối tượng trong C++</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Handbook) */
+      --background: #ffffff;
+      --surface-container-low: #f3f2f1;
+      --surface-container: #e8e7e5;
+      --surface-container-high: #dbdad9;
+
+      /* Ink */
+      --on-surface: #0b0c0c;
+      --on-surface-variant: #505a5f;
+
+      /* Rules */
+      --outline: #0b0c0c;
+      --outline-variant: #b1b4b6;
+
+      /* Accents */
+      --primary: #162e51;
+      --on-primary: #ffffff;
+      --primary-container: #d2e2f1;
+      --on-primary-container: #0c2d4a;
+      --secondary: #4c2c92;
+      --tertiary: #1a569e;
+      --error: #d4351c;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #1a569e;
+      --data-2: #c75a0a;
+      --data-3: #28a197;
+      --data-4: #4c2c92;
+      --data-context: #b1b4b6;
+
+      /* Fonts */
+      --font-headline: 'Public Sans', sans-serif;
+      --font-body: 'Public Sans', sans-serif;
+      --font-label: 'Public Sans', sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0;
+      --rounded-lg: 0;
+      --rounded-full: 0;
+
+      /* Style effects */
+      --top-index-rule: 6px solid var(--primary);
+      --inset-rule: 5px solid var(--tertiary);
+      --inset-positive: 5px solid var(--positive);
+      --inset-error: 5px solid var(--error);
+      --inset-warning: 5px solid var(--warning);
+      --button-ground: 0 2px 0 #091526;
+      --button-ground-secondary: 0 2px 0 #858686;
+      --focus-yellow: #ffdd00;
+      --focus-ring: 3px solid var(--focus-yellow);
+      --focus-bar: inset 0 0 0 2px var(--on-surface);
+      --focus-underline: 0 -2px var(--focus-yellow), 0 4px var(--on-surface);
+
+      /* Shared semantic & code tokens */
+      --positive: #00703c;
+      --positive-bg: #e6f4ec;
+      --warning: #b54708;
+      --warning-bg: #fef3c7;
+      --error-bg: #fde8e4;
+      --focus: #ffdd00;
+
+      /* Code surface tokens */
+      --code-bg: #0f172a;
+      --code-bar: #1e293b;
+      --code-border: #334155;
+      --code-text: #f8fafc;
+      --code-kw: #7dd3fc;
+      --code-type: #a5f3fc;
+      --code-str: #86efac;
+      --code-num: #fcd34d;
+      --code-cmt: #94a3b8;
+      --code-pre: #f9a8d4;
+
+      /* Narrative Type Scale */
+      --display-size: clamp(2.125rem, 1.4rem + 2.6vw, 3.25rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.4vw, 2.125rem);
+      --subhead-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.4375rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.2vw, 1.15rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1160px;
+      margin: 0 auto;
+      overflow-x: clip;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Top index rule & header */
+    .index-header {
+      border-top: var(--top-index-rule);
+      border-bottom: 1px solid var(--on-surface);
+      padding: var(--space-sm) 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .status-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded-full);
+    }
+    .status-tag--positive {
+      background: var(--positive-bg);
+      color: var(--positive);
+    }
+    .status-tag--warning {
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+
+    .hero-block {
+      padding: var(--space-md) 0 var(--space-lg);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+
+    h1 {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--display-size);
+      line-height: 1.1;
+      letter-spacing: -0.01em;
+      margin: var(--space-sm) 0 var(--space-md);
+      color: var(--on-surface);
+    }
+
+    .lede {
+      font-size: var(--subhead-size);
+      color: var(--on-surface-variant);
+      max-width: 68ch;
+      margin: 0 0 var(--space-lg);
+      line-height: 1.5;
+    }
+
+    /* Quick section index nav */
+    .section-index {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+
+    .index-link-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      background: var(--surface-container-low);
+      border-left: var(--inset-rule);
+      padding: var(--space-md);
+      text-decoration: none;
+      color: var(--on-surface);
+      transition: background-color var(--dur-short) var(--ease-out);
+    }
+    .index-link-card:hover {
+      background: var(--surface-container);
+    }
+    .index-link-card:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: 0;
+      box-shadow: var(--focus-bar);
+      background: var(--focus-yellow);
+    }
+    .index-link-kicker {
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--tertiary);
+    }
+    .index-link-title {
+      font-weight: 700;
+      font-size: 1.0625rem;
+      color: var(--on-surface);
+    }
+    .index-link-meta {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Two-column reading layout for desktop */
+    .lecture-shell {
+      display: grid;
+      grid-template-columns: 240px minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    .side-toc {
+      position: sticky;
+      top: var(--space-lg);
+      border-top: 2px solid var(--on-surface);
+      padding-top: var(--space-md);
+    }
+    .side-toc-title {
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-sm);
+    }
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .toc-group-label {
+      font-weight: 700;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      margin-top: var(--space-sm);
+      padding-top: var(--space-xs);
+      border-top: 1px solid var(--outline-variant);
+    }
+    .toc-list a {
+      display: block;
+      padding: var(--space-xs) var(--space-sm);
+      color: var(--tertiary);
+      text-decoration: none;
+      font-size: 0.9375rem;
+      border-left: 3px solid transparent;
+    }
+    .toc-list a:hover {
+      background: var(--surface-container-low);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .toc-list a.active {
+      border-left-color: var(--primary);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-weight: 700;
+    }
+    .toc-list a:focus-visible {
+      outline: none;
+      background: var(--focus-yellow);
+      color: var(--on-surface);
+      box-shadow: var(--focus-underline);
+    }
+
+    .main-column {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xl);
+    }
+
+    /* Major Part Headers */
+    .part-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xl);
+      padding-top: var(--space-md);
+    }
+
+    .part-header {
+      border-top: var(--top-index-rule);
+      padding-top: var(--space-md);
+      border-bottom: 1px solid var(--on-surface);
+      padding-bottom: var(--space-md);
+    }
+    .part-kicker {
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--tertiary);
+      margin-bottom: var(--space-xs);
+    }
+    h2 {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--headline-size);
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      margin: 0 0 var(--space-sm);
+      color: var(--on-surface);
+    }
+    .part-summary {
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      margin: 0;
+    }
+
+    /* Theory Modules */
+    .theory-module {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      padding-bottom: var(--space-xl);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .theory-module:last-child {
+      border-bottom: none;
+    }
+
+    .step-heading {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 32px;
+      height: 32px;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-weight: 800;
+      font-size: 1rem;
+      margin-top: 2px;
+    }
+    h3 {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--subhead-size);
+      line-height: 1.25;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    h4 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.0625rem;
+      margin: var(--space-sm) 0 var(--space-xs);
+      color: var(--on-surface);
+    }
+
+    .prose {
+      max-width: 68ch;
+      margin: 0;
+    }
+    .prose + .prose {
+      margin-top: var(--space-sm);
+    }
+    ul.clean-list {
+      max-width: 68ch;
+      margin: var(--space-xs) 0;
+      padding-left: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    code.inline {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      background: var(--surface-container-low);
+      padding: 0.1em 0.35em;
+      border: 1px solid var(--outline-variant);
+      color: var(--on-surface);
+    }
+
+    /* Inset callouts */
+    .inset {
+      border-left: var(--inset-rule);
+      background: var(--surface-container-low);
+      padding: var(--space-md) var(--space-lg);
+      max-width: 72ch;
+    }
+    .inset--positive {
+      border-left: var(--inset-positive);
+      background: var(--positive-bg);
+    }
+    .inset--error {
+      border-left: var(--inset-error);
+      background: var(--error-bg);
+    }
+    .inset--warning {
+      border-left: var(--inset-warning);
+      background: var(--warning-bg);
+    }
+    .inset-title {
+      font-weight: 700;
+      margin: 0 0 var(--space-xs);
+      color: var(--on-surface);
+    }
+
+    /* Links */
+    a.text-link {
+      color: var(--tertiary);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1px;
+    }
+    a.text-link:hover {
+      text-decoration-thickness: 3px;
+    }
+    a.text-link:visited {
+      color: var(--secondary);
+    }
+    a.text-link:focus-visible {
+      outline: none;
+      background: var(--focus-yellow);
+      color: var(--on-surface);
+      text-decoration: none;
+      box-shadow: var(--focus-underline);
+    }
+
+    /* Buttons (Handbook grounded) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 1rem;
+      line-height: 1.2;
+      min-height: 44px;
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 0;
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-lg);
+      box-shadow: var(--button-ground);
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--tertiary);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+    .btn:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: 0;
+      box-shadow: var(--focus-bar);
+    }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn--secondary {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      box-shadow: var(--button-ground-secondary);
+      border: 1px solid var(--outline-variant);
+    }
+    .btn--secondary:hover:not(:disabled) {
+      background: var(--surface-container);
+    }
+
+    .btn--danger-outline {
+      background: var(--background);
+      color: var(--error);
+      border: 2px solid var(--error);
+      box-shadow: none;
+    }
+    .btn--danger-outline:hover:not(:disabled) {
+      background: var(--error-bg);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Code blocks */
+    .code-panel {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border: 1px solid var(--code-border);
+      margin: var(--space-sm) 0;
+      overflow: hidden;
+    }
+    .code-panel-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      background: var(--code-bar);
+      padding: var(--space-xs) var(--space-md);
+      border-bottom: 1px solid var(--code-border);
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--code-cmt);
+    }
+    .copy-code-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--code-bg);
+      color: var(--code-text);
+      border: 1px solid var(--code-border);
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 32px;
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .copy-code-btn:hover {
+      background: var(--code-border);
+    }
+    .copy-code-btn:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: 0;
+    }
+    pre.cpp-pre {
+      margin: 0;
+      padding: var(--space-md);
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      line-height: 1.6;
+      tab-size: 4;
+    }
+    .tok-kw { color: var(--code-kw); font-weight: 500; }
+    .tok-type { color: var(--code-type); }
+    .tok-str { color: var(--code-str); }
+    .tok-num { color: var(--code-num); }
+    .tok-cmt { color: var(--code-cmt); font-style: italic; }
+    .tok-pre { color: var(--code-pre); }
+
+    .output-box {
+      background: var(--surface-container-low);
+      border-left: 4px solid var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      white-space: pre-wrap;
+      margin-top: var(--space-xs);
+    }
+
+    /* Tables (Handbook: horizontal hairlines only, no zebra stripes) */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: var(--space-sm) 0;
+    }
+    table.hb-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+      text-align: left;
+    }
+    table.hb-table th {
+      font-weight: 700;
+      padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
+      border-bottom: 2px solid var(--on-surface);
+      color: var(--on-surface);
+      vertical-align: bottom;
+    }
+    table.hb-table td {
+      padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
+      border-bottom: 1px solid var(--outline-variant);
+      vertical-align: top;
+    }
+    table.hb-table td.mono-cell {
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+    }
+    table.hb-table th.num, table.hb-table td.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Interactive Lab Panels */
+    .interactive-lab {
+      background: var(--surface-container-low);
+      border-left: var(--inset-rule);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .lab-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .lab-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: start;
+    }
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: flex-end;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      flex: 1 1 200px;
+    }
+    .field-group--error {
+      border-left: var(--inset-error);
+      padding-left: var(--space-md);
+    }
+    label.field-label {
+      font-weight: 700;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+    .field-hint {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .field-error-msg {
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--error);
+      margin: 0;
+    }
+    input[type="text"],
+    input[type="number"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      color: var(--on-surface);
+      border: 2px solid var(--outline);
+      border-radius: var(--rounded);
+      font-size: 1rem;
+    }
+    select {
+      padding-right: var(--space-xl);
+    }
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: 0;
+      box-shadow: var(--focus-bar);
+    }
+    input:disabled,
+    textarea:disabled,
+    select:disabled {
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      border-color: var(--outline-variant);
+      cursor: not-allowed;
+    }
+
+    /* Memory / Instance visualization */
+    .memory-canvas {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .memory-box {
+      background: var(--background);
+      border: 2px solid var(--on-surface);
+      padding: var(--space-md);
+    }
+    .memory-addr {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--tertiary);
+      font-weight: 600;
+    }
+    .memory-obj-title {
+      font-weight: 800;
+      font-size: 1rem;
+      margin: var(--space-xs) 0 var(--space-sm);
+      border-bottom: 1px solid var(--outline-variant);
+      padding-bottom: var(--space-xs);
+    }
+    .memory-kv {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      padding: var(--space-xs) 0;
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .memory-kv:last-child { border-bottom: none; }
+
+    /* Lifecycle timeline steps */
+    .lifecycle-steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+      gap: var(--space-xs);
+    }
+    .lc-step-pill {
+      padding: var(--space-sm);
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+      font-size: 0.8125rem;
+      text-align: left;
+      cursor: pointer;
+    }
+    .lc-step-pill.is-current {
+      border: 2px solid var(--primary);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-weight: 700;
+    }
+    .lc-step-pill:focus-visible {
+      outline: var(--focus-ring);
+      box-shadow: var(--focus-bar);
+    }
+
+    /* Part 2: Practice Exercise Cards */
+    .exercise-block {
+      border-top: 2px solid var(--on-surface);
+      padding-top: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .exercise-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+    .exercise-prompt {
+      background: var(--surface-container-low);
+      border-left: var(--inset-rule);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .solution-drawer {
+      border: 2px solid var(--primary);
+      background: var(--background);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .solution-drawer[hidden] {
+      display: none;
+    }
+    .step-4-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-md);
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .step-4-section:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .step-4-title {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-weight: 800;
+      font-size: 1.0625rem;
+      color: var(--primary);
+    }
+
+    /* Part 3: Assessment Gates & Questions */
+    .gate-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .gate-panel {
+      background: var(--surface-container-low);
+      border-top: 4px solid var(--primary);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .gate-panel--teacher {
+      border-top-color: var(--tertiary);
+    }
+
+    .exam-locked-banner {
+      border-left: var(--inset-warning);
+      background: var(--warning-bg);
+      padding: var(--space-md) var(--space-lg);
+      font-weight: 600;
+    }
+
+    .question-card {
+      border-bottom: 1px solid var(--outline-variant);
+      padding: var(--space-lg) 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .question-title {
+      font-weight: 700;
+      font-size: 1.0625rem;
+      max-width: 72ch;
+    }
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      margin-top: var(--space-xs);
+    }
+    .option-label {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      border: 1px solid var(--outline-variant);
+      background: var(--background);
+      cursor: pointer;
+    }
+    .option-label:hover:not(.option-label--disabled) {
+      background: var(--surface-container-low);
+    }
+    .option-label--disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      background: var(--surface-container-low);
+    }
+    .option-label--selected {
+      border: 2px solid var(--primary);
+      background: var(--primary-container);
+    }
+    .option-label--correct {
+      border: 2px solid var(--positive);
+      background: var(--positive-bg);
+    }
+    .option-label--wrong {
+      border: 2px solid var(--error);
+      background: var(--error-bg);
+    }
+    .option-label input[type="radio"] {
+      width: 20px;
+      height: 20px;
+      margin: 2px 0 0;
+      flex-shrink: 0;
+      accent-color: var(--primary);
+    }
+
+    .teacher-answer-box {
+      border-left: var(--inset-positive);
+      background: var(--positive-bg);
+      padding: var(--space-md);
+      margin-top: var(--space-sm);
+    }
+    .teacher-answer-box[hidden] {
+      display: none;
+    }
+
+    .score-summary {
+      border-left: var(--inset-rule);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .score-summary[hidden] {
+      display: none;
+    }
+    .score-figure {
+      font-weight: 800;
+      font-size: var(--headline-size);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    footer {
+      border-top: 2px solid var(--on-surface);
+      padding: var(--space-lg) 0 var(--space-xl);
+      margin-top: var(--space-xl);
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+    }
+
+    @media (max-width: 900px) {
+      .lecture-shell {
+        grid-template-columns: 1fr;
+      }
+      .side-toc {
+        display: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .interactive-lab,
+      .solution-drawer,
+      .gate-panel {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <header>
+      <div class="index-header">
+        <span>Bài giảng C++ · Chương 6: Lập trình Hướng đối tượng (OOP)</span>
+        <span class="status-tag" id="header-progress-tag">3 Phần · Tương tác Lớp học</span>
+      </div>
+
+      <div class="hero-block">
+        <h1>Lớp &amp; Đối tượng trong C++</h1>
+        <p class="lede">
+          Chuyển dịch tư duy từ dữ liệu rời rạc sang đóng gói thuộc tính và phương thức trong <code class="inline">class</code>: nắm vững phạm vi truy cập <code class="inline">private</code>/<code class="inline">protected</code>/<code class="inline">public</code>, nguyên lý đóng gói, hàm tạo, hàm hủy, con trỏ <code class="inline">this</code>, thực hành chuẩn 4 bước và bài kiểm tra có xác thực Sinh viên &amp; Giáo viên.
+        </p>
+
+        <nav class="section-index" aria-label="Điều hướng nhanh 3 phần bài giảng">
+          <a href="#phan-1" class="index-link-card">
+            <span class="index-link-kicker">Phần 1 · Lý thuyết cốt lõi</span>
+            <span class="index-link-title">6 Chủ đề OOP &amp; Mô phỏng C++</span>
+            <span class="index-link-meta">Class/Object, Phạm vi truy cập, Đóng gói, Constructor, Destructor, con trỏ this</span>
+          </a>
+          <a href="#phan-2" class="index-link-card">
+            <span class="index-link-kicker">Phần 2 · Thực hành 4 bước</span>
+            <span class="index-link-title">4 Bài tập C++ chuẩn quy trình</span>
+            <span class="index-link-meta">Phân tích, Bảng dữ liệu, Thuật giải, Mã hóa C++ kèm nút ẩn/hiện cho Giáo viên</span>
+          </a>
+          <a href="#phan-3" class="index-link-card">
+            <span class="index-link-kicker">Phần 3 · Đánh giá năng lực</span>
+            <span class="index-link-title">10 Trắc nghiệm &amp; 2 Tự luận</span>
+            <span class="index-link-meta">Xác thực Mã sinh viên mở đề · Mật khẩu Giáo viên xem đáp án chi tiết</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="lecture-shell">
+      <aside class="side-toc" aria-label="Mục lục bài giảng">
+        <p class="side-toc-title">Mục lục Chương 6</p>
+        <ul class="toc-list" id="toc-list">
+          <li class="toc-group-label">Phần 1: Lý thuyết</li>
+          <li><a href="#lt-1">1. Lớp &amp; Đối tượng</a></li>
+          <li><a href="#lt-2">2. Phạm vi truy cập</a></li>
+          <li><a href="#lt-3">3. Nguyên lý Đóng gói</a></li>
+          <li><a href="#lt-4">4. Hàm tạo (Constructor)</a></li>
+          <li><a href="#lt-5">5. Hàm hủy (Destructor)</a></li>
+          <li><a href="#lt-6">6. Con trỏ this</a></li>
+          <li class="toc-group-label">Phần 2: Thực hành</li>
+          <li><a href="#th-1">Bài 1: Lớp HinhTron</a></li>
+          <li><a href="#th-2">Bài 2: Lớp SanPham</a></li>
+          <li><a href="#th-3">Bài 3: Lớp PhanSo</a></li>
+          <li><a href="#th-4">Bài 4: Lớp SinhVien</a></li>
+          <li class="toc-group-label">Phần 3: Kiểm tra</li>
+          <li><a href="#phan-3">Cổng SV &amp; Đề kiểm tra</a></li>
+        </ul>
+      </aside>
+
+      <main class="main-column">
+        <!-- ==================== PHẦN 1: LÝ THUYẾT ==================== -->
+        <section id="phan-1" class="part-section" aria-labelledby="phan-1-title">
+          <div class="part-header">
+            <div class="part-kicker">Phần 1 / 3 · Kiến thức nền tảng &amp; Thí nghiệm tương tác</div>
+            <h2 id="phan-1-title">Lý thuyết chi tiết: Lớp &amp; Đối tượng trong C++</h2>
+            <p class="part-summary">
+              Trong lập trình hướng thủ tục, dữ liệu (<code class="inline">struct</code>) và hàm xử lý tách rời nhau nên bất kỳ hàm nào cũng có thể sửa dữ liệu ngoài ý muốn. Lập trình hướng đối tượng (OOP) giải quyết điều này bằng cách gom dữ liệu và hành vi vào một thực thể thống nhất gọi là Đối tượng.
+            </p>
+          </div>
+
+          <!-- 1.1 Khái niệm Lớp và Đối tượng -->
+          <article id="lt-1" class="theory-module">
+            <div class="step-heading">
+              <span class="step-badge">1</span>
+              <h3>Khái niệm Lớp (Class) và Đối tượng (Object)</h3>
+            </div>
+            <p class="prose">
+              <strong>Lớp (Class)</strong> là một kiểu dữ liệu tự định nghĩa đóng vai trò như <em>bản thiết kế</em> (blueprint) mô tả cấu trúc chung của một nhóm thực thể: gồm <strong>thuộc tính</strong> (dữ liệu mô tả trạng thái) và <strong>phương thức</strong> (hàm mô tả hành vi). Bản thân định nghĩa lớp không chiếm bộ nhớ dữ liệu cho đối tượng.
+            </p>
+            <p class="prose">
+              <strong>Đối tượng (Object)</strong> là một <em>thể hiện cụ thể</em> (instance) được tạo ra từ lớp. Khi khai báo đối tượng, hệ thống mới cấp phát vùng nhớ riêng cho các thuộc tính của đối tượng đó, trong khi mã lệnh phương thức được dùng chung. Trong C++, từ khóa <code class="inline">class</code> khác <code class="inline">struct</code> ở chỗ thành viên trong <code class="inline">class</code> mặc định là <code class="inline">private</code>, còn <code class="inline">struct</code> mặc định là <code class="inline">public</code>.
+            </p>
+
+            <div class="table-wrap">
+              <table class="hb-table">
+                <thead>
+                  <tr>
+                    <th>Tiêu chí so sánh</th>
+                    <th>Lớp (Class)</th>
+                    <th>Đối tượng (Object)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Bản chất</strong></td>
+                    <td>Khuôn mẫu / Kiểu dữ liệu trừu tượng</td>
+                    <td>Thực thể cụ thể sinh ra từ khuôn mẫu</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Cấp phát bộ nhớ</strong></td>
+                    <td>Không cấp phát vùng nhớ thuộc tính khi định nghĩa</td>
+                    <td>Được cấp phát vùng nhớ riêng khi khởi tạo</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Ví dụ thực tế</strong></td>
+                    <td>Bản vẽ kỹ thuật lớp <code class="inline">SinhVien</code></td>
+                    <td>Sinh viên <code class="inline">sv1</code> ("Nguyễn Văn A"), <code class="inline">sv2</code> ("Trần Thị B")</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div id="code-lt-1"></div>
+
+            <!-- Interactive Lab 1: Class Blueprint -> Object Instances -->
+            <div class="interactive-lab">
+              <div class="lab-header">
+                <div>
+                  <h4>Mô phỏng: Tạo Đối tượng (Object) từ Khuôn mẫu Lớp <code class="inline">SinhVien</code></h4>
+                  <p class="field-hint">Nhập giá trị thuộc tính cho hai đối tượng độc lập và quan sát cách C++ cấp phát vùng nhớ riêng biệt.</p>
+                </div>
+                <span class="status-tag">Thí nghiệm 1</span>
+              </div>
+              <div class="lab-grid-2">
+                <div class="field-group">
+                  <label class="field-label" for="sim-sv1-name">Đối tượng sv1 — Họ tên</label>
+                  <input type="text" id="sim-sv1-name" value="Nguyen Van An">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="sim-sv1-gpa">Đối tượng sv1 — Điểm TB (0–10)</label>
+                  <input type="number" id="sim-sv1-gpa" min="0" max="10" step="0.1" value="8.4">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="sim-sv2-name">Đối tượng sv2 — Họ tên</label>
+                  <input type="text" id="sim-sv2-name" value="Le Minh Chau">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="sim-sv2-gpa">Đối tượng sv2 — Điểm TB (0–10)</label>
+                  <input type="number" id="sim-sv2-gpa" min="0" max="10" step="0.1" value="6.8">
+                </div>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn" onclick="updateInstanceSim()">Khởi tạo &amp; Cập nhật vùng nhớ</button>
+              </div>
+              <div class="memory-canvas" id="instance-memory-canvas" aria-live="polite"></div>
+            </div>
+          </article>
+
+          <!-- 1.2 Phạm vi truy cập -->
+          <article id="lt-2" class="theory-module">
+            <div class="step-heading">
+              <span class="step-badge">2</span>
+              <h3>Các phạm vi truy cập: <code class="inline">private</code>, <code class="inline">protected</code>, <code class="inline">public</code></h3>
+            </div>
+            <p class="prose">
+              Từ khóa chỉ định truy cập (Access Specifier) quy định ranh giới nơi nào trong chương trình được phép đọc hoặc ghi lên thuộc tính và gọi phương thức của lớp:
+            </p>
+            <div class="table-wrap">
+              <table class="hb-table">
+                <thead>
+                  <tr>
+                    <th>Phạm vi</th>
+                    <th>Trong chính lớp đó</th>
+                    <th>Lớp con kế thừa</th>
+                    <th>Bên ngoài (hàm <code class="inline">main()</code>)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="mono-cell"><strong>private</strong> (mặc định)</td>
+                    <td>Được phép</td>
+                    <td>Không được phép</td>
+                    <td>Không được phép</td>
+                  </tr>
+                  <tr>
+                    <td class="mono-cell"><strong>protected</strong></td>
+                    <td>Được phép</td>
+                    <td>Được phép</td>
+                    <td>Không được phép</td>
+                  </tr>
+                  <tr>
+                    <td class="mono-cell"><strong>public</strong></td>
+                    <td>Được phép</td>
+                    <td>Được phép</td>
+                    <td>Được phép</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div id="code-lt-2"></div>
+
+            <!-- Interactive Lab 2: Access Specifier Compiler Checker -->
+            <div class="interactive-lab">
+              <div class="lab-header">
+                <div>
+                  <h4>Bộ kiểm tra Biên dịch: Phạm vi truy cập C++</h4>
+                  <p class="field-hint">Chọn ngữ cảnh gọi lệnh và thành viên muốn truy cập để kiểm tra phản hồi của trình biên dịch.</p>
+                </div>
+                <span class="status-tag">Thí nghiệm 2</span>
+              </div>
+              <div class="form-row">
+                <div class="field-group">
+                  <label class="field-label" for="access-context">Vị trí viết câu lệnh</label>
+                  <select id="access-context" onchange="evaluateAccessRule()">
+                    <option value="inside">Bên trong phương thức của lớp Nguoi</option>
+                    <option value="derived">Bên trong lớp con SinhVien : public Nguoi</option>
+                    <option value="outside" selected>Bên ngoài — trong hàm main()</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="access-member">Thành viên được truy cập</label>
+                  <select id="access-member" onchange="evaluateAccessRule()">
+                    <option value="private" selected>private: string soCCCD;</option>
+                    <option value="protected">protected: string hoTen;</option>
+                    <option value="public">public: void xemThongTin();</option>
+                  </select>
+                </div>
+              </div>
+              <div id="access-result-box" class="inset" aria-live="polite"></div>
+            </div>
+          </article>
+
+          <!-- 1.3 Nguyên lý Đóng gói -->
+          <article id="lt-3" class="theory-module">
+            <div class="step-heading">
+              <span class="step-badge">3</span>
+              <h3>Nguyên lý Đóng gói (Encapsulation)</h3>
+            </div>
+            <p class="prose">
+              <strong>Đóng gói</strong> là nguyên lý kết hợp dữ liệu và các phương thức thao tác trên dữ liệu đó thành một đơn vị duy nhất (<code class="inline">class</code>), đồng thời <em>che giấu thông tin</em> bằng cách đặt thuộc tính ở mức <code class="inline">private</code> và cung cấp các phương thức <code class="inline">public</code> (<code class="inline">getter</code> / <code class="inline">setter</code>) có kiểm tra ràng buộc.
+            </p>
+            <div class="inset">
+              <p class="inset-title">Tại sao không để toàn bộ thuộc tính là public?</p>
+              <p class="prose">Nếu <code class="inline">mauSo</code> của lớp <code class="inline">PhanSo</code> hoặc <code class="inline">soLuong</code> của lớp <code class="inline">HangHoa</code> để <code class="inline">public</code>, mã bên ngoài có thể gán <code class="inline">ps.mauSo = 0</code> gây lỗi chia cho 0, hoặc <code class="inline">hh.soLuong = -50</code> làm sai lệch tồn kho. Nhờ phương thức <code class="inline">setter</code> kiểm soát đầu vào, đối tượng luôn ở trạng thái hợp lệ.</p>
+            </div>
+
+            <div id="code-lt-3"></div>
+
+            <!-- Interactive Lab 3: Encapsulation Validation -->
+            <div class="interactive-lab">
+              <div class="lab-header">
+                <div>
+                  <h4>Thí nghiệm Đóng gói: Kiểm tra ràng buộc qua <code class="inline">capNhatSoLuong()</code></h4>
+                  <p class="field-hint">Tồn kho ban đầu của <code class="inline">HangHoa hh("HH01", "Laptop", 10, 15000000)</code> là 10 sản phẩm. Thử nhập số lượng thay đổi âm hoặc dương.</p>
+                </div>
+                <span class="status-tag">Thí nghiệm 3</span>
+              </div>
+              <div class="form-row">
+                <div class="field-group">
+                  <label class="field-label" for="encap-delta">Giá trị truyền vào capNhatSoLuong(int them)</label>
+                  <input type="number" id="encap-delta" value="-15">
+                </div>
+                <button type="button" class="btn" onclick="runEncapsulationTest()">Gọi phương thức setter</button>
+                <button type="button" class="btn btn--secondary" onclick="resetEncapsulationTest()">Đặt lại (10)</button>
+              </div>
+              <div id="encap-output" class="inset" aria-live="polite"></div>
+            </div>
+          </article>
+
+          <!-- 1.4 Hàm tạo (Constructor) -->
+          <article id="lt-4" class="theory-module">
+            <div class="step-heading">
+              <span class="step-badge">4</span>
+              <h3>Hàm tạo (Constructor) &amp; Nạp chồng Hàm tạo</h3>
+            </div>
+            <p class="prose">
+              <strong>Hàm tạo (Constructor)</strong> là phương thức đặc biệt được tự động gọi ngay thời điểm đối tượng được tạo ra để khởi gán giá trị ban đầu cho các thuộc tính. Hàm tạo có 3 quy tắc nhận dạng bắt buộc:
+            </p>
+            <ul class="clean-list">
+              <li>Tên hàm tạo phải <strong>trùng hoàn toàn</strong> với tên lớp.</li>
+              <li><strong>Không có kiểu trả về</strong> (thậm chí không ghi <code class="inline">void</code>).</li>
+              <li>Có thể <strong>nạp chồng (overload)</strong> nhiều hàm tạo khác nhau về số lượng hoặc kiểu tham số (ví dụ: hàm tạo không tham số và hàm tạo đầy đủ tham số dùng danh sách khởi tạo <code class="inline">: gio(h), phut(m), giay(s)</code>).</li>
+            </ul>
+
+            <div id="code-lt-4"></div>
+          </article>
+
+          <!-- 1.5 Hàm hủy (Destructor) -->
+          <article id="lt-5" class="theory-module">
+            <div class="step-heading">
+              <span class="step-badge">5</span>
+              <h3>Hàm hủy (Destructor) &amp; Vòng đời Đối tượng</h3>
+            </div>
+            <p class="prose">
+              <strong>Hàm hủy (Destructor)</strong> có tên bắt đầu bằng dấu ngã theo sau là tên lớp (<code class="inline">~TenLop()</code>), không nhận tham số, không có kiểu trả về và <strong>không thể nạp chồng</strong> (mỗi lớp chỉ có một hàm hủy).
+            </p>
+            <p class="prose">
+              Hàm hủy tự động chạy ngay trước khi đối tượng bị thu hồi (thoát khỏi khối lệnh <code class="inline">{ }</code> hoặc khi gọi toán tử <code class="inline">delete</code>). Nó đặc biệt quan trọng khi lớp cấp phát bộ nhớ động bằng <code class="inline">new</code> / <code class="inline">new[]</code> để giải phóng bộ nhớ bằng <code class="inline">delete[]</code>, tránh rò rỉ bộ nhớ (memory leak).
+            </p>
+
+            <div id="code-lt-5"></div>
+
+            <!-- Interactive Lab 4: Constructor & Destructor Lifecycle Tracer -->
+            <div class="interactive-lab">
+              <div class="lab-header">
+                <div>
+                  <h4>Mô phỏng Vòng đời Đối tượng: Thứ tự chạy Constructor &amp; Destructor</h4>
+                  <p class="field-hint">Nhấn từng bước để theo dõi thời điểm đối tượng <code class="inline">a</code> (phạm vi ngoài) và <code class="inline">b</code> (trong khối lồng) được tạo và hủy theo nguyên tắc LIFO.</p>
+                </div>
+                <span class="status-tag">Thí nghiệm 4</span>
+              </div>
+              <div class="lifecycle-steps" id="lifecycle-steps-bar"></div>
+              <div class="btn-row">
+                <button type="button" class="btn btn--secondary" onclick="prevLifecycleStep()">Bước trước</button>
+                <button type="button" class="btn" onclick="nextLifecycleStep()">Bước tiếp theo</button>
+              </div>
+              <div id="lifecycle-detail-box" class="inset" aria-live="polite"></div>
+            </div>
+          </article>
+
+          <!-- 1.6 Con trỏ this -->
+          <article id="lt-6" class="theory-module">
+            <div class="step-heading">
+              <span class="step-badge">6</span>
+              <h3>Con trỏ <code class="inline">this</code></h3>
+            </div>
+            <p class="prose">
+              Bên trong mọi phương thức thông thường (non-static) của một lớp, C++ tự động truyền ngầm một con trỏ hằng tên là <code class="inline">this</code> trỏ tới <strong>địa chỉ bộ nhớ của chính đối tượng đang gọi phương thức đó</strong>.
+            </p>
+            <ul class="clean-list">
+              <li><strong>Giải quyết trùng tên:</strong> Khi tham số của hàm tạo hoặc setter trùng tên với thuộc tính lớp (ví dụ <code class="inline">this-&gt;banKinh = banKinh;</code>), <code class="inline">this-&gt;</code> chỉ rõ biến thuộc về đối tượng thay vì biến cục bộ.</li>
+              <li><strong>Trả về chính đối tượng hiện tại:</strong> Dùng câu lệnh <code class="inline">return *this;</code> (trả về tham chiếu <code class="inline">TenLop&amp;</code>) để hỗ trợ gọi chuỗi phương thức liên tiếp (method chaining) hoặc nạp chồng toán tử tiền tố <code class="inline">++</code>.</li>
+            </ul>
+
+            <div id="code-lt-6"></div>
+          </article>
+        </section>
+
+        <!-- ==================== PHẦN 2: THỰC HÀNH 4 BƯỚC ==================== -->
+        <section id="phan-2" class="part-section" aria-labelledby="phan-2-title">
+          <div class="part-header">
+            <div class="part-kicker">Phần 2 / 3 · Thực hành chuẩn 4 bước kỹ thuật</div>
+            <h2 id="phan-2-title">Bài tập Thực hành Lớp &amp; Đối tượng (Chuẩn 4 bước)</h2>
+            <p class="part-summary">
+              Mỗi bài tập dưới đây trình bày đề bài cụ thể để sinh viên tự phân tích trước khi đối chiếu lời giải chuẩn 4 bước: <strong>1. Phân tích bài toán → 2. Bảng dữ liệu → 3. Thuật giải → 4. Mã hóa trên C++</strong>. Giáo viên sử dụng nút bấm riêng ở từng bài để ẩn hoặc hiện lời giải khi giảng dạy.
+            </p>
+          </div>
+
+          <div id="practice-exercises-container"></div>
+        </section>
+
+        <!-- ==================== PHẦN 3: KIỂM TRA TRẮC NGHIỆM & TỰ LUẬN ==================== -->
+        <section id="phan-3" class="part-section" aria-labelledby="phan-3-title">
+          <div class="part-header">
+            <div class="part-kicker">Phần 3 / 3 · Kiểm tra kiến thức &amp; Chấm điểm</div>
+            <h2 id="phan-3-title">Bài kiểm tra Trắc nghiệm &amp; Tự luận Chương 6</h2>
+            <p class="part-summary">
+              Sinh viên bắt buộc nhập <strong>Mã sinh viên</strong> hợp lệ để mở khóa nội dung đề thi. Giảng viên nhập mật khẩu quản trị (mã lớp học) vào ô dành cho Giáo viên để bật/tắt đáp án chi tiết và biểu điểm chấm bài tự luận.
+            </p>
+          </div>
+
+          <!-- Cổng xác thực Sinh viên & Giáo viên -->
+          <div class="gate-grid">
+            <!-- Student Gate -->
+            <div class="gate-panel">
+              <div class="lab-header">
+                <h3>1. Xác thực Sinh viên</h3>
+                <span class="status-tag" id="student-gate-badge">Chưa mở khóa</span>
+              </div>
+              <div class="field-group" id="student-id-group">
+                <label class="field-label" for="student-id-input">Mã sinh viên (Bắt buộc) *</label>
+                <p class="field-hint">Ví dụ: B2012345 hoặc 24110045 (tối thiểu 4 ký tự chữ/số).</p>
+                <input type="text" id="student-id-input" placeholder="Nhập Mã sinh viên..." autocomplete="off">
+                <p class="field-error-msg" id="student-id-error" hidden></p>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="student-name-input">Họ và tên sinh viên</label>
+                <input type="text" id="student-name-input" placeholder="Ví dụ: Nguyễn Văn A" autocomplete="off">
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn" id="student-unlock-btn" onclick="unlockStudentExam()">Xác nhận &amp; Mở bài làm</button>
+                <button type="button" class="btn btn--secondary" id="student-reset-btn" onclick="handleResetExam(this)" hidden>Làm lại / Đổi MSSV</button>
+              </div>
+            </div>
+
+            <!-- Teacher Gate -->
+            <div class="gate-panel gate-panel--teacher">
+              <div class="lab-header">
+                <h3>2. Chế độ Giáo viên</h3>
+                <span class="status-tag" id="teacher-gate-badge">Đáp án đang ẩn</span>
+              </div>
+              <div class="field-group" id="teacher-pass-group">
+                <label class="field-label" for="teacher-pass-input">Mật khẩu Giáo viên</label>
+                <p class="field-hint">Nhập mật khẩu để hiện/ẩn đáp án chi tiết trắc nghiệm và hướng dẫn chấm tự luận.</p>
+                <input type="password" id="teacher-pass-input" placeholder="Nhập mật khẩu Giáo viên..." autocomplete="off">
+                <p class="field-error-msg" id="teacher-pass-error" hidden></p>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn btn--secondary" id="teacher-toggle-btn" onclick="toggleTeacherAnswers()">Hiện đáp án chi tiết</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Exam Locked Banner -->
+          <div id="exam-locked-banner" class="exam-locked-banner" role="status">
+            Đề kiểm tra đang ở trạng thái khóa. Sinh viên vui lòng nhập Mã sinh viên ở mục <strong>1. Xác thực Sinh viên</strong> phía trên và nhấn <strong>Xác nhận &amp; Mở bài làm</strong> để bắt đầu.
+          </div>
+
+          <!-- Score Summary (shown after submit) -->
+          <div id="score-summary-box" class="score-summary" hidden aria-live="polite"></div>
+
+          <!-- Questions Container -->
+          <form id="exam-form" onsubmit="return false;">
+            <h3>Phần A: Trắc nghiệm khách quan (10 câu × 1,0 điểm = 10 điểm)</h3>
+            <div id="mcq-container"></div>
+
+            <h3 style="margin-top: var(--space-xl);">Phần B: Tự luận &amp; Thực hành viết mã C++ (2 câu)</h3>
+            <div id="essay-container"></div>
+
+            <div class="btn-row" style="margin-top: var(--space-lg); padding-top: var(--space-md); border-top: 2px solid var(--on-surface);">
+              <button type="button" class="btn" id="submit-exam-btn" onclick="submitStudentExam()" disabled>Nộp bài kiểm tra</button>
+              <button type="button" class="btn btn--secondary" id="export-exam-btn" onclick="exportExamWork()" disabled>Tải phiếu bài làm (.txt)</button>
+            </div>
+            <p class="field-error-msg" id="submit-exam-msg" style="margin-top: var(--space-sm);" hidden></p>
+          </form>
+        </section>
+      </main>
+    </div>
+
+    <footer>
+      <p>
+        <strong>Tài liệu tham khảo &amp; Nguồn học liệu:</strong> Tập bài giảng <em>Lập trình C++</em> &amp; <em>Thực hành Lập trình C++</em>; Tài liệu bài tập OOP C++ Chương 2–5 (Phạm Văn Ất và cộng sự, 2023; Vũ Việt Vũ &amp; Trần Thị Thu Hiền, 2019; Deitel &amp; Deitel, 2021; W3Schools C++ OOP Reference).
+      </p>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    /* ==================== C++ SYNTAX HIGHLIGHTER ==================== */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function highlightCpp(code) {
+      const escaped = escapeHtml(code);
+      const tokenRegex = /(\/\/[^\n]*|&quot;[^&]*?&quot;|"[^"\n]*"|'[^'\n]*'|#include\s+&lt;[^&]+&gt;|#include\s+"[^"]+"|\b(?:class|struct|public|private|protected|virtual|override|return|void|using|namespace|new|delete|this|if|else|for|while|const|true|false|nullptr)\b|\b(?:int|double|float|bool|char|string|std|cout|cin|endl|setw|setfill|setprecision|fixed|M_PI)\b|\b\d+(?:\.\d+)?\b)/g;
+      return escaped.replace(tokenRegex, function (match) {
+        if (match.indexOf('//') === 0) {
+          return `<span class="tok-cmt">${match}</span>`;
+        }
+        if (match.indexOf('#include') === 0) {
+          return `<span class="tok-pre">${match}</span>`;
+        }
+        if (match.charAt(0) === '"' || match.charAt(0) === "'") {
+          return `<span class="tok-str">${match}</span>`;
+        }
+        if (/^\d/.test(match)) {
+          return `<span class="tok-num">${match}</span>`;
+        }
+        if (/^(?:int|double|float|bool|char|string|std|cout|cin|endl|setw|setfill|setprecision|fixed|M_PI)$/.test(match)) {
+          return `<span class="tok-type">${match}</span>`;
+        }
+        return `<span class="tok-kw">${match}</span>`;
+      });
+    }
+
+    const codeStore = {};
+    let codeSeq = 0;
+
+    function createCodePanelHtml(title, code, sampleOutput) {
+      const id = `cpp-code-${++codeSeq}`;
+      codeStore[id] = code;
+      const outputHtml = sampleOutput
+        ? `<div class="output-box"><strong>Kết quả chạy mẫu:</strong>\n${escapeHtml(sampleOutput)}</div>`
+        : ``;
+      return `
+        <div class="code-panel">
+          <div class="code-panel-bar">
+            <span>${escapeHtml(title)}</span>
+            <button type="button" class="copy-code-btn" onclick="copyCodeSnippet('${id}', this)">
+              Sao chép mã C++
+            </button>
+          </div>
+          <pre class="cpp-pre"><code>${highlightCpp(code)}</code></pre>
+        </div>
+        ${outputHtml}
+      `;
+    }
+
+    function copyCodeSnippet(id, btn) {
+      const code = codeStore[id];
+      if (!code) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(function () {
+          const orig = btn.textContent;
+          btn.textContent = `Đã sao chép`;
+          setTimeout(function () { btn.textContent = orig; }, 1600);
+        }).catch(function () {
+          fallbackCopy(code, btn);
+        });
+      } else {
+        fallbackCopy(code, btn);
+      }
+    }
+
+    function fallbackCopy(text, btn) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        const orig = btn.textContent;
+        btn.textContent = `Đã sao chép`;
+        setTimeout(function () { btn.textContent = orig; }, 1600);
+      } catch (e) {
+        btn.textContent = `Không thể sao chép`;
+      }
+      document.body.removeChild(ta);
+    }
+
+    /* ==================== PART 1: THEORY CODE EXAMPLES ==================== */
+    const theorySnippets = [
+      {
+        target: 'code-lt-1',
+        title: 'vidu_1_lop_va_doituong.cpp',
+        code: `#include <iostream>
+#include <string>
+using namespace std;
+
+// Định nghĩa LỚP (Bản thiết kế)
+class SinhVien {
+public:
+    string hoTen;
+    double diemTB;
+
+    void hienThi() {
+        cout << "Sinh vien: " << hoTen << " | Diem TB: " << diemTB << endl;
+    }
+};
+
+int main() {
+    // Khởi tạo 2 ĐỐI TƯỢNG độc lập từ lớp SinhVien
+    SinhVien sv1, sv2;
+    sv1.hoTen = "Nguyen Van An";
+    sv1.diemTB = 8.4;
+
+    sv2.hoTen = "Le Minh Chau";
+    sv2.diemTB = 6.8;
+
+    sv1.hienThi();
+    sv2.hienThi();
+    return 0;
+}`,
+        output: `Sinh vien: Nguyen Van An | Diem TB: 8.4\nSinh vien: Le Minh Chau | Diem TB: 6.8`
+      },
+      {
+        target: 'code-lt-2',
+        title: 'vidu_2_pham_vi_truy_cap.cpp',
+        code: `#include <iostream>
+#include <string>
+using namespace std;
+
+class Nguoi {
+private:
+    string soCCCD = "079202001234"; // Chỉ dùng bên trong lớp Nguoi
+protected:
+    string hoTen = "Nguyen Van A";  // Lớp Nguoi và lớp con dùng được
+public:
+    void xemThongTin() {
+        cout << "Ho ten: " << hoTen << " | CCCD: " << soCCCD << endl;
+    }
+};
+
+class SinhVien : public Nguoi {
+public:
+    void chaoHoi() {
+        cout << "Xin chao " << hoTen << endl; // HỢP LỆ (protected)
+        // cout << soCCCD; // LỖI BIÊN DỊCH: soCCCD là private của Nguoi
+    }
+};
+
+int main() {
+    SinhVien sv;
+    sv.xemThongTin(); // HỢP LỆ (public)
+    // sv.hoTen = "B"; // LỖI BIÊN DỊCH: không truy cập protected từ main()
+    return 0;
+}`,
+        output: `Ho ten: Nguyen Van A | CCCD: 079202001234`
+      },
+      {
+        target: 'code-lt-3',
+        title: 'vidu_3_dong_goi_hanghoa.cpp',
+        code: `#include <iostream>
+#include <string>
+#include <cmath>
+using namespace std;
+
+class HangHoa {
+private:
+    string maHH, tenHH;
+    int soLuong;
+    double donGia;
+public:
+    HangHoa(string ma, string ten, int sl, double gia)
+        : maHH(ma), tenHH(ten), soLuong(sl >= 0 ? sl : 0), donGia(gia >= 0 ? gia : 0) {}
+
+    // Getter: chỉ đọc dữ liệu an toàn
+    int getSoLuong() const { return soLuong; }
+
+    // Setter có kiểm soát tính toàn vẹn dữ liệu
+    void capNhatSoLuong(int them) {
+        if (them >= 0) {
+            soLuong += them;
+        } else if (soLuong >= abs(them)) {
+            soLuong += them;
+        } else {
+            cout << "Tu choi: Khong du so luong ton kho de giam!" << endl;
+        }
+    }
+};`,
+        output: ``
+      },
+      {
+        target: 'code-lt-4',
+        title: 'vidu_4_constructor_overloading.cpp',
+        code: `#include <iostream>
+#include <iomanip>
+using namespace std;
+
+class ThoiGian {
+private:
+    int gio, phut, giay;
+public:
+    // 1. Hàm tạo không tham số (Default Constructor)
+    ThoiGian() : gio(0), phut(0), giay(0) {}
+
+    // 2. Hàm tạo đầy đủ tham số (Parameterized Constructor)
+    ThoiGian(int h, int m, int s) : gio(h), phut(m), giay(s) {
+        chuanHoa(); // Đảm bảo dữ liệu hợp lệ ngay khi tạo
+    }
+
+    void chuanHoa() {
+        phut += giay / 60; giay %= 60;
+        gio += phut / 60;  phut %= 60;
+        gio %= 24;
+    }
+
+    void xuat() const {
+        cout << setfill('0') << setw(2) << gio << ":"
+             << setw(2) << phut << ":" << setw(2) << giay << endl;
+    }
+};
+
+int main() {
+    ThoiGian t1;             // Gọi hàm tạo mặc định -> 00:00:00
+    ThoiGian t2(25, 70, 65); // Gọi hàm tạo 3 tham số -> 02:11:05
+    t1.xuat();
+    t2.xuat();
+    return 0;
+}`,
+        output: `00:00:00\n02:11:05`
+      },
+      {
+        target: 'code-lt-5',
+        title: 'vidu_5_destructor_myarray.cpp',
+        code: `#include <iostream>
+using namespace std;
+
+class MyArray {
+private:
+    int* arr;
+    int size;
+public:
+    // Hàm tạo cấp phát mảng động trên Heap
+    MyArray(int n) : size(n) {
+        arr = new int[size];
+        cout << "[Constructor] Cap phat mang " << size << " phan tu." << endl;
+    }
+
+    // Hàm hủy tự động thu hồi bộ nhớ khi đối tượng hết phạm vi
+    ~MyArray() {
+        delete[] arr;
+        cout << "[Destructor] Da giai phong mang " << size << " phan tu!" << endl;
+    }
+};
+
+int main() {
+    MyArray a(5);
+    {
+        MyArray b(3); // b chỉ tồn tại trong khối lệnh { } này
+    } // <-- ~MyArray() của b tự động chạy tại đây!
+    return 0;
+} // <-- ~MyArray() của a tự động chạy tại đây!`,
+        output: `[Constructor] Cap phat mang 5 phan tu.\n[Constructor] Cap phat mang 3 phan tu.\n[Destructor] Da giai phong mang 3 phan tu!\n[Destructor] Da giai phong mang 5 phan tu!`
+      },
+      {
+        target: 'code-lt-6',
+        title: 'vidu_6_con_tro_this.cpp',
+        code: `#include <iostream>
+using namespace std;
+
+class HinhTron {
+private:
+    double banKinh;
+public:
+    // 1. Dùng this-> để phân biệt thuộc tính với tham số trùng tên
+    HinhTron(double banKinh) {
+        this->banKinh = banKinh;
+    }
+
+    // 2. Trả về *this (tham chiếu) để gọi chuỗi phương thức liên tiếp
+    HinhTron& phongTo(double heSo) {
+        this->banKinh *= heSo;
+        return *this;
+    }
+
+    void inThongTin() const {
+        cout << "Dia chi doi tuong (this): " << this
+             << " | Ban kinh = " << this->banKinh << endl;
+    }
+};
+
+int main() {
+    HinhTron c(5.0);
+    c.phongTo(2.0).phongTo(1.5).inThongTin(); // Ban kinh = 15
+    return 0;
+}`,
+        output: `Dia chi doi tuong (this): 0x7ffee4b0 | Ban kinh = 15`
+      }
+    ];
+
+    /* ==================== INTERACTIVE LAB 1: INSTANCE SIMULATOR ==================== */
+    function classifyGpa(gpa) {
+      if (gpa >= 9.0) return `Xuất sắc`;
+      if (gpa >= 8.0) return `Giỏi`;
+      if (gpa >= 7.0) return `Khá`;
+      if (gpa >= 5.0) return `Trung bình`;
+      return `Yếu`;
+    }
+
+    function updateInstanceSim() {
+      const n1El = document.getElementById('sim-sv1-name');
+      const g1El = document.getElementById('sim-sv1-gpa');
+      const n2El = document.getElementById('sim-sv2-name');
+      const g2El = document.getElementById('sim-sv2-gpa');
+      const canvas = document.getElementById('instance-memory-canvas');
+      if (!n1El || !g1El || !n2El || !g2El || !canvas) return;
+
+      const n1 = n1El.value.trim() || `Chưa đặt tên`;
+      const g1 = Math.min(10, Math.max(0, parseFloat(g1El.value) || 0));
+      const n2 = n2El.value.trim() || `Chưa đặt tên`;
+      const g2 = Math.min(10, Math.max(0, parseFloat(g2El.value) || 0));
+
+      canvas.innerHTML = `
+        <div class="memory-box">
+          <div class="memory-addr">Vùng nhớ Stack: 0x7ffee408</div>
+          <div class="memory-obj-title">Đối tượng sv1 (class SinhVien)</div>
+          <div class="memory-kv"><span>hoTen</span><span>"${escapeHtml(n1)}"</span></div>
+          <div class="memory-kv"><span>diemTB</span><span>${g1.toFixed(1)}</span></div>
+          <div class="memory-kv"><span>sv1.xepLoai()</span><span><strong>${classifyGpa(g1)}</strong></span></div>
+        </div>
+        <div class="memory-box">
+          <div class="memory-addr">Vùng nhớ Stack: 0x7ffee440</div>
+          <div class="memory-obj-title">Đối tượng sv2 (class SinhVien)</div>
+          <div class="memory-kv"><span>hoTen</span><span>"${escapeHtml(n2)}"</span></div>
+          <div class="memory-kv"><span>diemTB</span><span>${g2.toFixed(1)}</span></div>
+          <div class="memory-kv"><span>sv2.xepLoai()</span><span><strong>${classifyGpa(g2)}</strong></span></div>
+        </div>
+      `;
+    }
+
+    /* ==================== INTERACTIVE LAB 2: ACCESS SPECIFIER TESTER ==================== */
+    function evaluateAccessRule() {
+      const ctxEl = document.getElementById('access-context');
+      const memEl = document.getElementById('access-member');
+      const box = document.getElementById('access-result-box');
+      if (!ctxEl || !memEl || !box) return;
+
+      const ctx = ctxEl.value;
+      const mem = memEl.value;
+
+      let allowed = false;
+      let reason = ``;
+
+      if (mem === 'public') {
+        allowed = true;
+        reason = `Thành viên <code>public</code> (<code>xemThongTin()</code>) mở cho mọi nơi trong chương trình gọi tới.`;
+      } else if (mem === 'protected') {
+        if (ctx === 'inside' || ctx === 'derived') {
+          allowed = true;
+          reason = `Thành viên <code>protected</code> (<code>hoTen</code>) cho phép truy cập từ chính lớp <code>Nguoi</code> và các lớp con kế thừa như <code>SinhVien</code>.`;
+        } else {
+          allowed = false;
+          reason = `Lỗi biên dịch: <code>'string Nguoi::hoTen' is protected within this context</code>. Hàm <code>main()</code> nằm ngoài hệ thống kế thừa nên bị chặn.`;
+        }
+      } else if (mem === 'private') {
+        if (ctx === 'inside') {
+          allowed = true;
+          reason = `Hợp lệ: các phương thức nằm ngay bên trong lớp <code>Nguoi</code> luôn có quyền đọc/ghi thuộc tính <code>private</code> của lớp mình.`;
+        } else if (ctx === 'derived') {
+          allowed = false;
+          reason = `Lỗi biên dịch: <code>'string Nguoi::soCCCD' is private within this context</code>. Ngay cả lớp con <code>SinhVien</code> cũng không được truy cập trực tiếp thành viên <code>private</code> của lớp cha.`;
+        } else {
+          allowed = false;
+          reason = `Lỗi biên dịch: <code>'string Nguoi::soCCCD' is private within this context</code>. Hàm <code>main()</code> phải gọi qua phương thức <code>public</code> trung gian.`;
+        }
+      }
+
+      box.className = allowed ? `inset inset--positive` : `inset inset--error`;
+      box.innerHTML = `
+        <p class="inset-title">${allowed ? `BIÊN DỊCH THÀNH CÔNG (Hợp lệ)` : `LỖI BIÊN DỊCH (Bị từ chối)`}</p>
+        <p class="prose">${reason}</p>
+      `;
+    }
+
+    /* ==================== INTERACTIVE LAB 3: ENCAPSULATION TESTER ==================== */
+    let currentStock = 10;
+
+    function runEncapsulationTest() {
+      const deltaEl = document.getElementById('encap-delta');
+      const outEl = document.getElementById('encap-output');
+      if (!deltaEl || !outEl) return;
+
+      const delta = parseInt(deltaEl.value, 10);
+      if (isNaN(delta)) {
+        outEl.className = `inset inset--error`;
+        outEl.innerHTML = `<p class="inset-title">Dữ liệu nhập không phải số nguyên</p><p class="prose">Vui lòng nhập một số nguyên hợp lệ.</p>`;
+        return;
+      }
+
+      if (delta > 0) {
+        currentStock += delta;
+        outEl.className = `inset inset--positive`;
+        outEl.innerHTML = `
+          <p class="inset-title">Đã nhập thêm ${delta} sản phẩm</p>
+          <p class="prose">Trạng thái mới của thuộc tính <code>private soLuong</code> = <strong>${currentStock}</strong>.</p>
+        `;
+      } else if (delta < 0) {
+        if (currentStock >= Math.abs(delta)) {
+          currentStock += delta;
+          outEl.className = `inset inset--positive`;
+          outEl.innerHTML = `
+            <p class="inset-title">Đã xuất kho ${Math.abs(delta)} sản phẩm</p>
+            <p class="prose">Trạng thái mới của thuộc tính <code>private soLuong</code> = <strong>${currentStock}</strong>.</p>
+          `;
+        } else {
+          outEl.className = `inset inset--error`;
+          outEl.innerHTML = `
+            <p class="inset-title">Nguyên lý Đóng gói đã chặn cập nhật sai!</p>
+            <p class="prose">Yêu cầu giảm ${Math.abs(delta)} vượt quá tồn kho hiện tại (${currentStock}). Thuộc tính <code>soLuong</code> được bảo toàn ở giá trị <strong>${currentStock}</strong> thay vì biến thành số âm.</p>
+          `;
+        }
+      } else {
+        outEl.className = `inset`;
+        outEl.innerHTML = `<p class="inset-title">Số lượng không đổi</p><p class="prose">Thuộc tính <code>soLuong</code> vẫn giữ nguyên là <strong>${currentStock}</strong>.</p>`;
+      }
+    }
+
+    function resetEncapsulationTest() {
+      currentStock = 10;
+      const outEl = document.getElementById('encap-output');
+      if (!outEl) return;
+      outEl.className = `inset`;
+      outEl.innerHTML = `<p class="inset-title">Đã khôi phục tồn kho ban đầu</p><p class="prose">Thuộc tính <code>private soLuong</code> = <strong>10</strong>.</p>`;
+    }
+
+    /* ==================== INTERACTIVE LAB 4: LIFECYCLE TRACER ==================== */
+    const lifecycleTrace = [
+      {
+        label: `1. MyArray a(5);`,
+        title: `Dòng 1: Khởi tạo đối tượng a ngoài khối lệnh`,
+        desc: `Constructor <code>MyArray(5)</code> chạy, cấp phát vùng nhớ động cho mảng 5 phần tử của đối tượng <code>a</code>.`,
+        consoleOut: `[Constructor] Cap phat mang 5 phan tu.`
+      },
+      {
+        label: `2. { MyArray b(3);`,
+        title: `Dòng 2: Đi vào khối lệnh con và tạo đối tượng b`,
+        desc: `Constructor <code>MyArray(3)</code> chạy, cấp phát vùng nhớ cho mảng 3 phần tử của đối tượng <code>b</code>. Lúc này cả <code>a</code> và <code>b</code> đều đang tồn tại.`,
+        consoleOut: `[Constructor] Cap phat mang 5 phan tu.\n[Constructor] Cap phat mang 3 phan tu.`
+      },
+      {
+        label: `3. } // Thoát khối b`,
+        title: `Dòng 3: Thoát khỏi dấu ngoặc nhọn đóng } của khối lệnh con`,
+        desc: `Đối tượng <code>b</code> hết phạm vi sống. C++ lập tức tự động gọi Destructor <code>~MyArray()</code> cho <code>b</code> để <code>delete[] arr</code>.`,
+        consoleOut: `[Constructor] Cap phat mang 5 phan tu.\n[Constructor] Cap phat mang 3 phan tu.\n[Destructor] Da giai phong mang 3 phan tu!`
+      },
+      {
+        label: `4. return 0; }`,
+        title: `Dòng 4: Kết thúc hàm main()`,
+        desc: `Đối tượng <code>a</code> hết phạm vi sống. Destructor <code>~MyArray()</code> của <code>a</code> tự động chạy sau cùng (nguyên tắc LIFO — Vào sau ra trước).`,
+        consoleOut: `[Constructor] Cap phat mang 5 phan tu.\n[Constructor] Cap phat mang 3 phan tu.\n[Destructor] Da giai phong mang 3 phan tu!\n[Destructor] Da giai phong mang 5 phan tu!`
+      }
+    ];
+    let currentLifecycleIdx = 0;
+
+    function renderLifecycleTracer() {
+      const bar = document.getElementById('lifecycle-steps-bar');
+      const detail = document.getElementById('lifecycle-detail-box');
+      if (!bar || !detail) return;
+
+      bar.innerHTML = lifecycleTrace.map(function (item, idx) {
+        const cls = idx === currentLifecycleIdx ? `lc-step-pill is-current` : `lc-step-pill`;
+        return `<button type="button" class="${cls}" onclick="setLifecycleStep(${idx})">${escapeHtml(item.label)}</button>`;
+      }).join('');
+
+      const cur = lifecycleTrace[currentLifecycleIdx];
+      detail.innerHTML = `
+        <p class="inset-title">${escapeHtml(cur.title)}</p>
+        <p class="prose">${cur.desc}</p>
+        <div class="output-box"><strong>Màn hình Console tích lũy:</strong>\n${escapeHtml(cur.consoleOut)}</div>
+      `;
+    }
+
+    function setLifecycleStep(idx) {
+      currentLifecycleIdx = idx;
+      renderLifecycleTracer();
+    }
+
+    function nextLifecycleStep() {
+      currentLifecycleIdx = (currentLifecycleIdx + 1) % lifecycleTrace.length;
+      renderLifecycleTracer();
+    }
+
+    function prevLifecycleStep() {
+      currentLifecycleIdx = (currentLifecycleIdx - 1 + lifecycleTrace.length) % lifecycleTrace.length;
+      renderLifecycleTracer();
+    }
+
+    /* ==================== PART 2: 4-STEP PRACTICE EXERCISES ==================== */
+    const practiceExercises = [
+      {
+        id: 'ex1',
+        number: 'Bài 1',
+        level: 'Cơ bản',
+        title: 'Lớp HinhTron — Tính Chu vi & Diện tích',
+        prompt: `Định nghĩa một lớp <code>HinhTron</code> với thuộc tính đóng gói <code>banKinh</code> (kiểu <code>double</code>). Xây dựng hàm tạo mặc định và hàm tạo có tham số (dùng con trỏ <code>this</code>, nếu bán kính &lt;= 0 thì gán mặc định = 1.0), phương thức <code>tinhDienTich()</code>, <code>tinhChuVi()</code> và <code>xuatThongTin()</code>. Trong hàm <code>main()</code>, khởi tạo đối tượng hình tròn có bán kính 5.0 và in ra diện tích, chu vi.`,
+        step1: `
+          <p class="prose"><strong>Mục tiêu:</strong> Mô hình hóa hình tròn thành lớp <code>HinhTron</code> bảo vệ dữ liệu bán kính không âm.</p>
+          <ul class="clean-list">
+            <li><strong>Đầu vào (Input):</strong> Giá trị bán kính <code>r</code> (số thực).</li>
+            <li><strong>Ràng buộc nghiệp vụ:</strong> Bán kính hợp lệ phải lớn hơn 0; nếu nhập <code>r &lt;= 0</code>, hàm tạo gán giá trị an toàn là <code>1.0</code>.</li>
+            <li><strong>Đầu ra (Output):</strong> Diện tích (<em>S</em> = &pi;<em>r</em><sup>2</sup>) và chu vi (<em>C</em> = 2&pi;<em>r</em>). Trong C++ dùng hằng số <code>M_PI</code> từ thư viện <code>&lt;cmath&gt;</code> (hoặc <code>3.141592653589793</code>).</li>
+          </ul>
+        `,
+        step2: [
+          { name: 'banKinh', kind: 'Thuộc tính', type: 'double', scope: 'private', desc: 'Lưu bán kính hình tròn (> 0)' },
+          { name: 'HinhTron()', kind: 'Hàm tạo mặc định', type: '—', scope: 'public', desc: 'Khởi tạo banKinh = 1.0' },
+          { name: 'HinhTron(double banKinh)', kind: 'Hàm tạo có tham số', type: '—', scope: 'public', desc: 'Dùng this->banKinh, kiểm tra > 0' },
+          { name: 'tinhDienTich()', kind: 'Phương thức', type: 'double', scope: 'public', desc: 'Trả về M_PI * banKinh * banKinh' },
+          { name: 'tinhChuVi()', kind: 'Phương thức', type: 'double', scope: 'public', desc: 'Trả về 2 * M_PI * banKinh' },
+          { name: 'xuatThongTin()', kind: 'Phương thức', type: 'void', scope: 'public', desc: 'In bán kính, diện tích, chu vi' }
+        ],
+        step3: `
+          <ol class="clean-list">
+            <li><strong>Khởi tạo <code>HinhTron(banKinh)</code>:</strong> Kiểm tra nếu <code>banKinh &gt; 0</code> thì gán <code>this-&gt;banKinh = banKinh</code>; ngược lại gán <code>this-&gt;banKinh = 1.0</code>.</li>
+            <li><strong>Tính diện tích:</strong> Trả về biểu thức <code>M_PI * banKinh * banKinh</code>.</li>
+            <li><strong>Tính chu vi:</strong> Trả về biểu thức <code>2 * M_PI * banKinh</code>.</li>
+            <li><strong>Trong <code>main()</code>:</strong> Tạo đối tượng <code>HinhTron h1(5.0);</code> và gọi <code>h1.xuatThongTin();</code>.</li>
+          </ol>
+        `,
+        codeTitle: 'bai1_hinhtron.cpp',
+        code: `#include <iostream>
+#include <cmath>
+#include <iomanip>
+using namespace std;
+
+class HinhTron {
+private:
+    double banKinh;
+
+public:
+    // Hàm tạo mặc định
+    HinhTron() : banKinh(1.0) {}
+
+    // Hàm tạo có tham số dùng con trỏ this
+    HinhTron(double banKinh) {
+        if (banKinh > 0) {
+            this->banKinh = banKinh;
+        } else {
+            cout << "Canh bao: Ban kinh khong hop le. Gan mac dinh = 1.0" << endl;
+            this->banKinh = 1.0;
+        }
+    }
+
+    double tinhDienTich() const {
+        return M_PI * banKinh * banKinh;
+    }
+
+    double tinhChuVi() const {
+        return 2 * M_PI * banKinh;
+    }
+
+    void xuatThongTin() const {
+        cout << fixed << setprecision(2);
+        cout << "Ban kinh : " << banKinh << endl;
+        cout << "Dien tich: " << tinhDienTich() << endl;
+        cout << "Chu vi   : " << tinhChuVi() << endl;
+    }
+};
+
+int main() {
+    HinhTron h1(5.0);
+    h1.xuatThongTin();
+    return 0;
+}`,
+        output: `Ban kinh : 5.00\nDien tich: 78.54\nChu vi   : 31.42`
+      },
+      {
+        id: 'ex2',
+        number: 'Bài 2',
+        level: 'Trung bình',
+        title: 'Lớp SanPham — Quản lý Đơn giá, Số lượng & Nạp chồng Hàm tạo',
+        prompt: `Định nghĩa lớp <code>SanPham</code> gồm các thuộc tính <code>private</code>: <code>maSP</code> (string), <code>tenSP</code> (string), <code>donGia</code> (double), <code>soLuong</code> (int). Xây dựng hàm tạo không tham số, hàm tạo đầy đủ tham số, hàm hủy thông báo khi hủy đối tượng, phương thức <code>nhap()</code>, <code>xuat()</code> định dạng bảng bằng <code>setw</code> và <code>tinhThanhTien()</code> (<code>donGia * soLuong</code>).`,
+        step1: `
+          <p class="prose"><strong>Mục tiêu:</strong> Quản lý thông tin một mặt hàng và tính thành tiền theo đúng định dạng bảng.</p>
+          <ul class="clean-list">
+            <li><strong>Đầu vào (Input):</strong> Mã SP, tên SP, đơn giá (&ge; 0), số lượng (&ge; 0).</li>
+            <li><strong>Lưu ý kỹ thuật nhập chuỗi C++:</strong> Khi dùng <code>cin &gt;&gt;</code> trước <code>getline(cin, ...)</code> cần gọi <code>cin.ignore()</code> để xóa ký tự xuống dòng còn sót trong bộ đệm.</li>
+            <li><strong>Đầu ra (Output):</strong> Bảng thông tin căn lề trái với <code>left</code>, <code>setw()</code> và số thực <code>fixed &lt;&lt; setprecision(2)</code>.</li>
+          </ul>
+        `,
+        step2: [
+          { name: 'maSP, tenSP', kind: 'Thuộc tính', type: 'string', scope: 'private', desc: 'Mã và tên sản phẩm' },
+          { name: 'donGia', kind: 'Thuộc tính', type: 'double', scope: 'private', desc: 'Đơn giá sản phẩm (>= 0)' },
+          { name: 'soLuong', kind: 'Thuộc tính', type: 'int', scope: 'private', desc: 'Số lượng mua (>= 0)' },
+          { name: 'SanPham()', kind: 'Hàm tạo mặc định', type: '—', scope: 'public', desc: 'Chuỗi rỗng, donGia = 0, soLuong = 0' },
+          { name: 'SanPham(ma, ten, gia, sl)', kind: 'Hàm tạo 4 tham số', type: '—', scope: 'public', desc: 'Gán giá trị ban đầu qua danh sách khởi tạo' },
+          { name: '~SanPham()', kind: 'Hàm hủy', type: '—', scope: 'public', desc: 'Thông báo thu hồi đối tượng sản phẩm' },
+          { name: 'nhap() / xuat()', kind: 'Phương thức', type: 'void', scope: 'public', desc: 'Nhập từ bàn phím và xuất dạng bảng' },
+          { name: 'tinhThanhTien()', kind: 'Phương thức', type: 'double', scope: 'public', desc: 'Trả về donGia * soLuong' }
+        ],
+        step3: `
+          <ol class="clean-list">
+            <li><strong>Constructor:</strong> Khởi tạo 2 hàm tạo (nạp chồng). Ở hàm tạo có tham số, kiểm tra nếu <code>gia &lt; 0</code> thì gán <code>0</code>, <code>sl &lt; 0</code> thì gán <code>0</code>.</li>
+            <li><strong>Phương thức <code>nhap()</code>:</strong> Dùng <code>getline(cin, maSP)</code>, <code>getline(cin, tenSP)</code>, đọc <code>donGia</code>, <code>soLuong</code> rồi <code>cin.ignore()</code>.</li>
+            <li><strong>Phương thức <code>tinhThanhTien()</code>:</strong> Tính <code>return donGia * soLuong;</code>.</li>
+            <li><strong>Phương thức <code>xuat()</code>:</strong> In dòng tiêu đề và dòng giá trị dùng <code>setw(10)</code>, <code>setw(20)</code>, <code>setw(15)</code>.</li>
+          </ol>
+        `,
+        codeTitle: 'bai2_sanpham.cpp',
+        code: `#include <iostream>
+#include <string>
+#include <iomanip>
+using namespace std;
+
+class SanPham {
+private:
+    string maSP;
+    string tenSP;
+    double donGia;
+    int soLuong;
+
+public:
+    // Hàm tạo không tham số
+    SanPham() : maSP(""), tenSP(""), donGia(0), soLuong(0) {}
+
+    // Hàm tạo đầy đủ tham số
+    SanPham(string ma, string ten, double gia, int sl)
+        : maSP(ma), tenSP(ten), donGia(gia >= 0 ? gia : 0), soLuong(sl >= 0 ? sl : 0) {}
+
+    // Hàm hủy
+    ~SanPham() {
+        cout << "[Huy] Da giai phong san pham: " << maSP << endl;
+    }
+
+    void nhap() {
+        cout << "Nhap ma san pham: ";
+        getline(cin, maSP);
+        cout << "Nhap ten san pham: ";
+        getline(cin, tenSP);
+        cout << "Nhap don gia: ";
+        cin >> donGia;
+        cout << "Nhap so luong: ";
+        cin >> soLuong;
+        cin.ignore(); // Xóa bộ đệm sau khi nhập số
+    }
+
+    double tinhThanhTien() const {
+        return donGia * soLuong;
+    }
+
+    void xuat() const {
+        cout << left << setw(10) << "Ma SP" << setw(20) << "Ten SP"
+             << setw(14) << "Don gia" << setw(10) << "So luong"
+             << setw(15) << "Thanh tien" << endl;
+        cout << left << setw(10) << maSP << setw(20) << tenSP
+             << fixed << setprecision(0) << setw(14) << donGia
+             << setw(10) << soLuong << setw(15) << tinhThanhTien() << endl;
+    }
+};
+
+int main() {
+    SanPham sp2("SP002", "Dien thoai", 15000000, 5);
+    sp2.xuat();
+    return 0;
+}`,
+        output: `Ma SP     Ten SP              Don gia       So luong  Thanh tien\nSP002     Dien thoai          15000000      5         75000000\n[Huy] Da giai phong san pham: SP002`
+      },
+      {
+        id: 'ex3',
+        number: 'Bài 3',
+        level: 'Trung bình – Khá',
+        title: 'Lớp PhanSo — Đóng gói, Tối giản & Các phép toán',
+        prompt: `Định nghĩa lớp <code>PhanSo</code> với 2 thuộc tính <code>private</code>: <code>tuSo</code>, <code>mauSo</code> (kiểu <code>int</code>). Xây dựng hàm tạo mặc định (mẫu số = 1), hàm tạo có tham số (kiểm tra mẫu số khác 0), phương thức <code>toiGian()</code> dùng ước chung lớn nhất, và các phương thức <code>cong()</code>, <code>tru()</code>, <code>nhan()</code>, <code>chia()</code> trả về một đối tượng <code>PhanSo</code> đã tối giản.`,
+        step1: `
+          <p class="prose"><strong>Mục tiêu:</strong> Thực hiện số học phân số an toàn, luôn đảm bảo mẫu số khác 0, mẫu số dương và phân số được tối giản sau mỗi phép tính.</p>
+          <ul class="clean-list">
+            <li><strong>Ràng buộc toán học:</strong> Nếu <code>mauSo == 0</code> thì tự động gán <code>mauSo = 1</code> và báo lỗi. Nếu <code>mauSo &lt; 0</code> thì đổi dấu cả tử và mẫu.</li>
+            <li><strong>Phép chia:</strong> Nếu tử số của phân số chia bằng 0 thì không chia được, thông báo lỗi và trả về <code>PhanSo(0, 1)</code>.</li>
+          </ul>
+        `,
+        step2: [
+          { name: 'tuSo, mauSo', kind: 'Thuộc tính', type: 'int', scope: 'private', desc: 'Tử số và mẫu số (mauSo != 0)' },
+          { name: 'PhanSo() / PhanSo(tu, mau)', kind: 'Hàm tạo', type: '—', scope: 'public', desc: 'Mặc định 0/1; kiểm tra mau != 0' },
+          { name: 'toiGian()', kind: 'Phương thức', type: 'void', scope: 'public', desc: 'Chia tử, mẫu cho gcd(tuSo, mauSo)' },
+          { name: 'cong(const PhanSo&)', kind: 'Phương thức', type: 'PhanSo', scope: 'public', desc: 'Trả về tổng đã tối giản' },
+          { name: 'tru / nhan / chia', kind: 'Phương thức', type: 'PhanSo', scope: 'public', desc: 'Trả về hiệu, tích, thương đã tối giản' },
+          { name: 'xuat()', kind: 'Phương thức', type: 'void', scope: 'public', desc: 'In dạng tu/mau (hoặc tu nếu mau == 1)' }
+        ],
+        step3: `
+          <ol class="clean-list">
+            <li><strong>Hàm <code>toiGian()</code>:</strong> Tính <code>g = std::gcd(abs(tuSo), abs(mauSo))</code>; chia <code>tuSo /= g</code>, <code>mauSo /= g</code>. Nếu <code>mauSo &lt; 0</code> thì đảo dấu cả hai.</li>
+            <li><strong>Phép cộng:</strong> <code>tong.tuSo = tuSo * ps.mauSo + ps.tuSo * mauSo; tong.mauSo = mauSo * ps.mauSo;</code> rồi gọi <code>tong.toiGian()</code>.</li>
+            <li><strong>Phép trừ, nhân, chia:</strong> Áp dụng công thức phân số tương ứng và gọi <code>toiGian()</code> trước khi trả về.</li>
+          </ol>
+        `,
+        codeTitle: 'bai3_phanso.cpp',
+        code: `#include <iostream>
+#include <numeric>
+#include <cmath>
+using namespace std;
+
+class PhanSo {
+private:
+    int tuSo;
+    int mauSo;
+
+public:
+    PhanSo() : tuSo(0), mauSo(1) {}
+
+    PhanSo(int tu, int mau) : tuSo(tu), mauSo(mau) {
+        if (mauSo == 0) {
+            cout << "Loi: Mau so phai khac 0. Gan mau so = 1." << endl;
+            mauSo = 1;
+        }
+        toiGian();
+    }
+
+    void toiGian() {
+        int ucln = std::gcd(std::abs(tuSo), std::abs(mauSo));
+        if (ucln > 0) {
+            tuSo /= ucln;
+            mauSo /= ucln;
+        }
+        if (mauSo < 0) {
+            tuSo = -tuSo;
+            mauSo = -mauSo;
+        }
+    }
+
+    void xuat() const {
+        if (mauSo == 1) cout << tuSo;
+        else cout << tuSo << "/" << mauSo;
+    }
+
+    PhanSo cong(const PhanSo& ps) const {
+        return PhanSo(tuSo * ps.mauSo + ps.tuSo * mauSo, mauSo * ps.mauSo);
+    }
+
+    PhanSo tru(const PhanSo& ps) const {
+        return PhanSo(tuSo * ps.mauSo - ps.tuSo * mauSo, mauSo * ps.mauSo);
+    }
+
+    PhanSo nhan(const PhanSo& ps) const {
+        return PhanSo(tuSo * ps.tuSo, mauSo * ps.mauSo);
+    }
+
+    PhanSo chia(const PhanSo& ps) const {
+        if (ps.tuSo == 0) {
+            cout << "Loi: Khong chia duoc cho 0." << endl;
+            return PhanSo(0, 1);
+        }
+        return PhanSo(tuSo * ps.mauSo, mauSo * ps.tuSo);
+    }
+};
+
+int main() {
+    PhanSo ps1(1, 2), ps2(3, 4);
+    cout << "Tong   : "; ps1.cong(ps2).xuat(); cout << endl;
+    cout << "Hieu   : "; ps1.tru(ps2).xuat();  cout << endl;
+    cout << "Tich   : "; ps1.nhan(ps2).xuat(); cout << endl;
+    cout << "Thuong : "; ps1.chia(ps2).xuat(); cout << endl;
+    return 0;
+}`,
+        output: `Tong   : 5/4\nHieu   : -1/4\nTich   : 3/8\nThuong : 2/3`
+      },
+      {
+        id: 'ex4',
+        number: 'Bài 4',
+        level: 'Tổng hợp',
+        title: 'Lớp SinhVien — Kết hợp lớp Date, con trỏ this & Xếp loại Học lực',
+        prompt: `Xây dựng lớp <code>SinhVien</code> với các thuộc tính <code>private</code>: <code>maSV</code>, <code>hoTen</code>, <code>namSinh</code> (int), <code>diemTB</code> (float). Viết hàm tạo mặc định, hàm tạo đầy đủ tham số sử dụng con trỏ <code>this</code>, phương thức <code>tinhTuoi(int namHienTai)</code>, <code>xepLoai()</code> (Xuất sắc &ge; 9, Giỏi &ge; 8, Khá &ge; 7, Trung bình &ge; 5, Yếu &lt; 5), và phương thức trả về <code>SinhVien&amp;</code> cho phép cập nhật điểm và chuỗi hiển thị thông tin.`,
+        step1: `
+          <p class="prose"><strong>Mục tiêu:</strong> Tổng hợp toàn bộ kiến thức Chương 6: đóng gói <code>private</code>, nạp chồng hàm tạo, con trỏ <code>this</code> giải quyết trùng tên + trả về <code>*this</code>, và kiểm tra dữ liệu đầu vào.</p>
+          <ul class="clean-list">
+            <li><strong>Đầu vào (Input):</strong> Mã SV, họ tên, năm sinh, điểm trung bình (0.0 – 10.0), năm hiện tại (ví dụ 2026).</li>
+            <li><strong>Đầu ra (Output):</strong> Tuổi, xếp loại học lực và bảng tóm tắt thông tin sinh viên.</li>
+          </ul>
+        `,
+        step2: [
+          { name: 'maSV, hoTen', kind: 'Thuộc tính', type: 'string', scope: 'private', desc: 'Mã số và họ tên sinh viên' },
+          { name: 'namSinh', kind: 'Thuộc tính', type: 'int', scope: 'private', desc: 'Năm sinh sinh viên' },
+          { name: 'diemTB', kind: 'Thuộc tính', type: 'float', scope: 'private', desc: 'Điểm trung bình tích lũy [0..10]' },
+          { name: 'SinhVien(...)', kind: 'Hàm tạo', type: '—', scope: 'public', desc: 'Nạp chồng: mặc định & đầy đủ tham số' },
+          { name: 'capNhatDiem(float)', kind: 'Phương thức', type: 'SinhVien&', scope: 'public', desc: 'Kiểm tra [0..10], trả về *this' },
+          { name: 'tinhTuoi(int)', kind: 'Phương thức', type: 'int', scope: 'public', desc: 'Trả về namHienTai - namSinh' },
+          { name: 'xepLoai()', kind: 'Phương thức', type: 'string', scope: 'public', desc: 'Phân loại học lực theo thang điểm' }
+        ],
+        step3: `
+          <ol class="clean-list">
+            <li><strong>Hàm tạo 4 tham số:</strong> Dùng <code>this-&gt;maSV = maSV; this-&gt;hoTen = hoTen; ...</code> và ràng buộc <code>diemTB</code> trong đoạn <code>[0, 10]</code>.</li>
+            <li><strong>Phương thức <code>capNhatDiem(float diemTB)</code>:</strong> Nếu <code>diemTB &gt;= 0 &amp;&amp; diemTB &lt;= 10</code> thì gán <code>this-&gt;diemTB = diemTB</code>; trả về <code>*this</code> để gọi tiếp <code>.xuat(2026)</code>.</li>
+            <li><strong>Phương thức <code>xepLoai()</code>:</strong> Dùng cấu trúc rẽ nhánh bậc thang từ cao xuống thấp (&ge;9, &ge;8, &ge;7, &ge;5, còn lại Yếu).</li>
+          </ol>
+        `,
+        codeTitle: 'bai4_sinhvien.cpp',
+        code: `#include <iostream>
+#include <string>
+#include <iomanip>
+using namespace std;
+
+class SinhVien {
+private:
+    string maSV;
+    string hoTen;
+    int namSinh;
+    float diemTB;
+
+public:
+    SinhVien() : maSV(""), hoTen(""), namSinh(2000), diemTB(0.0f) {}
+
+    SinhVien(string maSV, string hoTen, int namSinh, float diemTB) {
+        this->maSV = maSV;
+        this->hoTen = hoTen;
+        this->namSinh = namSinh;
+        this->diemTB = (diemTB >= 0.0f && diemTB <= 10.0f) ? diemTB : 0.0f;
+    }
+
+    int tinhTuoi(int namHienTai) const {
+        return namHienTai - namSinh;
+    }
+
+    string xepLoai() const {
+        if (diemTB >= 9.0f) return "Xuat sac";
+        if (diemTB >= 8.0f) return "Gioi";
+        if (diemTB >= 7.0f) return "Kha";
+        if (diemTB >= 5.0f) return "Trung binh";
+        return "Yeu";
+    }
+
+    // Trả về *this để hỗ trợ gọi chuỗi phương thức
+    SinhVien& capNhatDiem(float diemTB) {
+        if (diemTB >= 0.0f && diemTB <= 10.0f) {
+            this->diemTB = diemTB;
+        }
+        return *this;
+    }
+
+    void xuat(int namHienTai) const {
+        cout << maSV << " | " << hoTen
+             << " | Tuoi: " << tinhTuoi(namHienTai)
+             << " | DTB: " << fixed << setprecision(1) << diemTB
+             << " | Xep loai: " << xepLoai() << endl;
+    }
+};
+
+int main() {
+    SinhVien sv("B2012345", "Nguyen Van A", 2005, 7.6f);
+    sv.xuat(2026);
+    sv.capNhatDiem(8.5f).xuat(2026);
+    return 0;
+}`,
+        output: `B2012345 | Nguyen Van A | Tuoi: 21 | DTB: 7.6 | Xep loai: Kha\nB2012345 | Nguyen Van A | Tuoi: 21 | DTB: 8.5 | Xep loai: Gioi`
+      }
+    ];
+
+    const revealedExercises = new Set();
+
+    function renderPracticeExercises() {
+      const container = document.getElementById('practice-exercises-container');
+      if (!container) return;
+
+      container.innerHTML = practiceExercises.map(function (ex) {
+        const isOpen = revealedExercises.has(ex.id);
+        const rowsHtml = ex.step2.map(function (r) {
+          return `
+            <tr>
+              <td class="mono-cell"><strong>${escapeHtml(r.name)}</strong></td>
+              <td>${escapeHtml(r.kind)}</td>
+              <td class="mono-cell">${escapeHtml(r.type)}</td>
+              <td class="mono-cell">${escapeHtml(r.scope)}</td>
+              <td>${escapeHtml(r.desc)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        return `
+          <article id="th-${ex.id.replace('ex', '')}" class="exercise-block">
+            <div class="exercise-header">
+              <div>
+                <span class="status-tag">${escapeHtml(ex.number)} · ${escapeHtml(ex.level)}</span>
+                <h3 style="margin-top: var(--space-xs);">${escapeHtml(ex.title)}</h3>
+              </div>
+              <button type="button"
+                      class="btn btn--secondary"
+                      id="toggle-btn-${ex.id}"
+                      aria-expanded="${isOpen ? 'true' : 'false'}"
+                      onclick="toggleExerciseSolution('${ex.id}')">
+                ${isOpen ? 'Ẩn lời giải (Giáo viên)' : 'Hiện lời giải chi tiết (Giáo viên)'}
+              </button>
+            </div>
+
+            <div class="exercise-prompt">
+              <p class="inset-title">Đề bài cụ thể</p>
+              <p class="prose">${ex.prompt}</p>
+            </div>
+
+            <div class="solution-drawer" id="drawer-${ex.id}" ${isOpen ? '' : 'hidden'}>
+              <div class="step-4-section">
+                <div class="step-4-title">
+                  <span class="step-badge">1</span>
+                  <span>Bước 1: Phân tích bài toán</span>
+                </div>
+                ${ex.step1}
+              </div>
+
+              <div class="step-4-section">
+                <div class="step-4-title">
+                  <span class="step-badge">2</span>
+                  <span>Bước 2: Bảng dữ liệu (Thuộc tính &amp; Phương thức)</span>
+                </div>
+                <div class="table-wrap">
+                  <table class="hb-table">
+                    <thead>
+                      <tr>
+                        <th>Tên thành phần</th>
+                        <th>Loại</th>
+                        <th>Kiểu dữ liệu</th>
+                        <th>Phạm vi</th>
+                        <th>Vai trò / Ý nghĩa</th>
+                      </tr>
+                    </thead>
+                    <tbody>${rowsHtml}</tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="step-4-section">
+                <div class="step-4-title">
+                  <span class="step-badge">3</span>
+                  <span>Bước 3: Thuật giải</span>
+                </div>
+                ${ex.step3}
+              </div>
+
+              <div class="step-4-section">
+                <div class="step-4-title">
+                  <span class="step-badge">4</span>
+                  <span>Bước 4: Mã hóa trên C++</span>
+                </div>
+                ${createCodePanelHtml(ex.codeTitle, ex.code, ex.output)}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function toggleExerciseSolution(exId) {
+      if (revealedExercises.has(exId)) {
+        revealedExercises.delete(exId);
+      } else {
+        revealedExercises.add(exId);
+      }
+      const drawer = document.getElementById(`drawer-${exId}`);
+      const btn = document.getElementById(`toggle-btn-${exId}`);
+      const isOpen = revealedExercises.has(exId);
+      if (drawer) drawer.hidden = !isOpen;
+      if (btn) {
+        btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        btn.textContent = isOpen ? `Ẩn lời giải (Giáo viên)` : `Hiện lời giải chi tiết (Giáo viên)`;
+      }
+      persistAllState();
+    }
+
+    /* ==================== PART 3: ASSESSMENT DATA & LOGIC ==================== */
+    const mcqQuestions = [
+      {
+        q: `Câu 1. Phát biểu nào mô tả CHÍNH XÁC NHẤT mối quan hệ giữa Lớp (Class) và Đối tượng (Object) trong C++?`,
+        options: [
+          `A. Lớp là biến cụ thể chiếm vùng nhớ, còn Đối tượng là tên gọi khác của struct.`,
+          `B. Lớp là bản thiết kế kiểu dữ liệu, còn Đối tượng là một thể hiện cụ thể được cấp phát vùng nhớ từ lớp đó.`,
+          `C. Một lớp chỉ có thể tạo ra duy nhất một đối tượng trong suốt chương trình.`,
+          `D. Đối tượng chỉ chứa dữ liệu, không thể gọi được phương thức của lớp.`
+        ],
+        correct: 1,
+        explanation: `Lớp đóng vai trò là khuôn mẫu/kiểu dữ liệu trừu tượng (không chiếm vùng nhớ thuộc tính khi định nghĩa), còn đối tượng là thể hiện cụ thể được sinh ra từ lớp và có vùng nhớ riêng.`
+      },
+      {
+        q: `Câu 2. Nếu không khai báo bất kỳ từ khóa phạm vi truy cập nào trong phần thân của một <code>class</code> C++, phạm vi mặc định của các thành viên là gì?`,
+        options: [
+          `A. public`,
+          `B. protected`,
+          `C. private`,
+          `D. friend`
+        ],
+        correct: 2,
+        explanation: `Khác với struct (mặc định là public), các thành viên trong class C++ có phạm vi truy cập mặc định là private để đảm bảo nguyên lý đóng gói.`
+      },
+      {
+        q: `Câu 3. Sự khác biệt cốt lõi giữa phạm vi <code>private</code> và <code>protected</code> là gì?`,
+        options: [
+          `A. Thành viên protected cho phép hàm main() truy cập tự do, còn private thì không.`,
+          `B. Thành viên protected cho phép lớp con kế thừa truy cập trực tiếp, còn private chỉ dùng trong chính lớp khai báo nó.`,
+          `C. Không có sự khác biệt nào giữa private và protected.`,
+          `D. Thành viên private có thể dùng ở lớp con nhưng không dùng được trong hàm tạo.`
+        ],
+        correct: 1,
+        explanation: `Cả private và protected đều chặn truy cập từ bên ngoài (như main()), nhưng protected mở quyền truy cập cho các lớp dẫn xuất (lớp con kế thừa).`
+      },
+      {
+        q: `Câu 4. Mục tiêu chính của nguyên lý Đóng gói (Encapsulation) khi đặt thuộc tính ở mức <code>private</code> và viết phương thức <code>setter</code> là gì?`,
+        options: [
+          `A. Tăng tốc độ biên dịch chương trình C++.`,
+          `B. Giấu mã nguồn để người dùng không đọc được tệp .cpp.`,
+          `C. Che giấu dữ liệu nội bộ và kiểm soát tính hợp lệ khi thay đổi trạng thái đối tượng.`,
+          `D. Bắt buộc mọi hàm trong chương trình đều phải sử dụng con trỏ.`
+        ],
+        correct: 2,
+        explanation: `Đóng gói giúp bảo vệ tính toàn vẹn dữ liệu (ví dụ chặn mẫu số = 0 hoặc số lượng hàng hóa âm) thông qua các phương thức kiểm tra trước khi gán giá trị.`
+      },
+      {
+        q: `Câu 5. Quy tắc nào sau đây là ĐÚNG về Hàm tạo (Constructor) của lớp <code>SanPham</code>?`,
+        options: [
+          `A. Phải khai báo kiểu trả về là void SanPham().`,
+          `B. Tên hàm phải trùng với tên lớp (SanPham), không có kiểu trả về và có thể nạp chồng nhiều hàm tạo.`,
+          `C. Tên hàm phải có dấu ngã đứng trước (~SanPham).`,
+          `D. Một lớp chỉ được phép có tối đa một hàm tạo duy nhất.`
+        ],
+        correct: 1,
+        explanation: `Hàm tạo bắt buộc trùng tên lớp, không có kiểu trả về (kể cả void), và có thể nạp chồng (overloading) với danh sách tham số khác nhau.`
+      },
+      {
+        q: `Câu 6. Hàm hủy (Destructor) được hệ thống tự động gọi vào thời điểm nào?`,
+        options: [
+          `A. Ngay sau khi khai báo định nghĩa class ở đầu tệp.`,
+          `B. Chỉ khi lập trình viên tự gọi tường minh câu lệnh obj.~TenLop().`,
+          `C. Ngay trước khi đối tượng ra khỏi phạm vi tồn tại (thoát khỏi khối { }) hoặc khi gọi delete.`,
+          `D. Ngay trước khi hàm tạo (Constructor) được thực thi.`
+        ],
+        correct: 2,
+        explanation: `Hàm hủy tự động chạy khi kết thúc vòng đời của đối tượng (ra khỏi scope hoặc giải phóng bằng delete) để thu hồi tài nguyên như bộ nhớ động.`
+      },
+      {
+        q: `Câu 7. Tại sao lớp <code>MyArray</code> có thuộc tính con trỏ cấp phát động <code>arr = new int[size]</code> bắt buộc phải cài đặt Hàm hủy <code>~MyArray()</code>?`,
+        options: [
+          `A. Để thực hiện <code>delete[] arr;</code> tránh rò rỉ bộ nhớ (memory leak) trên Heap.`,
+          `B. Vì trình biên dịch C++ cấm biên dịch lớp có con trỏ nếu không viết hàm hủy.`,
+          `C. Để tự động sắp xếp mảng tăng dần trước khi kết thúc hàm main().`,
+          `D. Để đổi tên biến con trỏ sang kiểu tham chiếu.`
+        ],
+        correct: 0,
+        explanation: `Khi đối tượng bị hủy, C++ chỉ tự thu hồi biến con trỏ trên Stack, không tự giải phóng vùng nhớ Heap trỏ tới; hàm hủy gọi delete[] arr giúp tránh rò rỉ bộ nhớ.`
+      },
+      {
+        q: `Câu 8. Trong phương thức <code>SinhVien(string maSV) { this-&gt;maSV = maSV; }</code>, con trỏ <code>this</code> dùng để làm gì?`,
+        options: [
+          `A. Trỏ tới đối tượng lớp cha gần nhất.`,
+          `B. Phân biệt thuộc tính maSV của đối tượng hiện tại với tham số maSV trùng tên.`,
+          `C. Cấp phát thêm một đối tượng SinhVien mới trên Heap.`,
+          `D. Chuyển đổi kiểu dữ liệu string sang int.`
+        ],
+        correct: 1,
+        explanation: `Con trỏ this lưu địa chỉ của đối tượng đang gọi phương thức; viết this->maSV giúp trình biên dịch hiểu là đang gán cho thuộc tính của đối tượng thay vì tham số cục bộ.`
+      },
+      {
+        q: `Câu 9. Kiểu trả về nào thường đi kèm câu lệnh <code>return *this;</code> để cho phép gọi chuỗi phương thức liên tiếp như <code>c.phongTo(2).phongTo(3);</code>?`,
+        options: [
+          `A. void`,
+          `B. HinhTron* (con trỏ tới lớp)`,
+          `C. HinhTron&amp; (tham chiếu tới chính đối tượng)`,
+          `D. int`
+        ],
+        correct: 2,
+        explanation: `Trả về tham chiếu HinhTron& cùng với return *this; trả về chính đối tượng gốc (không tạo bản sao), cho phép dùng dấu chấm gọi tiếp phương thức trên cùng đối tượng đó.`
+      },
+      {
+        q: `Câu 10. Cho đoạn mã: <code>class A { public: A() { cout &lt;&lt; "C"; } ~A() { cout &lt;&lt; "D"; } }; int main() { A x; { A y; } return 0; }</code>. Kết quả in ra màn hình là gì?`,
+        options: [
+          `A. CCDD`,
+          `B. CDCD`,
+          `C. DCC`,
+          `D. CDDC`
+        ],
+        correct: 0,
+        explanation: `x tạo trước (in C), sau đó y tạo trong khối con (in C). Khi thoát khỏi khối con, y bị hủy trước (in D); kết thúc main(), x bị hủy sau (in D). Tổng hợp kết quả là CCDD.`
+      }
+    ];
+
+    const essayQuestions = [
+      {
+        id: 'essay1',
+        title: `Câu tự luận 1 (Phân tích &amp; Sửa lỗi Đóng gói):`,
+        prompt: `Cho đoạn mã C++ sau:\n<pre class="cpp-pre" style="background: var(--code-bg); color: var(--code-text); padding: var(--space-sm) var(--space-md); margin: var(--space-xs) 0;">class TaiKhoan {\n    double soDu;\npublic:\n    TaiKhoan(double s) { soDu = s; }\n};\nint main() {\n    TaiKhoan tk(500);\n    tk.soDu = -200;\n    return 0;\n}</pre>\n1) Hãy chỉ ra lỗi biên dịch ở dòng <code>tk.soDu = -200;</code> và giải thích vì sao.<br>2) Đề xuất cách viết phương thức <code>rutTien(double soTien)</code> theo đúng nguyên lý Đóng gói để ngăn số dư bị âm.`,
+        sampleAnswer: `
+          <p class="prose"><strong>1) Giải thích lỗi biên dịch:</strong> Thuộc tính <code>double soDu;</code> nằm trước từ khóa <code>public:</code> nên mặc định mang phạm vi truy cập <code>private</code>. Do đó, hàm <code>main()</code> nằm ngoài lớp <code>TaiKhoan</code> không được phép gán trực tiếp <code>tk.soDu = -200;</code> (trình biên dịch báo lỗi <code>'double TaiKhoan::soDu' is private within this context</code>).</p>
+          <p class="prose"><strong>2) Phương thức <code>rutTien()</code> chuẩn Đóng gói:</strong></p>
+          ${createCodePanelHtml('dapan_tuluan_1.cpp', `bool rutTien(double soTien) {
+    if (soTien <= 0) {
+        cout << "So tien rut phai lon hon 0!" << endl;
+        return false;
+    }
+    if (soTien > this->soDu) {
+        cout << "So du khong du de rut!" << endl;
+        return false;
+    }
+    this->soDu -= soTien;
+    return true;
+}`, ``)}
+        `
+      },
+      {
+        id: 'essay2',
+        title: `Câu tự luận 2 (Thiết kế lớp hoàn chỉnh trên C++):`,
+        prompt: `Viết mã nguồn định nghĩa lớp <code>HinhChuNhat</code> gồm 2 thuộc tính <code>private</code> là <code>chieuDai</code> và <code>chieuRong</code> (kiểu <code>double</code>). Yêu cầu:<br>- Có hàm tạo mặc định (gán 1.0, 1.0) và hàm tạo 2 tham số dùng con trỏ <code>this</code> (nếu cạnh &lt;= 0 thì gán = 1.0).<br>- Có hàm hủy in dòng thông báo <code>Huy hinh chu nhat</code>.<br>- Có phương thức <code>tinhDienTich()</code> và <code>tinhChuVi()</code>.`,
+        sampleAnswer: `
+          <p class="prose"><strong>Đáp án mẫu chuẩn 4 yêu cầu:</strong></p>
+          ${createCodePanelHtml('dapan_tuluan_2.cpp', `#include <iostream>
+using namespace std;
+
+class HinhChuNhat {
+private:
+    double chieuDai;
+    double chieuRong;
+
+public:
+    // Hàm tạo mặc định
+    HinhChuNhat() : chieuDai(1.0), chieuRong(1.0) {}
+
+    // Hàm tạo 2 tham số dùng con trỏ this
+    HinhChuNhat(double chieuDai, double chieuRong) {
+        this->chieuDai = (chieuDai > 0) ? chieuDai : 1.0;
+        this->chieuRong = (chieuRong > 0) ? chieuRong : 1.0;
+    }
+
+    // Hàm hủy
+    ~HinhChuNhat() {
+        cout << "Huy hinh chu nhat" << endl;
+    }
+
+    double tinhDienTich() const {
+        return chieuDai * chieuRong;
+    }
+
+    double tinhChuVi() const {
+        return 2 * (chieuDai + chieuRong);
+    }
+};`, ``)}
+        `
+      }
+    ];
+
+    /* ==================== STATE VARIABLES ==================== */
+    let studentId = ``;
+    let studentName = ``;
+    let studentUnlocked = false;
+    let mcqAnswers = {};
+    let essayAnswers = { essay1: ``, essay2: `` };
+    let quizSubmitted = false;
+    let quizScore = 0;
+    let teacherUnlocked = false;
+
+    function renderAssessmentQuestions() {
+      const mcqContainer = document.getElementById('mcq-container');
+      const essayContainer = document.getElementById('essay-container');
+      if (!mcqContainer || !essayContainer) return;
+
+      mcqContainer.innerHTML = mcqQuestions.map(function (item, qIdx) {
+        const chosen = mcqAnswers[qIdx];
+        const optionsHtml = item.options.map(function (optText, oIdx) {
+          const isChecked = chosen === oIdx;
+          let extraCls = ``;
+          if (!studentUnlocked) {
+            extraCls = ` option-label--disabled`;
+          } else if (teacherUnlocked) {
+            if (oIdx === item.correct) extraCls = ` option-label--correct`;
+            else if (isChecked && oIdx !== item.correct) extraCls = ` option-label--wrong`;
+          } else if (isChecked) {
+            extraCls = ` option-label--selected`;
+          }
+
+          return `
+            <label class="option-label${extraCls}" for="q-${qIdx}-o-${oIdx}">
+              <input type="radio"
+                     id="q-${qIdx}-o-${oIdx}"
+                     name="mcq-${qIdx}"
+                     value="${oIdx}"
+                     ${isChecked ? 'checked' : ''}
+                     ${studentUnlocked ? '' : 'disabled'}
+                     onchange="selectMcqOption(${qIdx}, ${oIdx})">
+              <span>${optText}</span>
+            </label>
+          `;
+        }).join('');
+
+        return `
+          <div class="question-card" id="question-card-${qIdx}">
+            <div class="question-title">${item.q}</div>
+            <div class="options-list" role="radiogroup" aria-label="Câu hỏi ${qIdx + 1}">
+              ${optionsHtml}
+            </div>
+            <div class="teacher-answer-box" id="teacher-mcq-ans-${qIdx}" ${teacherUnlocked ? '' : 'hidden'}>
+              <p class="inset-title">Đáp án đúng (Giáo viên): ${escapeHtml(item.options[item.correct])}</p>
+              <p class="prose">${item.explanation}</p>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      essayContainer.innerHTML = essayQuestions.map(function (item) {
+        const val = essayAnswers[item.id] || ``;
+        return `
+          <div class="question-card">
+            <div class="question-title">${item.title}</div>
+            <div class="prose">${item.prompt}</div>
+            <div class="field-group" style="margin-top: var(--space-sm);">
+              <label class="field-label" for="input-${item.id}">Bài làm của sinh viên</label>
+              <textarea id="input-${item.id}"
+                        placeholder="${studentUnlocked ? 'Nhập câu trả lời và mã C++ của bạn...' : 'Vui lòng nhập Mã sinh viên ở trên để mở khóa...'}"
+                        ${studentUnlocked ? '' : 'disabled'}
+                        oninput="updateEssayAnswer('${item.id}', this.value)">${escapeHtml(val)}</textarea>
+            </div>
+            <div class="teacher-answer-box" id="teacher-essay-ans-${item.id}" ${teacherUnlocked ? '' : 'hidden'}>
+              <p class="inset-title">Đáp án chi tiết &amp; Hướng dẫn chấm (Giáo viên)</p>
+              ${item.sampleAnswer}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateGateUI() {
+      const badge = document.getElementById('student-gate-badge');
+      const idInput = document.getElementById('student-id-input');
+      const nameInput = document.getElementById('student-name-input');
+      const unlockBtn = document.getElementById('student-unlock-btn');
+      const resetBtn = document.getElementById('student-reset-btn');
+      const lockedBanner = document.getElementById('exam-locked-banner');
+      const submitBtn = document.getElementById('submit-exam-btn');
+      const exportBtn = document.getElementById('export-exam-btn');
+
+      if (badge) {
+        badge.textContent = studentUnlocked ? `Đã mở khóa · MSSV: ${studentId}` : `Chưa mở khóa`;
+        badge.className = studentUnlocked ? `status-tag status-tag--positive` : `status-tag`;
+      }
+      if (idInput) {
+        idInput.value = studentId;
+        idInput.disabled = studentUnlocked;
+      }
+      if (nameInput) {
+        nameInput.value = studentName;
+        nameInput.disabled = studentUnlocked;
+      }
+      if (unlockBtn) unlockBtn.hidden = studentUnlocked;
+      if (resetBtn) resetBtn.hidden = !studentUnlocked;
+      if (lockedBanner) lockedBanner.hidden = studentUnlocked;
+      if (submitBtn) submitBtn.disabled = !studentUnlocked;
+      if (exportBtn) exportBtn.disabled = !studentUnlocked;
+
+      const tBadge = document.getElementById('teacher-gate-badge');
+      const tBtn = document.getElementById('teacher-toggle-btn');
+      const tInput = document.getElementById('teacher-pass-input');
+      if (tBadge) {
+        tBadge.textContent = teacherUnlocked ? `Đang hiện đáp án (GV)` : `Đáp án đang ẩn`;
+        tBadge.className = teacherUnlocked ? `status-tag status-tag--positive` : `status-tag`;
+      }
+      if (tBtn) {
+        tBtn.textContent = teacherUnlocked ? `Ẩn đáp án chi tiết` : `Hiện đáp án chi tiết`;
+      }
+      if (tInput) {
+        tInput.disabled = teacherUnlocked;
+      }
+
+      updateScoreSummaryUI();
+    }
+
+    function unlockStudentExam() {
+      const idInput = document.getElementById('student-id-input');
+      const nameInput = document.getElementById('student-name-input');
+      const group = document.getElementById('student-id-group');
+      const err = document.getElementById('student-id-error');
+      if (!idInput || !group || !err) return;
+
+      const rawId = idInput.value.trim();
+      const validPattern = /^[A-Za-z0-9_-]{4,20}$/;
+
+      if (!rawId) {
+        group.classList.add('field-group--error');
+        err.textContent = `Chưa nhập Mã sinh viên. Vui lòng nhập MSSV (ví dụ: B2012345) để mở khóa bài kiểm tra.`;
+        err.hidden = false;
+        idInput.focus();
+        return;
+      }
+      if (!validPattern.test(rawId)) {
+        group.classList.add('field-group--error');
+        err.textContent = `Mã sinh viên không hợp lệ. Chỉ dùng 4–20 ký tự chữ cái, số hoặc dấu gạch ngang (không chứa khoảng trắng).`;
+        err.hidden = false;
+        idInput.focus();
+        return;
+      }
+
+      group.classList.remove('field-group--error');
+      err.hidden = true;
+      studentId = rawId.toUpperCase();
+      studentName = nameInput ? nameInput.value.trim() : ``;
+      studentUnlocked = true;
+
+      updateGateUI();
+      renderAssessmentQuestions();
+      persistAllState();
+    }
+
+    function handleResetExam(btn) {
+      if (btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `Nhấn lại để xác nhận làm lại`;
+        setTimeout(function () {
+          if (btn.dataset.armed === 'true') {
+            btn.dataset.armed = 'false';
+            btn.textContent = `Làm lại / Đổi MSSV`;
+          }
+        }, 4000);
+        return;
+      }
+      btn.dataset.armed = 'false';
+      btn.textContent = `Làm lại / Đổi MSSV`;
+      studentId = ``;
+      studentName = ``;
+      studentUnlocked = false;
+      mcqAnswers = {};
+      essayAnswers = { essay1: ``, essay2: `` };
+      quizSubmitted = false;
+      quizScore = 0;
+
+      const submitMsg = document.getElementById('submit-exam-msg');
+      if (submitMsg) submitMsg.hidden = true;
+
+      updateGateUI();
+      renderAssessmentQuestions();
+      persistAllState();
+    }
+
+    function selectMcqOption(qIdx, oIdx) {
+      if (!studentUnlocked) return;
+      mcqAnswers[qIdx] = oIdx;
+      renderAssessmentQuestions();
+      persistAllState();
+    }
+
+    function updateEssayAnswer(essayId, val) {
+      if (!studentUnlocked) return;
+      essayAnswers[essayId] = val;
+      persistAllState();
+    }
+
+    function submitStudentExam() {
+      if (!studentUnlocked) return;
+      const msg = document.getElementById('submit-exam-msg');
+      const answeredCount = Object.keys(mcqAnswers).length;
+
+      if (answeredCount < mcqQuestions.length) {
+        if (msg) {
+          msg.textContent = `Bạn mới hoàn thành ${answeredCount}/${mcqQuestions.length} câu trắc nghiệm. Vui lòng chọn đủ tất cả các câu trước khi nộp bài.`;
+          msg.hidden = false;
+        }
+        return;
+      }
+      if (msg) msg.hidden = true;
+
+      let correctCount = 0;
+      for (let i = 0; i < mcqQuestions.length; i++) {
+        if (mcqAnswers[i] === mcqQuestions[i].correct) {
+          correctCount++;
+        }
+      }
+      quizScore = correctCount;
+      quizSubmitted = true;
+      updateScoreSummaryUI();
+      persistAllState();
+    }
+
+    function updateScoreSummaryUI() {
+      const box = document.getElementById('score-summary-box');
+      if (!box) return;
+      if (!quizSubmitted || !studentUnlocked) {
+        box.hidden = true;
+        return;
+      }
+
+      const displayStudent = studentName ? `${escapeHtml(studentName)} (${escapeHtml(studentId)})` : `MSSV: ${escapeHtml(studentId)}`;
+      const essay1Done = (essayAnswers.essay1 || ``).trim().length > 0 ? `Đã ghi nhận bài làm` : `Chưa nhập nội dung`;
+      const essay2Done = (essayAnswers.essay2 || ``).trim().length > 0 ? `Đã ghi nhận bài làm` : `Chưa nhập nội dung`;
+
+      box.hidden = false;
+      box.innerHTML = `
+        <div class="lab-header">
+          <strong>Kết quả nộp bài — ${displayStudent}</strong>
+          <span class="status-tag status-tag--positive">Đã lưu bài làm</span>
+        </div>
+        <div class="score-figure">${quizScore} / ${mcqQuestions.length} điểm trắc nghiệm</div>
+        <p class="prose">
+          Số câu trắc nghiệm đúng: <strong>${quizScore}/${mcqQuestions.length}</strong>.
+          Tự luận Câu 1: <strong>${essay1Done}</strong> · Tự luận Câu 2: <strong>${essay2Done}</strong>.
+        </p>
+        <p class="field-hint" style="color: var(--on-primary-container);">
+          Lưu ý: Đáp án chi tiết từng câu chỉ hiển thị khi Giáo viên mở khóa bằng mật khẩu quản trị.
+        </p>
+      `;
+    }
+
+    function toggleTeacherAnswers() {
+      const passInput = document.getElementById('teacher-pass-input');
+      const passGroup = document.getElementById('teacher-pass-group');
+      const passErr = document.getElementById('teacher-pass-error');
+      if (!passInput || !passGroup || !passErr) return;
+
+      if (teacherUnlocked) {
+        teacherUnlocked = false;
+        passInput.value = ``;
+        passGroup.classList.remove('field-group--error');
+        passErr.hidden = true;
+        updateGateUI();
+        renderAssessmentQuestions();
+        return;
+      }
+
+      const entered = passInput.value.trim();
+      if (entered !== 'GV2026') {
+        passGroup.classList.add('field-group--error');
+        passErr.textContent = `Mật khẩu Giáo viên không chính xác. Vui lòng nhập đúng mật khẩu (GV2026) để mở đáp án chi tiết.`;
+        passErr.hidden = false;
+        passInput.focus();
+        return;
+      }
+
+      passGroup.classList.remove('field-group--error');
+      passErr.hidden = true;
+      teacherUnlocked = true;
+      updateGateUI();
+      renderAssessmentQuestions();
+    }
+
+    function exportExamWork() {
+      if (!studentUnlocked) return;
+      const lines = [];
+      lines.push(`PHIEU BAI LAM CHUONG 6: OOP C++ (LOP & DOI TUONG)`);
+      lines.push(`Ma sinh vien: ${studentId}`);
+      if (studentName) lines.push(`Ho ten: ${studentName}`);
+      lines.push(`Diem trac nghiem: ${quizSubmitted ? quizScore + '/10' : 'Chua nop bai'}`);
+      lines.push(`--------------------------------------------------`);
+      lines.push(`PHAN A - TRAC NGHIEM:`);
+      for (let i = 0; i < mcqQuestions.length; i++) {
+        const ansIdx = mcqAnswers[i];
+        const letter = ansIdx !== undefined ? ['A', 'B', 'C', 'D'][ansIdx] : 'Chua chon';
+        lines.push(`Cau ${i + 1}: ${letter}`);
+      }
+      lines.push(`--------------------------------------------------`);
+      lines.push(`PHAN B - TU LUAN:`);
+      lines.push(`[Cau 1]\n${essayAnswers.essay1 || '(Bo trong)'}\n`);
+      lines.push(`[Cau 2]\n${essayAnswers.essay2 || '(Bo trong)'}\n`);
+
+      const content = lines.join('\n');
+      const filename = `BaiLam_Chuong6_${studentId}.txt`;
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: filename
+        });
+      } else {
+        const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    /* ==================== STATE PERSISTENCE (notebookAppApi) ==================== */
+    async function persistAllState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== 'function') return;
+      try {
+        await window.notebookAppApi.setAppState({
+          studentId: studentId,
+          studentName: studentName,
+          studentUnlocked: studentUnlocked,
+          mcqAnswers: mcqAnswers,
+          essayAnswers: essayAnswers,
+          quizSubmitted: quizSubmitted,
+          quizScore: quizScore,
+          revealedExercises: Array.from(revealedExercises)
+        });
+      } catch (err) {
+        // Ignore transient host storage errors
+      }
+    }
+
+    function restoreFromState(state) {
+      if (!state || typeof state !== 'object') return;
+      if (typeof state.studentId === 'string') studentId = state.studentId;
+      if (typeof state.studentName === 'string') studentName = state.studentName;
+      if (typeof state.studentUnlocked === 'boolean') studentUnlocked = state.studentUnlocked;
+      if (state.mcqAnswers && typeof state.mcqAnswers === 'object') mcqAnswers = state.mcqAnswers;
+      if (state.essayAnswers && typeof state.essayAnswers === 'object') {
+        essayAnswers = {
+          essay1: typeof state.essayAnswers.essay1 === 'string' ? state.essayAnswers.essay1 : ``,
+          essay2: typeof state.essayAnswers.essay2 === 'string' ? state.essayAnswers.essay2 : ``
+        };
+      }
+      if (typeof state.quizSubmitted === 'boolean') quizSubmitted = state.quizSubmitted;
+      if (typeof state.quizScore === 'number') quizScore = state.quizScore;
+      if (Array.isArray(state.revealedExercises)) {
+        revealedExercises.clear();
+        state.revealedExercises.forEach(function (id) {
+          revealedExercises.add(id);
+        });
+      }
+    }
+
+    /* ==================== TOC ACTIVE TRACKING ==================== */
+    function initTocObserver() {
+      const tocLinks = document.querySelectorAll('#toc-list a');
+      if (!tocLinks.length || typeof IntersectionObserver === 'undefined') return;
+
+      const observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            const targetId = entry.target.getAttribute('id');
+            tocLinks.forEach(function (lnk) {
+              if (lnk.getAttribute('href') === `#${targetId}`) {
+                lnk.classList.add('active');
+              } else {
+                lnk.classList.remove('active');
+              }
+            });
+          }
+        });
+      }, { rootMargin: '-15% 0px -70% 0px', threshold: 0.05 });
+
+      document.querySelectorAll('article[id], section#phan-3').forEach(function (sec) {
+        observer.observe(sec);
+      });
+    }
+
+    /* ==================== INITIALIZATION ==================== */
+    async function initApp() {
+      // Render Part 1 C++ snippets
+      theorySnippets.forEach(function (snip) {
+        const el = document.getElementById(snip.target);
+        if (el) {
+          el.innerHTML = createCodePanelHtml(snip.title, snip.code, snip.output);
+        }
+      });
+
+      // Restore persisted state before rendering Part 2 & Part 3
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved) restoreFromState(saved);
+        } catch (err) {
+          // Proceed with fresh default state
+        }
+      }
+
+      // Render interactive labs
+      updateInstanceSim();
+      evaluateAccessRule();
+      resetEncapsulationTest();
+      renderLifecycleTracer();
+
+      // Render Part 2 & Part 3
+      renderPracticeExercises();
+      updateGateUI();
+      renderAssessmentQuestions();
+      initTocObserver();
+
+      // Enter key convenience for Student ID & Teacher password
+      const idInput = document.getElementById('student-id-input');
+      if (idInput) {
+        idInput.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            unlockStudentExam();
+          }
+        });
+      }
+      const passInput = document.getElementById('teacher-pass-input');
+      if (passInput) {
+        passInput.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            toggleTeacherAnswers();
+          }
+        });
+      }
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

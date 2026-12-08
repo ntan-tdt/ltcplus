@@ -1,0 +1,2765 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="carbon">
+  <title>Chương 8: Kế thừa &amp; Tính Đa hình — Lập trình C++ trong thời đại AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;1,400&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --primary-hover: #0353e9;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Semantic & code surface tokens */
+      --positive: #198038;
+      --positive-bg: #defbe6;
+      --warning: #8e6a00;
+      --warning-bg: #fcf4d6;
+      --error-bg: #fff1f1;
+      --code-bg: #161616;
+      --code-fg: #f4f4f4;
+      --code-muted: #a8a8a8;
+      --code-kw: #78a9ff;
+      --code-type: #42be65;
+      --code-str: #ffb784;
+      --code-err: #ff8389;
+      --diagram-bg: #ffffff;
+      --diagram-accent-soft: #edf5ff;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+      --focus: #0f62fe;
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.125rem, 1.35rem + 2.8vw, 3.25rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.4vw, 2.125rem);
+      --subhead-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Layout Shell */
+    .page-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(220px, 260px) minmax(0, 1fr);
+      gap: var(--space-xl);
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 var(--space-lg) var(--space-2xl);
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Masthead */
+    .masthead {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-xl);
+      margin-bottom: var(--space-lg);
+    }
+    .masthead-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+    .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      height: 1.5rem;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-size: var(--label-size);
+      font-weight: 500;
+    }
+    .tag-success {
+      background-color: var(--positive-bg);
+      color: var(--on-surface);
+    }
+    .tag-warn {
+      background-color: var(--warning-bg);
+      color: var(--on-surface);
+    }
+
+    .display-headline {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      line-height: 1.15;
+      letter-spacing: 0;
+      margin: 0 0 var(--space-md) 0;
+      max-width: 24ch;
+    }
+    .display-headline strong { font-weight: 600; }
+
+    .lede {
+      font-size: var(--subhead-size);
+      font-weight: 400;
+      line-height: 1.45;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      margin: 0 0 var(--space-lg) 0;
+    }
+
+    /* Key-figure summary strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+    .kpi-tile {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      border-bottom: var(--rule);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .kpi-tile.is-primary {
+      border-bottom: var(--indicator);
+    }
+    .kpi-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 1.625rem;
+      line-height: 1.2;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0;
+    }
+    .kpi-helper {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Quick section jump bar */
+    .jump-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .jump-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      border-bottom: 2px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .jump-link:hover {
+      background-color: var(--surface-container-high);
+      border-bottom-color: var(--primary);
+    }
+    .jump-link.is-active {
+      border-bottom: var(--indicator);
+      font-weight: 600;
+    }
+
+    /* Sidebar Table of Contents */
+    .toc-rail {
+      align-self: start;
+      position: sticky;
+      top: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+    .side-nav {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+    }
+    .side-nav-title {
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--rule);
+      margin-bottom: var(--space-sm);
+    }
+    .side-nav-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .side-nav-link {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      color: var(--on-surface-variant);
+      text-decoration: none;
+      font-size: 0.875rem;
+      border-left: 2px solid transparent;
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .side-nav-link:hover {
+      color: var(--on-surface);
+      background-color: var(--surface-container-high);
+    }
+    .side-nav-link.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-left: var(--indicator);
+      background-color: var(--background);
+    }
+    .side-nav-sub {
+      padding-left: var(--space-md);
+      font-size: 0.8125rem;
+    }
+
+    /* Main Content Flow */
+    .content-flow {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xl);
+    }
+    .major-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xl);
+    }
+    .section-head {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-md);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 300;
+      line-height: 1.2;
+      margin: var(--space-xs) 0 var(--space-sm) 0;
+    }
+    .section-title strong { font-weight: 600; }
+    .section-desc {
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      margin: 0;
+    }
+
+    .topic-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      padding-bottom: var(--space-xl);
+      border-bottom: var(--rule);
+    }
+    .topic-block:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .topic-heading {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.3;
+      margin: 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .prose {
+      max-width: 65ch;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .prose + .prose { margin-top: var(--space-sm); }
+
+    /* Carbon Layers */
+    .layer {
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+      border-radius: 0;
+    }
+    .layer .layer {
+      background-color: var(--surface-container-high);
+      padding: var(--space-md);
+    }
+    .layer-white {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+    }
+
+    /* Two-column internal split */
+    .split-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .asymmetric-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-md);
+    }
+
+    /* Buttons (Carbon) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-md);
+      border-radius: 0;
+      border: 1px solid transparent;
+      font-size: 0.9375rem;
+      font-weight: 400;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+    .btn-secondary {
+      background-color: transparent;
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--primary);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background-color: var(--surface-container-high);
+    }
+    .btn-compact {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: 0.875rem;
+    }
+
+    /* Tabs (Carbon plain text over gray 20 baseline) */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--outline-variant);
+      gap: var(--space-xs);
+    }
+    .tab-btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--on-surface-variant);
+      font-size: 0.9375rem;
+      font-weight: 400;
+      cursor: pointer;
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .tab-btn:hover {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .tab-btn.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    /* Form Controls (Carbon) */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+    .field-input, .field-select {
+      height: 40px;
+      width: 100%;
+      padding: 0 var(--space-md);
+      background-color: var(--surface-container-low);
+      color: var(--on-surface);
+      border: none;
+      border-bottom: var(--field-rule);
+      border-radius: 0;
+      font-size: 0.9375rem;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .field-select {
+      padding-right: var(--space-xl);
+    }
+    .field-input:disabled, .field-select:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .field-textarea {
+      width: 100%;
+      min-height: 132px;
+      padding: var(--space-md);
+      background-color: var(--background);
+      color: var(--on-surface);
+      border: none;
+      border-bottom: var(--field-rule);
+      border-radius: 0;
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      line-height: 1.5;
+      resize: vertical;
+    }
+    .field-textarea:disabled {
+      background-color: var(--surface-container-high);
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+    .field-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: flex-end;
+    }
+    .field-row .field-group {
+      flex: 1 1 200px;
+    }
+    .field-helper {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      min-height: 1.2em;
+    }
+    .field-helper.is-error { color: var(--error); font-weight: 500; }
+    .field-helper.is-success { color: var(--positive); font-weight: 500; }
+
+    /* Notifications (Carbon 3px left bar strip) */
+    .notice {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      border-left: 3px solid var(--primary);
+      display: flex;
+      gap: var(--space-sm);
+      align-items: flex-start;
+    }
+    .notice-success { border-left-color: var(--positive); }
+    .notice-error { border-left-color: var(--error); }
+    .notice-warn { border-left-color: var(--warning); }
+    .notice-icon { flex-shrink: 0; margin-top: 2px; }
+    .notice-icon-primary { color: var(--primary); }
+    .notice-icon-success { color: var(--positive); }
+    .notice-icon-error { color: var(--error); }
+    .notice-icon-warn { color: var(--warning); }
+
+    /* Code Blocks */
+    .code-shell {
+      background-color: var(--code-bg);
+      color: var(--code-fg);
+      font-family: var(--font-label);
+      font-size: 0.84rem;
+      line-height: 1.6;
+      overflow-x: auto;
+      border-left: 3px solid var(--primary);
+    }
+    .code-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--on-surface-variant);
+      color: var(--code-muted);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .code-pre {
+      margin: 0;
+      padding: var(--space-md);
+      white-space: pre;
+      tab-size: 4;
+    }
+    .kw { color: var(--code-kw); font-weight: 500; }
+    .ty { color: var(--code-type); }
+    .st { color: var(--code-str); }
+    .cm { color: var(--code-muted); font-style: italic; }
+    .er { color: var(--code-err); font-weight: 500; }
+
+    /* Tables (Carbon) */
+    .table-wrap {
+      overflow-x: auto;
+      border-bottom: var(--rule);
+    }
+    table.carbon-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+    .carbon-table thead th {
+      background-color: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline);
+    }
+    .carbon-table tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-top: var(--rule);
+      vertical-align: top;
+    }
+    .carbon-table tbody tr:nth-child(even) {
+      background-color: var(--surface-container-low);
+    }
+    .mono-cell {
+      font-family: var(--font-label);
+      font-size: 0.84rem;
+    }
+
+    /* SVG Diagram Well */
+    .diagram-box {
+      background-color: var(--diagram-bg);
+      border: var(--rule);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .diagram-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Interactive Stepper & Practice Labs */
+    .step-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .step-list > li {
+      display: flex;
+      gap: var(--space-md);
+      padding: var(--space-sm) 0;
+      border-top: var(--rule);
+    }
+    .step-list > li:first-child { border-top: none; }
+    .step-badge {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+
+    /* Quiz Cards */
+    .quiz-card {
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      border-left: 3px solid transparent;
+    }
+    .quiz-card.is-correct { border-left-color: var(--positive); }
+    .quiz-card.is-wrong { border-left-color: var(--error); }
+
+    .option-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .option-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--background);
+      border: 1px solid var(--outline-variant);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .option-item:hover:not(.is-disabled) {
+      background-color: var(--surface-container-high);
+    }
+    .option-item.is-selected {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+      font-weight: 500;
+    }
+    .option-item.is-disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .option-item input[type="radio"] {
+      margin-top: 4px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .teacher-drawer {
+      background-color: var(--background);
+      border-left: 3px solid var(--positive);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .teacher-drawer.is-hidden { display: none; }
+
+    .inline-unlock-panel {
+      background-color: var(--surface-container-high);
+      padding: var(--space-md);
+      border-left: 3px solid var(--primary);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .inline-unlock-panel.is-hidden { display: none; }
+
+    .status-badge-pos {
+      color: var(--positive);
+      font-weight: 600;
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+    }
+    .status-badge-err {
+      color: var(--error);
+      font-weight: 600;
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+    }
+
+    .footer-note {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: var(--space-lg);
+      border-top: var(--rule);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+    }
+
+    @media (max-width: 960px) {
+      .page-grid { grid-template-columns: 1fr; }
+      .toc-rail { position: static; }
+      .asymmetric-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .page-shell, .page-grid, .footer-note { padding-left: var(--space-md); padding-right: var(--space-md); }
+      aside.toc-rail { display: none; }
+      .layer { padding: var(--space-md); }
+      .btn { width: 100%; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MASTHEAD -->
+  <div class="page-shell">
+    <header class="masthead">
+      <div class="masthead-top-row">
+        <span class="label">MÔN HỌC: LẬP TRÌNH C++ TRONG THỜI ĐẠI AI &nbsp;·&nbsp; CHƯƠNG 08</span>
+        <span id="masthead-role-tag" class="tag">Chế độ: Sinh viên (Chưa định danh)</span>
+      </div>
+
+      <h1 class="display-headline">Kế thừa (Inheritance) &amp; <strong>Tính Đa hình (Polymorphism)</strong></h1>
+      <p class="lede">
+        Từ tái sử dụng mã nguồn đến thiết kế kiến trúc hướng đối tượng an toàn, có thể kiểm chứng khi cộng tác cùng AI: nắm vững cơ chế liên kết động <code>vtable</code>, hợp đồng lớp trừu tượng, hàm hủy ảo và nguyên lý thay thế Liskov.
+      </p>
+
+      <div class="kpi-strip">
+        <div class="kpi-tile is-primary">
+          <div class="label">PHẦN 01 &nbsp;·&nbsp; LÝ THUYẾT</div>
+          <div class="kpi-value">07 chuyên đề</div>
+          <div class="kpi-helper">Kế thừa đơn/bội, virtual, override, abstract, LSP</div>
+        </div>
+        <div class="kpi-tile">
+          <div class="label">PHẦN 02 &nbsp;·&nbsp; THỰC HÀNH</div>
+          <div class="kpi-value">02 bài Lab</div>
+          <div class="kpi-helper">Quy trình 4 bước + Mở khóa lời giải Giáo viên</div>
+        </div>
+        <div class="kpi-tile">
+          <div class="label">PHẦN 03 &nbsp;·&nbsp; KIỂM TRA</div>
+          <div class="kpi-value" id="kpi-quiz-score">0 / 10 câu</div>
+          <div class="kpi-helper" id="kpi-student-status">Yêu cầu nhập Mã sinh viên để mở bài</div>
+        </div>
+      </div>
+
+      <nav class="jump-bar" aria-label="Điều hướng nhanh theo phần">
+        <a href="#phan-1-ly-thuyet" class="jump-link is-active">
+          <i data-lucide="book-open" aria-hidden="true" width="16" height="16"></i>
+          <span>1. Lý thuyết chi tiết</span>
+        </a>
+        <a href="#phan-2-thuc-hanh" class="jump-link">
+          <i data-lucide="code-2" aria-hidden="true" width="16" height="16"></i>
+          <span>2. Thực hành 4 bước</span>
+        </a>
+        <a href="#phan-3-kiem-tra" class="jump-link">
+          <i data-lucide="clipboard-check" aria-hidden="true" width="16" height="16"></i>
+          <span>3. Kiểm tra Trắc nghiệm &amp; Tự luận</span>
+        </a>
+      </nav>
+    </header>
+  </div>
+
+  <!-- MAIN TWO-COLUMN GRID -->
+  <div class="page-grid">
+
+    <!-- LEFT SIDEBAR TOC -->
+    <aside class="toc-rail" aria-label="Mục lục bài giảng">
+      <nav class="side-nav">
+        <div class="label side-nav-title">MỤC LỤC CHƯƠNG 08</div>
+        <ul class="side-nav-list">
+          <li><a href="#phan-1-ly-thuyet" class="side-nav-link is-active">1. Lý thuyết chi tiết</a></li>
+          <li><a href="#sec-ke-thua" class="side-nav-link side-nav-sub">1.1 Kế thừa đơn &amp; bội</a></li>
+          <li><a href="#sec-access" class="side-nav-link side-nav-sub">1.2 Phạm vi truy cập</a></li>
+          <li><a href="#sec-virtual" class="side-nav-link side-nav-sub">1.3 Virtual, Override &amp; Vtable</a></li>
+          <li><a href="#sec-abstract" class="side-nav-link side-nav-sub">1.4 Abstract &amp; Pure Virtual</a></li>
+          <li><a href="#sec-dtor" class="side-nav-link side-nav-sub">1.5 Virtual Destructor</a></li>
+          <li><a href="#sec-lsp" class="side-nav-link side-nav-sub">1.6 Nguyên lý Liskov (LSP)</a></li>
+          <li><a href="#sec-ai-audit" class="side-nav-link side-nav-sub">1.7 Kiểm toán mã C++ thời AI</a></li>
+          <li><a href="#phan-2-thuc-hanh" class="side-nav-link">2. Thực hành chuẩn 4 bước</a></li>
+          <li><a href="#lab-1" class="side-nav-link side-nav-sub">Bài 1: Quản lý Nhân sự AI</a></li>
+          <li><a href="#lab-2" class="side-nav-link side-nav-sub">Bài 2: Hình học chuẩn LSP</a></li>
+          <li><a href="#phan-3-kiem-tra" class="side-nav-link">3. Kiểm tra &amp; Đánh giá</a></li>
+          <li><a href="#quiz-zone" class="side-nav-link side-nav-sub">3A. 10 câu Trắc nghiệm</a></li>
+          <li><a href="#essay-zone" class="side-nav-link side-nav-sub">3B. 03 câu Tự luận</a></li>
+        </ul>
+      </nav>
+
+      <div class="layer">
+        <div class="label">TRẠNG THÁI PHIÊN HỌC</div>
+        <p class="prose" style="font-size: 0.875rem; margin-top: var(--space-sm);" id="sidebar-session-info">
+          Chưa xác thực Mã sinh viên. Bài làm được lưu tự động trong phiên.
+        </p>
+        <div id="sidebar-teacher-badge" class="tag tag-warn" style="margin-top: var(--space-sm);">Giáo viên: Đang khóa</div>
+      </div>
+    </aside>
+
+    <!-- RIGHT MAIN FLOW -->
+    <main class="content-flow">
+
+      <!-- ========================================================= -->
+      <!-- PHẦN 1: LÝ THUYẾT CHI TIẾT                                 -->
+      <!-- ========================================================= -->
+      <section id="phan-1-ly-thuyet" class="major-section">
+        <div class="section-head">
+          <div class="label">PHẦN 01 &nbsp;·&nbsp; NỀN TẢNG KIẾN TRÚC HƯỚNG ĐỐI TƯỢNG</div>
+          <h2 class="section-title">Lý thuyết <strong>Kế thừa &amp; Tính Đa hình</strong> trong C++</h2>
+          <p class="section-desc">
+            Kế thừa (Inheritance) biểu diễn quan hệ <em>“là một loại” (is-a)</em> để tái sử dụng và mở rộng hành vi, trong khi Đa hình (Polymorphism) cho phép một giao diện chung điều phối nhiều đối tượng khác nhau tại thời điểm chạy (runtime).
+          </p>
+        </div>
+
+        <!-- 1.1 Kế thừa đơn & Kế thừa bội -->
+        <article id="sec-ke-thua" class="topic-block">
+          <h3 class="topic-heading">
+            <span class="label">1.1</span>
+            <span>Kế thừa đơn (Single), Kế thừa đa cấp &amp; Kế thừa bội (Multiple Inheritance)</span>
+          </h3>
+          <p class="prose">
+            Trong C++, một <strong>lớp dẫn xuất (Derived class)</strong> kế thừa thuộc tính và phương thức từ một hoặc nhiều <strong>lớp cơ sở (Base class)</strong>. Khi khởi tạo đối tượng lớp con, hàm tạo (constructor) của lớp cha luôn chạy trước để dựng nền dữ liệu, sau đó mới đến hàm tạo của lớp con; hàm hủy (destructor) chạy theo chiều ngược lại.
+          </p>
+
+          <div class="layer">
+            <div class="label" style="margin-bottom: var(--space-sm);">MÔ HÌNH TƯƠNG TÁC · CHỌN LOẠI KẾ THỪA ĐỂ QUAN SÁT SƠ ĐỒ &amp; THỨ TỰ KHỞI TẠO</div>
+            <div class="tab-bar" role="tablist" aria-label="Chọn mô hình kế thừa">
+              <button type="button" class="tab-btn is-active" id="inh-tab-single" onclick="selectInheritanceMode('single')">Kế thừa đơn (Single)</button>
+              <button type="button" class="tab-btn" id="inh-tab-multi" onclick="selectInheritanceMode('multilevel')">Kế thừa đa cấp (Multilevel)</button>
+              <button type="button" class="tab-btn" id="inh-tab-diamond" onclick="selectInheritanceMode('multiple')">Kế thừa bội &amp; Diamond Problem</button>
+            </div>
+
+            <div class="split-grid" style="margin-top: var(--space-md);">
+              <div class="diagram-box" id="inh-diagram-container"></div>
+              <div class="code-shell" id="inh-code-container"></div>
+            </div>
+            <div class="notice" style="margin-top: var(--space-md);" id="inh-note-box"></div>
+          </div>
+        </article>
+
+        <!-- 1.2 Phạm vi truy cập -->
+        <article id="sec-access" class="topic-block">
+          <h3 class="topic-heading">
+            <span class="label">1.2</span>
+            <span>Phạm vi truy cập (<code>private</code>, <code>protected</code>, <code>public</code>) &amp; Chế độ kế thừa</span>
+          </h3>
+          <p class="prose">
+            Từ khóa <code>protected</code> là cầu nối đặc trưng cho kế thừa: thành viên <code>protected</code> bị ẩn với mã nguồn bên ngoài (như <code>main()</code>) nhưng vẫn cho phép các lớp con truy xuất trực tiếp. Ngược lại, thành viên <code>private</code> của lớp cha <strong>không thể truy xuất trực tiếp</strong> từ lớp con (chỉ truy cập gián tiếp qua hàm <code>public/protected</code> của lớp cha).
+          </p>
+
+          <div class="table-wrap">
+            <table class="carbon-table">
+              <thead>
+                <tr>
+                  <th>Quyền tại Lớp Cha (Base)</th>
+                  <th>Kế thừa <code>public</code> (Chuẩn is-a)</th>
+                  <th>Kế thừa <code>protected</code></th>
+                  <th>Kế thừa <code>private</code> (Mặc định của <code>class</code>)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="mono-cell"><strong>public</strong></td>
+                  <td class="mono-cell">public (Lớp con &amp; Ngoài đều thấy)</td>
+                  <td class="mono-cell">protected (Chỉ Lớp con trở xuống thấy)</td>
+                  <td class="mono-cell">private (Chỉ Lớp con hiện tại thấy)</td>
+                </tr>
+                <tr>
+                  <td class="mono-cell"><strong>protected</strong></td>
+                  <td class="mono-cell">protected (Chỉ Lớp con trở xuống thấy)</td>
+                  <td class="mono-cell">protected (Chỉ Lớp con trở xuống thấy)</td>
+                  <td class="mono-cell">private (Chỉ Lớp con hiện tại thấy)</td>
+                </tr>
+                <tr>
+                  <td class="mono-cell"><strong>private</strong></td>
+                  <td class="mono-cell">Không truy cập trực tiếp được</td>
+                  <td class="mono-cell">Không truy cập trực tiếp được</td>
+                  <td class="mono-cell">Không truy cập trực tiếp được</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="layer">
+            <div class="label" style="margin-bottom: var(--space-sm);">TRÌNH KIỂM TRA PHẠM VI TRUY CẬP TƯƠNG TÁC</div>
+            <div class="field-row">
+              <div class="field-group">
+                <label class="field-label" for="acc-member">Quyền thành viên ở lớp Base</label>
+                <select id="acc-member" class="field-select" onchange="evaluateAccessSimulator()">
+                  <option value="public">public (ví dụ: int id;)</option>
+                  <option value="protected" selected>protected (ví dụ: double salary;)</option>
+                  <option value="private">private (ví dụ: string secretKey;)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="acc-mode">Chế độ kế thừa (: &lt;mode&gt; Base)</label>
+                <select id="acc-mode" class="field-select" onchange="evaluateAccessSimulator()">
+                  <option value="public" selected>public inheritance</option>
+                  <option value="protected">protected inheritance</option>
+                  <option value="private">private inheritance</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="acc-caller">Vị trí gọi truy xuất</label>
+                <select id="acc-caller" class="field-select" onchange="evaluateAccessSimulator()">
+                  <option value="derived" selected>Bên trong lớp con (Derived)</option>
+                  <option value="grandchild">Bên trong lớp cháu (GrandChild)</option>
+                  <option value="main">Bên ngoài (hàm main())</option>
+                </select>
+              </div>
+            </div>
+            <div id="acc-result" class="notice" style="margin-top: var(--space-md);"></div>
+          </div>
+        </article>
+
+        <!-- 1.3 Virtual Function, Override & Vtable -->
+        <article id="sec-virtual" class="topic-block">
+          <h3 class="topic-heading">
+            <span class="label">1.3</span>
+            <span>Hàm ảo (<code>virtual</code>), Từ khóa <code>override</code> &amp; Bảng hàm ảo (<code>vtable</code>)</span>
+          </h3>
+          <p class="prose">
+            Khi sử dụng con trỏ hoặc tham chiếu lớp cha (ví dụ <code>DongVat* ptr = new Cho();</code>), C++ mặc định dùng <strong>liên kết tĩnh (static binding)</strong> dựa theo <em>kiểu của con trỏ</em> chứ không phải <em>đối tượng thực tế</em>. Để kích hoạt <strong>liên kết động (dynamic binding)</strong>, phương thức ở lớp cha phải khai báo từ khóa <code>virtual</code>.
+          </p>
+          <p class="prose">
+            Từ chuẩn C++11, hãy luôn ghi <code>override</code> ở lớp con. Nếu bạn (hoặc công cụ AI) vô tình gõ sai tên hàm, thiếu <code>const</code>, hoặc lệch kiểu tham số, trình biên dịch sẽ báo lỗi ngay thay vì âm thầm tạo ra một hàm mới tách biệt.
+          </p>
+
+          <div class="layer">
+            <div class="label" style="margin-bottom: var(--space-sm);">MÔ PHỎNG LIÊN KẾT ĐỘNG &amp; CƠ CHẾ CON TRỎ VTABLE</div>
+            <div class="field-row">
+              <div class="field-group">
+                <label class="field-label" for="vt-virtual">Khai báo <code>virtual</code> ở lớp <code>DongVat</code></label>
+                <select id="vt-virtual" class="field-select" onchange="updateVtableSimulator()">
+                  <option value="on" selected>BẬT — virtual void keu() const</option>
+                  <option value="off">TẮT — void keu() const (Liên kết tĩnh)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="vt-object">Đối tượng thực tế trên Heap</label>
+                <select id="vt-object" class="field-select" onchange="updateVtableSimulator()">
+                  <option value="Cho" selected>new Cho() — Lớp con Chó</option>
+                  <option value="Meo">new Meo() — Lớp con Mèo</option>
+                  <option value="Vit">new Vit() — Lớp con Vịt</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="vt-override">Kiểm tra từ khóa <code>override</code></label>
+                <select id="vt-override" class="field-select" onchange="updateVtableSimulator()">
+                  <option value="ok" selected>Đúng chữ ký + có override</option>
+                  <option value="mismatch">Lỗi chữ ký (thiếu const) + có override</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="split-grid" style="margin-top: var(--space-md);">
+              <div class="diagram-box" id="vt-svg-box"></div>
+              <div class="layer-white" id="vt-output-box"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 1.4 Abstract Class & Pure Virtual Function -->
+        <article id="sec-abstract" class="topic-block">
+          <h3 class="topic-heading">
+            <span class="label">1.4</span>
+            <span>Lớp trừu tượng (<code>abstract class</code>) &amp; Hàm thuần ảo (<code>pure virtual</code>)</span>
+          </h3>
+          <p class="prose">
+            Một lớp có ít nhất một <strong>hàm thuần ảo</strong> (khai báo với <code>= 0;</code>, ví dụ <code>virtual double tinhDienTich() const = 0;</code>) được gọi là <strong>lớp trừu tượng</strong>. Lớp trừu tượng đóng vai trò như một <em>bản hợp đồng giao diện (interface contract)</em>: không thể khởi tạo đối tượng trực tiếp từ nó, và mọi lớp con cụ thể bắt buộc phải cài đặt đầy đủ các hàm thuần ảo.
+          </p>
+
+          <div class="split-grid">
+            <div class="code-shell">
+              <div class="code-header"><span>C++ · Lớp trừu tượng Hinh2D &amp; Hợp đồng giao diện</span><span>C++17</span></div>
+              <pre class="code-pre"><span class="kw">class</span> <span class="ty">Hinh2D</span> {
+<span class="kw">public</span>:
+    <span class="cm">// Hàm thuần ảo: bắt buộc lớp con phải ghi đè</span>
+    <span class="kw">virtual double</span> tinhDienTich() <span class="kw">const</span> = <span class="st">0</span>;
+    <span class="kw">virtual void</span> hienThi() <span class="kw">const</span> = <span class="st">0</span>;
+    <span class="kw">virtual</span> ~Hinh2D() = <span class="kw">default</span>;
+};
+
+<span class="kw">class</span> <span class="ty">HinhTron</span> : <span class="kw">public</span> <span class="ty">Hinh2D</span> {
+    <span class="kw">double</span> banKinh;
+<span class="kw">public</span>:
+    HinhTron(<span class="kw">double</span> r) : banKinh(r) {}
+    <span class="kw">double</span> tinhDienTich() <span class="kw">const override</span> {
+        <span class="kw">return</span> <span class="st">3.14159</span> * banKinh * banKinh;
+    }
+    <span class="kw">void</span> hienThi() <span class="kw">const override</span> {
+        std::cout &lt;&lt; <span class="st">"Hinh tron r="</span> &lt;&lt; banKinh;
+    }
+};</pre>
+            </div>
+
+            <div class="layer">
+              <div class="label">QUY TẮC VÀNG KHI DÙNG ABSTRACT CLASS</div>
+              <ul class="step-list" style="margin-top: var(--space-sm);">
+                <li>
+                  <span class="step-badge">01</span>
+                  <div><strong>Không thể tạo thực thể:</strong> Lệnh <code>Hinh2D h;</code> hoặc <code>new Hinh2D();</code> sẽ bị trình biên dịch từ chối ngay.</div>
+                </li>
+                <li>
+                  <span class="step-badge">02</span>
+                  <div><strong>Dùng con trỏ / tham chiếu:</strong> Vẫn khai báo được <code>Hinh2D* p</code> hoặc <code>std::vector&lt;std::unique_ptr&lt;Hinh2D&gt;&gt;</code> để chứa mọi lớp con.</div>
+                </li>
+                <li>
+                  <span class="step-badge">03</span>
+                  <div><strong>Thừa kế dở dang:</strong> Nếu lớp con không cài đặt hết các hàm <code>= 0</code>, chính lớp con đó cũng trở thành lớp trừu tượng.</div>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </article>
+
+        <!-- 1.5 Virtual Destructor -->
+        <article id="sec-dtor" class="topic-block">
+          <h3 class="topic-heading">
+            <span class="label">1.5</span>
+            <span>Hàm hủy ảo (<code>virtual destructor</code>) &amp; An toàn bộ nhớ</span>
+          </h3>
+          <p class="prose">
+            Khi giải phóng một đối tượng lớp con thông qua con trỏ lớp cha (<code>delete basePtr;</code>), nếu hàm hủy của lớp cha <strong>không có từ khóa <code>virtual</code></strong>, C++ chỉ gọi hàm hủy của lớp cha và bỏ qua hoàn toàn hàm hủy lớp con — gây <strong>rò rỉ bộ nhớ (memory leak)</strong> hoặc hành vi bất định (undefined behavior).
+          </p>
+
+          <div class="layer">
+            <div class="label" style="margin-bottom: var(--space-sm);">TRÌNH MÔ PHỎNG VÒNG ĐỜI BỘ NHỚ KHI GỌI <code>delete ptr;</code></div>
+            <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-bottom: var(--space-md);">
+              <button type="button" class="btn btn-primary btn-compact" id="dtor-btn-safe" onclick="simulateDestructor(true)">Chạy với virtual ~Base()</button>
+              <button type="button" class="btn btn-secondary btn-compact" id="dtor-btn-leak" onclick="simulateDestructor(false)">Chạy thiếu virtual (Lỗi AI hay gặp)</button>
+            </div>
+            <div id="dtor-sim-output" class="split-grid"></div>
+          </div>
+        </article>
+
+        <!-- 1.6 Liskov Substitution Principle -->
+        <article id="sec-lsp" class="topic-block">
+          <h3 class="topic-heading">
+            <span class="label">1.6</span>
+            <span>Nguyên lý thay thế Liskov (Liskov Substitution Principle — LSP)</span>
+          </h3>
+          <p class="prose">
+            Phát biểu bởi Barbara Liskov: <em>“Nếu <code>S</code> là lớp con của <code>T</code>, thì mọi đối tượng kiểu <code>T</code> trong chương trình đều có thể được thay thế bằng đối tượng kiểu <code>S</code> mà không làm sai lệch tính đúng đắn hay phá vỡ kỳ vọng của chương trình.”</em>
+          </p>
+          <p class="prose">
+            Bẫy kinh điển trong OOP là cho <code>HinhVuong</code> kế thừa từ <code>HinhChuNhat</code> có các hàm thay đổi chiều rộng/chiều dài độc lập. Trong toán học hình vuông là hình chữ nhật, nhưng về mặt hành vi (behavioral subtyping), việc thay đổi chiều dài làm tự động đổi chiều rộng đã phá vỡ cam kết của lớp cha.
+          </p>
+
+          <div class="layer">
+            <div class="label" style="margin-bottom: var(--space-sm);">KIỂM THỬ THỰC NGHIỆM NGUYÊN LÝ LISKOV (RECTANGLE–SQUARE PROBLEM)</div>
+            <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-bottom: var(--space-md);">
+              <button type="button" class="btn btn-secondary btn-compact" id="lsp-btn-bad" onclick="runLspTest('violate')">Thử thiết kế vi phạm LSP (HinhVuong : HinhChuNhat)</button>
+              <button type="button" class="btn btn-primary btn-compact" id="lsp-btn-good" onclick="runLspTest('compliant')">Thử thiết kế chuẩn LSP (Cùng kế thừa Hinh2D)</button>
+            </div>
+            <div id="lsp-test-result" class="split-grid"></div>
+          </div>
+        </article>
+
+        <!-- 1.7 AI-Era C++ Audit -->
+        <article id="sec-ai-audit" class="topic-block">
+          <h3 class="topic-heading">
+            <span class="label">1.7</span>
+            <span>Kỹ năng kiểm toán mã OOP C++ do AI sinh ra</span>
+          </h3>
+          <div class="notice">
+            <i data-lucide="shield-check" aria-hidden="true" width="20" height="20" class="notice-icon notice-icon-primary"></i>
+            <div>
+              <strong>Bốn điểm bắt buộc rà soát khi dùng AI sinh phân cấp lớp C++:</strong>
+              <ul style="margin: var(--space-xs) 0 0 0; padding-left: var(--space-lg);">
+                <li>Lớp cơ sở đa hình đã có <code>virtual ~ClassName() = default;</code> hay chưa?</li>
+                <li>Mọi hàm ghi đè ở lớp con đã gắn từ khóa <code>override</code> và khớp <code>const</code> chưa?</li>
+                <li>Có vô tình truyền đối tượng đa hình theo tham trị (gây <em>Object Slicing</em>) thay vì <code>Base*</code> hoặc <code>const Base&amp;</code> không?</li>
+                <li>Lớp con có tự ý thu hẹp điều kiện hoặc ném ngoại lệ bất ngờ làm vi phạm nguyên lý Liskov (LSP) không?</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- PHẦN 2: THỰC HÀNH CHI TIẾT (CHUẨN 4 BƯỚC)                  -->
+      <!-- ========================================================= -->
+      <section id="phan-2-thuc-hanh" class="major-section">
+        <div class="section-head">
+          <div class="label">PHẦN 02 &nbsp;·&nbsp; PHÒNG THỰC HÀNH CHUẨN HÓA QUY TRÌNH</div>
+          <h2 class="section-title">Thực hành <strong>C++ Hướng đối tượng</strong> theo chuẩn 4 bước</h2>
+          <p class="section-desc">
+            Mỗi bài toán được trình bày đầy đủ 4 bước kỹ thuật: <strong>1. Phân tích bài toán</strong>, <strong>2. Bảng dữ liệu</strong>, <strong>3. Thuật giải</strong>, và <strong>4. Mã hóa C++</strong> (lời giải mẫu được bảo vệ cho Giáo viên hướng dẫn trên lớp).
+          </p>
+        </div>
+
+        <!-- LAB 1 -->
+        <article id="lab-1" class="layer" style="display: flex; flex-direction: column; gap: var(--space-lg);">
+          <div>
+            <div class="label">BÀI THỰC HÀNH 01 &nbsp;·&nbsp; ABSTRACT CLASS &amp; POLYMORPHISM</div>
+            <h3 class="topic-heading" style="margin-top: var(--space-xs);">Hệ thống tính lương Nhân sự trong doanh nghiệp AI</h3>
+            <p class="prose" style="margin-top: var(--space-xs);">
+              Xây dựng chương trình quản lý hai nhóm nhân sự gồm <strong>Quản lý dự án (<code>QuanLy</code>)</strong> và <strong>Kỹ sư AI (<code>KySuAI</code>)</strong> kế thừa từ lớp cơ sở trừu tượng <code>NhanVien</code>. Chương trình cho phép lưu trữ hỗn hợp nhiều nhân viên trong một danh sách duy nhất, tính tổng quỹ lương tháng bằng cơ chế đa hình và giải phóng bộ nhớ an toàn.
+            </p>
+          </div>
+
+          <!-- Bước 1 -->
+          <div class="layer-white">
+            <div class="label">BƯỚC 1 &nbsp;·&nbsp; PHÂN TÍCH BÀI TOÁN</div>
+            <ul class="step-list" style="margin-top: var(--space-sm);">
+              <li>
+                <span class="step-badge">IN</span>
+                <div><strong>Dữ liệu vào (Input):</strong> Danh sách <em>n</em> nhân viên gồm loại nhân viên (Quản lý hoặc Kỹ sư AI), mã nhân viên (<code>maNV</code>), họ tên (<code>hoTen</code>), lương cơ bản (<code>luongCoBan</code>), và tham số đặc thù (số nhân viên quản lý hoặc số mô hình AI triển khai).</div>
+              </li>
+              <li>
+                <span class="step-badge">PR</span>
+                <div><strong>Xử lý (Process):</strong> Thiết kế lớp trừu tượng <code>NhanVien</code> có hàm hủy ảo và hai hàm thuần ảo <code>tinhLuong()</code>, <code>xuatThongTin()</code>. Lớp <code>QuanLy</code> tính lương = <code>luongCoBan + soNhanVien * 1.500.000</code>; lớp <code>KySuAI</code> tính lương = <code>luongCoBan + soMoHinh * 2.500.000</code>.</div>
+              </li>
+              <li>
+                <span class="step-badge">OUT</span>
+                <div><strong>Dữ liệu ra (Output):</strong> In bảng thông tin chi tiết từng nhân viên kèm thực lĩnh và tổng quỹ lương toàn công ty.</div>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Bước 2 -->
+          <div>
+            <div class="label" style="margin-bottom: var(--space-sm);">BƯỚC 2 &nbsp;·&nbsp; BẢNG DỮ LIỆU (DATA DICTIONARY)</div>
+            <div class="table-wrap">
+              <table class="carbon-table">
+                <thead>
+                  <tr>
+                    <th>Lớp / Thuộc tính</th>
+                    <th>Kiểu dữ liệu</th>
+                    <th>Phạm vi</th>
+                    <th>Vai trò &amp; Ràng buộc</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="mono-cell">NhanVien::maNV</td>
+                    <td class="mono-cell">std::string</td>
+                    <td class="mono-cell">protected</td>
+                    <td>Mã định danh duy nhất của nhân viên (vd: <code>NV01</code>)</td>
+                  </tr>
+                  <tr>
+                    <td class="mono-cell">NhanVien::hoTen</td>
+                    <td class="mono-cell">std::string</td>
+                    <td class="mono-cell">protected</td>
+                    <td>Họ và tên đầy đủ của nhân viên</td>
+                  </tr>
+                  <tr>
+                    <td class="mono-cell">NhanVien::luongCoBan</td>
+                    <td class="mono-cell">double</td>
+                    <td class="mono-cell">protected</td>
+                    <td>Mức lương nền (&gt;= 0, đơn vị VNĐ)</td>
+                  </tr>
+                  <tr>
+                    <td class="mono-cell">QuanLy::soNhanVien</td>
+                    <td class="mono-cell">int</td>
+                    <td class="mono-cell">private</td>
+                    <td>Số nhân sự trực thuộc quản lý (&gt;= 0)</td>
+                  </tr>
+                  <tr>
+                    <td class="mono-cell">KySuAI::soMoHinh</td>
+                    <td class="mono-cell">int</td>
+                    <td class="mono-cell">private</td>
+                    <td>Số mô hình AI đã nghiệm thu trong tháng (&gt;= 0)</td>
+                  </tr>
+                  <tr>
+                    <td class="mono-cell">dsNhanVien</td>
+                    <td class="mono-cell">std::vector&lt;NhanVien*&gt;</td>
+                    <td class="mono-cell">local (main)</td>
+                    <td>Mảng con trỏ lớp cha lưu đa hình các đối tượng con</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Bước 3 -->
+          <div class="layer-white">
+            <div class="label">BƯỚC 3 &nbsp;·&nbsp; THUẬT GIẢI</div>
+            <ol class="step-list" style="margin-top: var(--space-sm);">
+              <li><span class="step-badge">1</span><div>Khai báo lớp trừu tượng <code>NhanVien</code> với hàm tạo đầy đủ tham số, hàm hủy ảo <code>virtual ~NhanVien() = default;</code>, và hai hàm thuần ảo <code>tinhLuong() const = 0</code>, <code>xuatThongTin() const = 0</code>.</div></li>
+              <li><span class="step-badge">2</span><div>Xây dựng lớp <code>QuanLy : public NhanVien</code> và <code>KySuAI : public NhanVien</code>, gọi constructor lớp cha trong initializer list và dùng <code>override</code> cài đặt công thức lương riêng.</div></li>
+              <li><span class="step-badge">3</span><div>Trong <code>main()</code>, khởi tạo <code>std::vector&lt;NhanVien*&gt; ds</code>, cấp phát động các đối tượng <code>new QuanLy(...)</code> và <code>new KySuAI(...)</code> vào vector.</div></li>
+              <li><span class="step-badge">4</span><div>Duyệt vòng lặp <code>for (const NhanVien* nv : ds)</code>, gọi <code>nv-&gt;xuatThongTin()</code> và cộng dồn <code>tongQuyLuong += nv-&gt;tinhLuong()</code> (liên kết động tự chọn đúng hàm lớp con).</div></li>
+              <li><span class="step-badge">5</span><div>Duyệt lại danh sách và gọi <code>delete nv;</code> trước khi kết thúc chương trình (nhờ hàm hủy ảo nên không rò rỉ bộ nhớ).</div></li>
+            </ol>
+          </div>
+
+          <!-- Bước 4: Mã hóa C++ (Teacher Toggle) -->
+          <div>
+            <div class="label" style="margin-bottom: var(--space-sm);">BƯỚC 4 &nbsp;·&nbsp; MÃ HÓA C++ (LỜI GIẢI DÀNH RIÊNG CHO GIÁO VIÊN)</div>
+            <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center;">
+              <button type="button" class="btn btn-primary" id="btn-toggle-lab-1" onclick="toggleLabSolution(1)">
+                <i data-lucide="lock" aria-hidden="true" width="16" height="16"></i>
+                <span>Ẩn / Hiện lời giải C++ (Giáo viên)</span>
+              </button>
+              <span class="label" id="lab-1-status">Trạng thái: Đang ẩn</span>
+            </div>
+
+            <div id="lab-1-unlock-prompt" class="inline-unlock-panel is-hidden" style="margin-top: var(--space-md);">
+              <div class="label">XÁC THỰC GIÁO VIÊN ĐỂ MỞ LỜI GIẢI BƯỚC 4</div>
+              <div class="field-row">
+                <div class="field-group">
+                  <label class="field-label" for="lab-1-pass">Mật khẩu Giáo viên</label>
+                  <input type="password" id="lab-1-pass" class="field-input" placeholder="Nhập mật khẩu Giáo viên">
+                </div>
+                <button type="button" class="btn btn-primary btn-compact" onclick="verifyTeacherFromLab(1)">Mở khóa lời giải</button>
+                <button type="button" class="btn btn-ghost btn-compact" onclick="cancelLabUnlock(1)">Đóng</button>
+              </div>
+              <div class="field-helper" id="lab-1-pass-msg"></div>
+            </div>
+
+            <div id="lab-1-solution" class="teacher-drawer is-hidden" style="margin-top: var(--space-md);">
+              <div class="status-badge-pos">ĐÃ MỞ KHÓA · MÃ NGUỒN C++ CHUẨN BÀI THỰC HÀNH 01</div>
+              <div class="code-shell">
+                <div class="code-header"><span>bai1_nhan_su_ai.cpp</span><span>C++17 · Đã kiểm tra LSP &amp; Virtual Destructor</span></div>
+                <pre class="code-pre"><span class="kw">#include</span> <span class="st">&lt;iostream&gt;</span>
+<span class="kw">#include</span> <span class="st">&lt;iomanip&gt;</span>
+<span class="kw">#include</span> <span class="st">&lt;string&gt;</span>
+<span class="kw">#include</span> <span class="st">&lt;vector&gt;</span>
+
+<span class="kw">class</span> <span class="ty">NhanVien</span> {
+<span class="kw">protected</span>:
+    std::string maNV;
+    std::string hoTen;
+    <span class="kw">double</span> luongCoBan;
+<span class="kw">public</span>:
+    NhanVien(<span class="kw">const</span> std::string&amp; ma, <span class="kw">const</span> std::string&amp; ten, <span class="kw">double</span> lcb)
+        : maNV(ma), hoTen(ten), luongCoBan(lcb) {}
+
+    <span class="kw">virtual</span> ~NhanVien() = <span class="kw">default</span>; <span class="cm">// Bắt buộc có virtual destructor</span>
+
+    <span class="kw">virtual double</span> tinhLuong() <span class="kw">const</span> = <span class="st">0</span>;
+    <span class="kw">virtual void</span> xuatThongTin() <span class="kw">const</span> = <span class="st">0</span>;
+};
+
+<span class="kw">class</span> <span class="ty">QuanLy</span> : <span class="kw">public</span> <span class="ty">NhanVien</span> {
+<span class="kw">private</span>:
+    <span class="kw">int</span> soNhanVien;
+<span class="kw">public</span>:
+    QuanLy(<span class="kw">const</span> std::string&amp; ma, <span class="kw">const</span> std::string&amp; ten, <span class="kw">double</span> lcb, <span class="kw">int</span> soNV)
+        : NhanVien(ma, ten, lcb), soNhanVien(soNV) {}
+
+    <span class="kw">double</span> tinhLuong() <span class="kw">const override</span> {
+        <span class="kw">return</span> luongCoBan + soNhanVien * <span class="st">1500000.0</span>;
+    }
+
+    <span class="kw">void</span> xuatThongTin() <span class="kw">const override</span> {
+        std::cout &lt;&lt; <span class="st">"[QuanLy] "</span> &lt;&lt; maNV &lt;&lt; <span class="st">" - "</span> &lt;&lt; hoTen
+                  &lt;&lt; <span class="st">" | Quan ly: "</span> &lt;&lt; soNhanVien &lt;&lt; <span class="st">" NV"</span>
+                  &lt;&lt; <span class="st">" | Thuc linh: "</span> &lt;&lt; std::fixed &lt;&lt; std::setprecision(<span class="st">0</span>)
+                  &lt;&lt; tinhLuong() &lt;&lt; <span class="st">" VND\n"</span>;
+    }
+};
+
+<span class="kw">class</span> <span class="ty">KySuAI</span> : <span class="kw">public</span> <span class="ty">NhanVien</span> {
+<span class="kw">private</span>:
+    <span class="kw">int</span> soMoHinh;
+<span class="kw">public</span>:
+    KySuAI(<span class="kw">const</span> std::string&amp; ma, <span class="kw">const</span> std::string&amp; ten, <span class="kw">double</span> lcb, <span class="kw">int</span> models)
+        : NhanVien(ma, ten, lcb), soMoHinh(models) {}
+
+    <span class="kw">double</span> tinhLuong() <span class="kw">const override</span> {
+        <span class="kw">return</span> luongCoBan + soMoHinh * <span class="st">2500000.0</span>;
+    }
+
+    <span class="kw">void</span> xuatThongTin() <span class="kw">const override</span> {
+        std::cout &lt;&lt; <span class="st">"[KySuAI] "</span> &lt;&lt; maNV &lt;&lt; <span class="st">" - "</span> &lt;&lt; hoTen
+                  &lt;&lt; <span class="st">" | So mo hinh AI: "</span> &lt;&lt; soMoHinh
+                  &lt;&lt; <span class="st">" | Thuc linh: "</span> &lt;&lt; std::fixed &lt;&lt; std::setprecision(<span class="st">0</span>)
+                  &lt;&lt; tinhLuong() &lt;&lt; <span class="st">" VND\n"</span>;
+    }
+};
+
+<span class="kw">int</span> main() {
+    std::vector&lt;NhanVien*&gt; ds;
+    ds.push_back(<span class="kw">new</span> QuanLy(<span class="st">"QL01"</span>, <span class="st">"Tran Minh Tuan"</span>, <span class="st">20000000</span>, <span class="st">6</span>));
+    ds.push_back(<span class="kw">new</span> KySuAI(<span class="st">"AI01"</span>, <span class="st">"Nguyen Thu Ha"</span>, <span class="st">18000000</span>, <span class="st">4</span>));
+
+    <span class="kw">double</span> tongQuyLuong = <span class="st">0</span>;
+    <span class="kw">for</span> (<span class="kw">const</span> NhanVien* nv : ds) {
+        nv-&gt;xuatThongTin();
+        tongQuyLuong += nv-&gt;tinhLuong();
+    }
+    std::cout &lt;&lt; <span class="st">"Tong quy luong thang: "</span> &lt;&lt; tongQuyLuong &lt;&lt; <span class="st">" VND\n"</span>;
+
+    <span class="kw">for</span> (NhanVien* nv : ds) {
+        <span class="kw">delete</span> nv; <span class="cm">// Gọi đúng destructor lớp con nhờ virtual</span>
+    }
+    <span class="kw">return</span> <span class="st">0</span>;
+}</pre>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- LAB 2 -->
+        <article id="lab-2" class="layer" style="display: flex; flex-direction: column; gap: var(--space-lg);">
+          <div>
+            <div class="label">BÀI THỰC HÀNH 02 &nbsp;·&nbsp; THIẾT KẾ CHUẨN LISKOV (LSP) &amp; ĐA HÌNH</div>
+            <h3 class="topic-heading" style="margin-top: var(--space-xs);">Module Tính toán Hình học Phẳng cho Thị giác Máy tính</h3>
+            <p class="prose" style="margin-top: var(--space-xs);">
+              Xây dựng tập hợp các lớp hình học phẳng gồm <strong>Hình tròn (<code>HinhTron</code>)</strong>, <strong>Hình chữ nhật (<code>HinhChuNhat</code>)</strong>, và <strong>Hình vuông (<code>HinhVuong</code>)</strong> sao cho tuyệt đối tuân thủ nguyên lý thay thế Liskov (LSP), hỗ trợ tính diện tích và chu vi đa hình qua giao diện chung <code>Hinh2D</code>.
+            </p>
+          </div>
+
+          <div class="layer-white">
+            <div class="label">BƯỚC 1 &nbsp;·&nbsp; PHÂN TÍCH BÀI TOÁN</div>
+            <ul class="step-list" style="margin-top: var(--space-sm);">
+              <li>
+                <span class="step-badge">IN</span>
+                <div><strong>Dữ liệu vào (Input):</strong> Tham số kích thước cho từng đối tượng hình học: bán kính <code>r</code> (Hình tròn), chiều dài <code>dai</code> và rộng <code>rong</code> (Hình chữ nhật), cạnh <code>canh</code> (Hình vuông).</div>
+              </li>
+              <li>
+                <span class="step-badge">PR</span>
+                <div><strong>Xử lý (Process):</strong> Tránh cho <code>HinhVuong</code> kế thừa sai cách từ <code>HinhChuNhat</code> có setter bất biến. Thay vào đó, tất cả cùng kế thừa trực tiếp từ lớp trừu tượng <code>Hinh2D</code> với <code>tinhDienTich() const = 0</code> và <code>tinhChuVi() const = 0</code>.</div>
+              </li>
+              <li>
+                <span class="step-badge">OUT</span>
+                <div><strong>Dữ liệu ra (Output):</strong> Hàm kiểm thử tổng hợp nhận <code>const Hinh2D&amp;</code> hoặc danh sách con trỏ <code>Hinh2D*</code>, tính tổng diện tích và tìm hình có diện tích lớn nhất.</div>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="label" style="margin-bottom: var(--space-sm);">BƯỚC 2 &nbsp;·&nbsp; BẢNG DỮ LIỆU (DATA DICTIONARY)</div>
+            <div class="table-wrap">
+              <table class="carbon-table">
+                <thead>
+                  <tr>
+                    <th>Lớp / Thuộc tính</th>
+                    <th>Kiểu dữ liệu</th>
+                    <th>Phạm vi</th>
+                    <th>Ý nghĩa &amp; Miền giá trị</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="mono-cell">HinhTron::banKinh</td>
+                    <td class="mono-cell">double</td>
+                    <td class="mono-cell">private</td>
+                    <td>Bán kính đường tròn (&gt; 0)</td>
+                  </tr>
+                  <tr>
+                    <td class="mono-cell">HinhChuNhat::dai, rong</td>
+                    <td class="mono-cell">double</td>
+                    <td class="mono-cell">private</td>
+                    <td>Hai kích thước độc lập của hình chữ nhật (&gt; 0)</td>
+                  </tr>
+                  <tr>
+                    <td class="mono-cell">HinhVuong::canh</td>
+                    <td class="mono-cell">double</td>
+                    <td class="mono-cell">private</td>
+                    <td>Độ dài cạnh hình vuông (&gt; 0), tách biệt khỏi HinhChuNhat để giữ LSP</td>
+                  </tr>
+                  <tr>
+                    <td class="mono-cell">tongDienTich</td>
+                    <td class="mono-cell">double</td>
+                    <td class="mono-cell">local (main)</td>
+                    <td>Tổng diện tích tất cả các hình trong khung ảnh</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="layer-white">
+            <div class="label">BƯỚC 3 &nbsp;·&nbsp; THUẬT GIẢI</div>
+            <ol class="step-list" style="margin-top: var(--space-sm);">
+              <li><span class="step-badge">1</span><div>Định nghĩa lớp trừu tượng <code>Hinh2D</code> chứa các hàm thuần ảo <code>tinhDienTich()</code>, <code>tinhChuVi()</code>, <code>tenHinh()</code> và <code>virtual ~Hinh2D() = default;</code>.</div></li>
+              <li><span class="step-badge">2</span><div>Cài đặt ba lớp dẫn xuất độc lập <code>HinhTron</code>, <code>HinhChuNhat</code>, <code>HinhVuong</code> kế thừa <code>public Hinh2D</code>; mỗi lớp bảo vệ bất biến dữ liệu qua phạm vi <code>private</code>.</div></li>
+              <li><span class="step-badge">3</span><div>Viết hàm tiện ích <code>inThongKe(const Hinh2D&amp; h)</code> nhận tham chiếu lớp cha (tránh Object Slicing) để dùng thay thế cho mọi lớp con theo chuẩn LSP.</div></li>
+              <li><span class="step-badge">4</span><div>Lưu danh sách <code>std::vector&lt;std::unique_ptr&lt;Hinh2D&gt;&gt;</code> (khuyến nghị C++ hiện đại) để tự động thu hồi bộ nhớ an toàn không cần <code>delete</code> thủ công.</div></li>
+            </ol>
+          </div>
+
+          <div>
+            <div class="label" style="margin-bottom: var(--space-sm);">BƯỚC 4 &nbsp;·&nbsp; MÃ HÓA C++ (LỜI GIẢI DÀNH RIÊNG CHO GIÁO VIÊN)</div>
+            <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center;">
+              <button type="button" class="btn btn-primary" id="btn-toggle-lab-2" onclick="toggleLabSolution(2)">
+                <i data-lucide="lock" aria-hidden="true" width="16" height="16"></i>
+                <span>Ẩn / Hiện lời giải C++ (Giáo viên)</span>
+              </button>
+              <span class="label" id="lab-2-status">Trạng thái: Đang ẩn</span>
+            </div>
+
+            <div id="lab-2-unlock-prompt" class="inline-unlock-panel is-hidden" style="margin-top: var(--space-md);">
+              <div class="label">XÁC THỰC GIÁO VIÊN ĐỂ MỞ LỜI GIẢI BƯỚC 4</div>
+              <div class="field-row">
+                <div class="field-group">
+                  <label class="field-label" for="lab-2-pass">Mật khẩu Giáo viên</label>
+                  <input type="password" id="lab-2-pass" class="field-input" placeholder="Nhập mật khẩu Giáo viên">
+                </div>
+                <button type="button" class="btn btn-primary btn-compact" onclick="verifyTeacherFromLab(2)">Mở khóa lời giải</button>
+                <button type="button" class="btn btn-ghost btn-compact" onclick="cancelLabUnlock(2)">Đóng</button>
+              </div>
+              <div class="field-helper" id="lab-2-pass-msg"></div>
+            </div>
+
+            <div id="lab-2-solution" class="teacher-drawer is-hidden" style="margin-top: var(--space-md);">
+              <div class="status-badge-pos">ĐÃ MỞ KHÓA · MÃ NGUỒN C++ CHUẨN BÀI THỰC HÀNH 02</div>
+              <div class="code-shell">
+                <div class="code-header"><span>bai2_hinh_hoc_lsp.cpp</span><span>C++17 · Smart Pointer &amp; LSP</span></div>
+                <pre class="code-pre"><span class="kw">#include</span> <span class="st">&lt;iostream&gt;</span>
+<span class="kw">#include</span> <span class="st">&lt;cmath&gt;</span>
+<span class="kw">#include</span> <span class="st">&lt;memory&gt;</span>
+<span class="kw">#include</span> <span class="st">&lt;string&gt;</span>
+<span class="kw">#include</span> <span class="st">&lt;vector&gt;</span>
+
+<span class="kw">class</span> <span class="ty">Hinh2D</span> {
+<span class="kw">public</span>:
+    <span class="kw">virtual</span> ~Hinh2D() = <span class="kw">default</span>;
+    <span class="kw">virtual double</span> tinhDienTich() <span class="kw">const</span> = <span class="st">0</span>;
+    <span class="kw">virtual double</span> tinhChuVi() <span class="kw">const</span> = <span class="st">0</span>;
+    <span class="kw">virtual</span> std::string tenHinh() <span class="kw">const</span> = <span class="st">0</span>;
+};
+
+<span class="kw">class</span> <span class="ty">HinhTron</span> : <span class="kw">public</span> <span class="ty">Hinh2D</span> {
+    <span class="kw">double</span> banKinh;
+<span class="kw">public</span>:
+    <span class="kw">explicit</span> HinhTron(<span class="kw">double</span> r) : banKinh(r) {}
+    <span class="kw">double</span> tinhDienTich() <span class="kw">const override</span> { <span class="kw">return</span> <span class="st">3.14159265</span> * banKinh * banKinh; }
+    <span class="kw">double</span> tinhChuVi() <span class="kw">const override</span> { <span class="kw">return</span> <span class="st">2.0</span> * <span class="st">3.14159265</span> * banKinh; }
+    std::string tenHinh() <span class="kw">const override</span> { <span class="kw">return</span> <span class="st">"HinhTron"</span>; }
+};
+
+<span class="kw">class</span> <span class="ty">HinhChuNhat</span> : <span class="kw">public</span> <span class="ty">Hinh2D</span> {
+    <span class="kw">double</span> dai, rong;
+<span class="kw">public</span>:
+    HinhChuNhat(<span class="kw">double</span> d, <span class="kw">double</span> r) : dai(d), rong(r) {}
+    <span class="kw">double</span> tinhDienTich() <span class="kw">const override</span> { <span class="kw">return</span> dai * rong; }
+    <span class="kw">double</span> tinhChuVi() <span class="kw">const override</span> { <span class="kw">return</span> <span class="st">2.0</span> * (dai + rong); }
+    std::string tenHinh() <span class="kw">const override</span> { <span class="kw">return</span> <span class="st">"HinhChuNhat"</span>; }
+};
+
+<span class="kw">class</span> <span class="ty">HinhVuong</span> : <span class="kw">public</span> <span class="ty">Hinh2D</span> {
+    <span class="kw">double</span> canh;
+<span class="kw">public</span>:
+    <span class="kw">explicit</span> HinhVuong(<span class="kw">double</span> c) : canh(c) {}
+    <span class="kw">double</span> tinhDienTich() <span class="kw">const override</span> { <span class="kw">return</span> canh * canh; }
+    <span class="kw">double</span> tinhChuVi() <span class="kw">const override</span> { <span class="kw">return</span> <span class="st">4.0</span> * canh; }
+    std::string tenHinh() <span class="kw">const override</span> { <span class="kw">return</span> <span class="st">"HinhVuong"</span>; }
+};
+
+<span class="kw">void</span> inThongKe(<span class="kw">const</span> Hinh2D&amp; h) { <span class="cm">// Nhận tham chiếu để giữ đa hình (tránh slicing)</span>
+    std::cout &lt;&lt; h.tenHinh() &lt;&lt; <span class="st">" | S = "</span> &lt;&lt; h.tinhDienTich()
+              &lt;&lt; <span class="st">" | P = "</span> &lt;&lt; h.tinhChuVi() &lt;&lt; <span class="st">"\n"</span>;
+}
+
+<span class="kw">int</span> main() {
+    std::vector&lt;std::unique_ptr&lt;Hinh2D&gt;&gt; danhSach;
+    danhSach.push_back(std::make_unique&lt;HinhTron&gt;(<span class="st">5.0</span>));
+    danhSach.push_back(std::make_unique&lt;HinhChuNhat&gt;(<span class="st">4.0</span>, <span class="st">6.0</span>));
+    danhSach.push_back(std::make_unique&lt;HinhVuong&gt;(<span class="st">4.0</span>));
+
+    <span class="kw">double</span> tongS = <span class="st">0</span>;
+    <span class="kw">for</span> (<span class="kw">const auto</span>&amp; h : danhSach) {
+        inThongKe(*h);
+        tongS += h-&gt;tinhDienTich();
+    }
+    std::cout &lt;&lt; <span class="st">"Tong dien tich: "</span> &lt;&lt; tongS &lt;&lt; <span class="st">"\n"</span>;
+    <span class="kw">return</span> <span class="st">0</span>; <span class="cm">// unique_ptr tự giải phóng bộ nhớ an toàn</span>
+}</pre>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- PHẦN 3: KIỂM TRA TRẮC NGHIỆM & TỰ LUẬN                     -->
+      <!-- ========================================================= -->
+      <section id="phan-3-kiem-tra" class="major-section">
+        <div class="section-head">
+          <div class="label">PHẦN 03 &nbsp;·&nbsp; ĐÁNH GIÁ NĂNG LỰC CHƯƠNG 08</div>
+          <h2 class="section-title">Kiểm tra <strong>Trắc nghiệm &amp; Tự luận</strong></h2>
+          <p class="section-desc">
+            Sinh viên cần xác thực <strong>Mã sinh viên</strong> trước khi mở khóa phần làm bài. Giáo viên nhập mật khẩu chuyên dụng để xem toàn bộ đáp án chi tiết và thang điểm chấm tự luận.
+          </p>
+        </div>
+
+        <!-- Student Gate + Teacher Gate -->
+        <div class="asymmetric-grid">
+          <!-- Student Gate -->
+          <div class="layer">
+            <div class="label">CỔNG XÁC THỰC SINH VIÊN (BẮT BUỘC ĐỂ LÀM BÀI)</div>
+            <div class="field-row" style="margin-top: var(--space-md);">
+              <div class="field-group">
+                <label class="field-label" for="student-id-input">Mã sinh viên (MSSV) *</label>
+                <input type="text" id="student-id-input" class="field-input" placeholder="Ví dụ: 22110045 hoặc B2012345">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="student-name-input">Họ và tên (tùy chọn)</label>
+                <input type="text" id="student-name-input" class="field-input" placeholder="Nguyễn Văn A">
+              </div>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-md); align-items: center;">
+              <button type="button" class="btn btn-primary btn-compact" id="btn-unlock-student" onclick="unlockStudentSession()">
+                <i data-lucide="user-check" aria-hidden="true" width="16" height="16"></i>
+                <span>Xác nhận vào làm bài</span>
+              </button>
+              <button type="button" class="btn btn-ghost btn-compact" id="btn-reset-student" onclick="resetStudentSession(this)">Đổi MSSV / Xóa bài làm</button>
+            </div>
+            <div class="field-helper" id="student-gate-msg" style="margin-top: var(--space-sm);"></div>
+          </div>
+
+          <!-- Teacher Gate -->
+          <div class="layer">
+            <div class="label">CỔNG GIÁO VIÊN (XEM ĐÁP ÁN CHI TIẾT)</div>
+            <div class="field-row" style="margin-top: var(--space-md);">
+              <div class="field-group">
+                <label class="field-label" for="teacher-pass-input">Mật khẩu Giáo viên</label>
+                <input type="password" id="teacher-pass-input" class="field-input" placeholder="Nhập mật khẩu Giáo viên">
+              </div>
+              <button type="button" class="btn btn-secondary btn-compact" id="btn-teacher-auth" onclick="toggleTeacherAuth()">
+                <i data-lucide="key-round" aria-hidden="true" width="16" height="16"></i>
+                <span>Mở khóa đáp án</span>
+              </button>
+            </div>
+            <div class="field-helper" id="teacher-gate-msg" style="margin-top: var(--space-sm);">Đang khóa đáp án chi tiết. Chỉ dành cho Giáo viên giảng dạy.</div>
+          </div>
+        </div>
+
+        <!-- Lock Notice when student ID not entered -->
+        <div id="quiz-lock-banner" class="notice notice-warn">
+          <i data-lucide="lock" aria-hidden="true" width="20" height="20" class="notice-icon notice-icon-warn"></i>
+          <div>
+            <strong>Bài kiểm tra đang bị khóa.</strong> Vui lòng nhập <strong>Mã sinh viên</strong> (tối thiểu 4 ký tự) ở ô bên trên và nhấn <em>“Xác nhận vào làm bài”</em> để mở khóa 10 câu trắc nghiệm và 3 câu tự luận.
+          </div>
+        </div>
+
+        <!-- 3A: Multiple Choice -->
+        <div id="quiz-zone" style="display: flex; flex-direction: column; gap: var(--space-md);">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--space-md); border-bottom: var(--rule); padding-bottom: var(--space-sm);">
+            <div>
+              <div class="label">PHẦN 3A &nbsp;·&nbsp; TRẮC NGHIỆM KHÁCH QUAN</div>
+              <h3 class="topic-heading" style="margin-top: var(--space-xs);">10 Câu hỏi kiểm tra kiến thức cốt lõi</h3>
+            </div>
+            <div class="label" id="mc-progress-label">Tiến độ: 0 / 10 câu đã chọn</div>
+          </div>
+
+          <div id="mc-questions-container" style="display: flex; flex-direction: column; gap: var(--space-md);"></div>
+
+          <div class="layer" style="display: flex; flex-wrap: wrap; gap: var(--space-md); align-items: center; justify-content: space-between;">
+            <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+              <button type="button" class="btn btn-primary" id="btn-submit-quiz" onclick="submitMcQuiz()" disabled>
+                <i data-lucide="check-circle-2" aria-hidden="true" width="16" height="16"></i>
+                <span>Nộp bài &amp; Chấm điểm trắc nghiệm</span>
+              </button>
+              <button type="button" class="btn btn-secondary" id="btn-export-work" onclick="exportStudentSubmission()" disabled>
+                <i data-lucide="download" aria-hidden="true" width="16" height="16"></i>
+                <span>Xuất phiếu bài làm (.txt)</span>
+              </button>
+            </div>
+            <div id="quiz-result-summary" class="label">Chưa nộp bài</div>
+          </div>
+        </div>
+
+        <!-- 3B: Essay Section -->
+        <div id="essay-zone" style="display: flex; flex-direction: column; gap: var(--space-md);">
+          <div style="border-bottom: var(--rule); padding-bottom: var(--space-sm);">
+            <div class="label">PHẦN 3B &nbsp;·&nbsp; TỰ LUẬN PHÂN TÍCH &amp; VIẾT MÃ C++</div>
+            <h3 class="topic-heading" style="margin-top: var(--space-xs);">03 Câu hỏi vận dụng thiết kế OOP &amp; kiểm toán mã AI</h3>
+          </div>
+
+          <div id="essay-questions-container" style="display: flex; flex-direction: column; gap: var(--space-md);"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- FOOTER ATTRIBUTION -->
+  <footer class="footer-note">
+    <div class="label" style="margin-bottom: var(--space-xs);">NGUỒN HỌC LIỆU THAM KHẢO</div>
+    Tài liệu bài giảng được biên soạn và tổng hợp từ: Tập bài giảng Lập trình C++ &amp; Thực hành Lập trình C++ (Trường ĐH Văn Hiến), Hệ thống bài tập OOP và Kế thừa C++ (Chương 2, 3, 5), và Tài liệu tham chiếu chuẩn ngôn ngữ C++ (W3Schools C++ Tutorial &amp; Reference).
+  </footer>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // DATA DEFINITIONS (BACKTICK TEMPLATE LITERALS FOR SAFETY)
+    // =========================================================================
+    const INHERITANCE_MODES = {
+      single: {
+        note: `<strong>Kế thừa đơn (1 Cha → 1 Con):</strong> Mô hình phổ biến và an toàn nhất. Thứ tự khởi tạo: <code>PhuongTien()</code> chạy trước, sau đó đến <code>Oto()</code>. Thứ tự hủy ngược lại: <code>~Oto()</code> rồi đến <code>~PhuongTien()</code>.`,
+        svg: `
+          <div class="label">SƠ ĐỒ LỚP · KẾ THỪA ĐƠN</div>
+          <svg class="diagram-svg" viewBox="0 0 380 210" aria-hidden="true">
+            <rect x="95" y="16" width="190" height="62" fill="var(--diagram-accent-soft)" stroke="var(--primary)" stroke-width="2"></rect>
+            <text x="190" y="38" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600">PhuongTien (Base)</text>
+            <text x="190" y="58" text-anchor="middle" fill="var(--on-surface-variant)" font-family="IBM Plex Sans, sans-serif" font-size="11">hangSX, namSX, giaBan</text>
+            <line x1="190" y1="126" x2="190" y2="82" stroke="var(--on-surface)" stroke-width="2"></line>
+            <polygon points="190,78 183,90 197,90" fill="var(--background)" stroke="var(--on-surface)" stroke-width="2"></polygon>
+            <rect x="95" y="126" width="190" height="62" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"></rect>
+            <text x="190" y="148" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600">Oto (Derived)</text>
+            <text x="190" y="168" text-anchor="middle" fill="var(--on-surface-variant)" font-family="IBM Plex Sans, sans-serif" font-size="11">+ soChoNgoi, kieuDang</text>
+          </svg>`,
+        code: `<div class="code-header"><span>single_inheritance.cpp</span><span>Kế thừa đơn</span></div>
+<pre class="code-pre"><span class="kw">class</span> <span class="ty">PhuongTien</span> {
+<span class="kw">protected</span>:
+    std::string hangSX;
+<span class="kw">public</span>:
+    PhuongTien(std::string h) : hangSX(h) {}
+};
+
+<span class="kw">class</span> <span class="ty">Oto</span> : <span class="kw">public</span> <span class="ty">PhuongTien</span> {
+    <span class="kw">int</span> soChoNgoi;
+<span class="kw">public</span>:
+    Oto(std::string h, <span class="kw">int</span> cho)
+        : PhuongTien(h), soChoNgoi(cho) {}
+};</pre>`
+      },
+      multilevel: {
+        note: `<strong>Kế thừa đa cấp (Ông → Cha → Cháu):</strong> Cho phép phân tầng chuyên môn hóa dần dần (ví dụ <code>Nguoi</code> → <code>NhanVien</code> → <code>KySuAI</code>). Cần giữ cây kế thừa nông (thường không quá 3–4 tầng) để dễ bảo trì.`,
+        svg: `
+          <div class="label">SƠ ĐỒ LỚP · KẾ THỪA ĐA CẤP</div>
+          <svg class="diagram-svg" viewBox="0 0 380 240" aria-hidden="true">
+            <rect x="100" y="10" width="180" height="48" fill="var(--diagram-accent-soft)" stroke="var(--primary)" stroke-width="2"></rect>
+            <text x="190" y="39" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600">Nguoi (Base)</text>
+            <line x1="190" y1="96" x2="190" y2="62" stroke="var(--on-surface)" stroke-width="2"></line>
+            <polygon points="190,58 183,70 197,70" fill="var(--background)" stroke="var(--on-surface)" stroke-width="2"></polygon>
+            <rect x="100" y="96" width="180" height="48" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"></rect>
+            <text x="190" y="125" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600">NhanVien</text>
+            <line x1="190" y1="182" x2="190" y2="148" stroke="var(--on-surface)" stroke-width="2"></line>
+            <polygon points="190,144 183,156 197,156" fill="var(--background)" stroke="var(--on-surface)" stroke-width="2"></polygon>
+            <rect x="100" y="182" width="180" height="48" fill="var(--surface-container-high)" stroke="var(--on-surface)" stroke-width="1.5"></rect>
+            <text x="190" y="211" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600">KySuAI</text>
+          </svg>`,
+        code: `<div class="code-header"><span>multilevel.cpp</span><span>Kế thừa đa cấp</span></div>
+<pre class="code-pre"><span class="kw">class</span> <span class="ty">Nguoi</span> {
+<span class="kw">protected</span>:
+    std::string hoTen;
+};
+<span class="kw">class</span> <span class="ty">NhanVien</span> : <span class="kw">public</span> <span class="ty">Nguoi</span> {
+<span class="kw">protected</span>:
+    std::string maNV;
+};
+<span class="kw">class</span> <span class="ty">KySuAI</span> : <span class="kw">public</span> <span class="ty">NhanVien</span> {
+<span class="kw">private</span>:
+    std::string chuyenNganh;
+};</pre>`
+      },
+      multiple: {
+        note: `<strong>Kế thừa bội &amp; Diamond Problem:</strong> Khi lớp <code>C</code> kế thừa từ hai lớp <code>A</code> và <code>B</code> cùng kế thừa từ <code>ThietBi</code>, nếu không dùng <code>virtual public ThietBi</code>, đối tượng <code>C</code> sẽ chứa <strong>2 bản sao trùng lặp</strong> của <code>ThietBi</code> gây lỗi mơ hồ (ambiguous).`,
+        svg: `
+          <div class="label">SƠ ĐỒ KIM CƯƠNG · VIRTUAL INHERITANCE</div>
+          <svg class="diagram-svg" viewBox="0 0 380 230" aria-hidden="true">
+            <rect x="120" y="10" width="140" height="44" fill="var(--diagram-accent-soft)" stroke="var(--primary)" stroke-width="2"></rect>
+            <text x="190" y="37" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600">ThietBi (virtual)</text>
+            <line x1="95" y1="90" x2="165" y2="54" stroke="var(--primary)" stroke-width="1.5" stroke-dasharray="4 3"></line>
+            <line x1="285" y1="90" x2="215" y2="54" stroke="var(--primary)" stroke-width="1.5" stroke-dasharray="4 3"></line>
+            <rect x="25" y="90" width="140" height="44" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"></rect>
+            <text x="95" y="117" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="12">CamBien</text>
+            <rect x="215" y="90" width="140" height="44" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"></rect>
+            <text x="285" y="117" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="12">BoXuLyAI</text>
+            <line x1="160" y1="170" x2="95" y2="134" stroke="var(--on-surface)" stroke-width="1.5"></line>
+            <line x1="220" y1="170" x2="285" y2="134" stroke="var(--on-surface)" stroke-width="1.5"></line>
+            <rect x="105" y="170" width="170" height="46" fill="var(--surface-container-high)" stroke="var(--on-surface)" stroke-width="1.5"></rect>
+            <text x="190" y="198" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600">RobotThongMinh</text>
+          </svg>`,
+        code: `<div class="code-header"><span>diamond_virtual.cpp</span><span>Giải quyết trùng lặp</span></div>
+<pre class="code-pre"><span class="kw">class</span> <span class="ty">ThietBi</span> { <span class="kw">public</span>: <span class="kw">int</span> id; };
+
+<span class="kw">class</span> <span class="ty">CamBien</span> : <span class="kw">virtual public</span> <span class="ty">ThietBi</span> {};
+<span class="kw">class</span> <span class="ty">BoXuLyAI</span> : <span class="kw">virtual public</span> <span class="ty">ThietBi</span> {};
+
+<span class="kw">class</span> <span class="ty">RobotThongMinh</span> : <span class="kw">public</span> <span class="ty">CamBien</span>,
+                       <span class="kw">public</span> <span class="ty">BoXuLyAI</span> {
+    <span class="cm">// Chỉ tồn tại 1 bản sao duy nhất của id!</span>
+};</pre>`
+      }
+    };
+
+    const MC_QUESTIONS = [
+      {
+        id: 1,
+        question: `Trong C++, khi khởi tạo một đối tượng của lớp dẫn xuất <code>HinhVuong</code> kế thừa từ <code>HinhChuNhat</code>, thứ tự gọi hàm tạo (constructor) và hàm hủy (destructor) diễn ra như thế nào?`,
+        options: [
+          `Constructor lớp con chạy trước, sau đó đến Constructor lớp cha; Destructor cũng theo thứ tự đó.`,
+          `Constructor lớp cha (HinhChuNhat) chạy trước rồi đến Constructor lớp con (HinhVuong); Destructor chạy ngược lại (Con trước, Cha sau).`,
+          `Chỉ có Constructor của lớp con được gọi, lớp cha không chạy Constructor.`,
+          `Thứ tự chạy phụ thuộc vào thứ tự khai báo trong hàm main().`
+        ],
+        correct: 1,
+        explanation: `Lớp cha là nền tảng dữ liệu cho lớp con nên phải được dựng trước (Constructor Cha → Con). Khi hủy đối tượng, lớp con phải dọn dẹp tài nguyên riêng trước khi phần dữ liệu của lớp cha bị hủy (Destructor Con → Cha).`
+      },
+      {
+        id: 2,
+        question: `Nếu lớp <code>NhanVien</code> có thuộc tính <code>protected: double luong;</code> và lớp <code>QuanLy</code> kế thừa theo chế độ <code>public NhanVien</code>, phát biểu nào sau đây ĐÚNG?`,
+        options: [
+          `Hàm main() có thể truy cập trực tiếp q.luong.`,
+          `Các phương thức bên trong lớp QuanLy có thể truy cập luong, nhưng hàm main() thì không.`,
+          `Lớp QuanLy không thể truy cập luong vì protected cũng giống private.`,
+          `luong tự động chuyển thành public bên trong lớp QuanLy.`
+        ],
+        correct: 1,
+        explanation: `Thành viên protected trong kế thừa public vẫn giữ nguyên là protected ở lớp con: bên trong lớp con và các lớp cháu truy cập được trực tiếp, còn mã bên ngoài (như main()) bị cấm truy cập.`
+      },
+      {
+        id: 3,
+        question: `Mục đích chính của việc sử dụng từ khóa <code>virtual</code> ở phương thức lớp cơ sở kết hợp với con trỏ/tham chiếu lớp cơ sở là gì?`,
+        options: [
+          `Giảm dung lượng bộ nhớ của đối tượng xuống 0 byte.`,
+          `Kích hoạt liên kết động (dynamic binding) tại runtime thông qua vtable để gọi đúng phương thức của đối tượng thực tế.`,
+          `Ngăn không cho bất kỳ lớp con nào ghi đè phương thức đó.`,
+          `Cho phép hàm main() truy cập các biến private của lớp con.`
+        ],
+        correct: 1,
+        explanation: `Không có virtual, C++ dùng liên kết tĩnh theo kiểu con trỏ Base*. Có virtual, đối tượng mang con trỏ vptr trỏ tới vtable của lớp thực tế đang cấp phát để gọi đúng hàm ghi đè tại runtime.`
+      },
+      {
+        id: 4,
+        question: `Khi kiểm toán mã C++ do AI sinh ra, từ khóa <code>override</code> (từ C++11) mang lại lợi ích quan trọng nhất nào?`,
+        options: [
+          `Tự động chuyển đổi tất cả biến private thành public.`,
+          `Giúp trình biên dịch kiểm tra và báo lỗi ngay nếu hàm ở lớp con gõ sai tên, sai kiểu tham số hoặc thiếu const so với hàm ảo ở lớp cha.`,
+          `Tự động giải phóng bộ nhớ thay cho delete.`,
+          `Biến lớp con thành lớp trừu tượng.`
+        ],
+        correct: 1,
+        explanation: `Nếu không dùng override, một lỗi nhỏ như thiếu từ khóa const ở hàm lớp con sẽ tạo thành một hàm hoàn toàn mới (hiding) mà trình biên dịch không hề cảnh báo. override bắt buộc chữ ký phải khớp với hàm virtual ở lớp cha.`
+      },
+      {
+        id: 5,
+        question: `Điều kiện để một lớp trong C++ trở thành <strong>lớp trừu tượng (abstract class)</strong> là gì?`,
+        options: [
+          `Lớp đó phải có từ khóa abstract đặt trước tên class.`,
+          `Lớp đó chứa ít nhất một hàm thuần ảo (pure virtual function) có dạng = 0.`,
+          `Tất cả thuộc tính trong lớp đều phải khai báo là private.`,
+          `Lớp đó không được phép có hàm tạo (constructor).`
+        ],
+        correct: 1,
+        explanation: `C++ không có từ khóa abstract như Java/C#. Một lớp tự động trở thành lớp trừu tượng ngay khi nó có ít nhất một hàm thuần ảo dạng virtual <kiểu> <tên>() = 0;.`
+      },
+      {
+        id: 6,
+        question: `Xét đoạn lệnh: <code>Hinh* p = new HinhTron(5.0); delete p;</code> (biết <code>Hinh</code> là lớp cha đa hình của <code>HinhTron</code>). Điều gì xảy ra nếu <code>~Hinh()</code> KHÔNG khai báo <code>virtual</code>?`,
+        options: [
+          `Cả ~HinhTron() và ~Hinh() đều chạy bình thường.`,
+          `Trình biên dịch báo lỗi không cho phép dùng từ khóa delete.`,
+          `Chỉ ~Hinh() được gọi, ~HinhTron() bị bỏ qua gây rò rỉ tài nguyên (memory leak) hoặc hành vi bất định.`,
+          `Bộ nhớ của HinhTron được giải phóng gấp đôi.`
+        ],
+        correct: 2,
+        explanation: `Khi xóa đối tượng lớp con qua con trỏ lớp cha mà thiếu virtual destructor, C++ chỉ gọi destructor tĩnh của kiểu con trỏ Base*, bỏ qua destructor của Derived.`
+      },
+      {
+        id: 7,
+        question: `Giải pháp chuẩn trong C++ để khắc phục vấn đề trùng lặp dữ liệu (Diamond Problem) khi kế thừa bội từ một lớp gốc chung là gì?`,
+        options: [
+          `Sử dụng kế thừa ảo (virtual inheritance): class B : virtual public A.`,
+          `Đổi tất cả các biến trong lớp gốc thành kiểu static.`,
+          `Không viết hàm tạo cho lớp cháu.`,
+          `Thay từ khóa class bằng từ khóa struct.`
+        ],
+        correct: 0,
+        explanation: `Kế thừa ảo (virtual public) đảm bảo chỉ tồn tại một bản sao duy nhất của lớp gốc chung bên trong đối tượng lớp cháu cuối cùng.`
+      },
+      {
+        id: 8,
+        question: `Theo <strong>Nguyên lý thay thế Liskov (LSP)</strong>, thiết kế nào sau đây VI PHẠM nguyên lý?`,
+        options: [
+          `HinhTron và HinhChuNhat cùng kế thừa từ lớp trừu tượng Hinh2D có hàm tinhDienTich() const.`,
+          `Cho HinhVuong kế thừa từ HinhChuNhat có các hàm setDai() và setRong() độc lập, nhưng HinhVuong lại tự động ép dai == rong khi gọi một trong hai hàm.`,
+          `Cho KySuAI và QuanLy kế thừa lớp NhanVien để tính lương đa hình.`,
+          `Cho Cho và Meo kế thừa lớp DongVat và ghi đè hàm keu().`
+        ],
+        correct: 1,
+        explanation: `Caller dùng HinhChuNhat* kỳ vọng setDai(5) và setRong(4) độc lập sẽ cho diện tích 20. Nếu truyền vào HinhVuong, diện tích thành 16 — phá vỡ kỳ vọng hành vi của lớp cha, vi phạm LSP.`
+      },
+      {
+        id: 9,
+        question: `Hiện tượng <strong>Object Slicing (cắt đối tượng)</strong> xảy ra khi nào và làm mất tính đa hình?`,
+        options: [
+          `Khi truyền đối tượng lớp con vào hàm nhận tham số theo giá trị kiểu lớp cha: void xuLy(Hinh h).`,
+          `Khi truyền con trỏ lớp cha: void xuLy(Hinh* h).`,
+          `Khi truyền tham chiếu lớp cha: void xuLy(const Hinh& h).`,
+          `Khi dùng std::unique_ptr<Hinh>.`
+        ],
+        correct: 0,
+        explanation: `Khi truyền theo giá trị (pass by value) vào biến kiểu Base, phần dữ liệu và vtable của lớp Derived bị cắt bỏ, chỉ còn phần Base được sao chép.`
+      },
+      {
+        id: 10,
+        question: `Cho lớp <code>DongVat</code> có <code>virtual void keu() { cout &lt;&lt; "Chung"; }</code> và lớp <code>Cho : public DongVat</code> có <code>void keu() override { cout &lt;&lt; "Gau"; }</code>. Kết quả của đoạn mã <code>DongVat* a = new Cho(); a-&gt;keu();</code> là gì?`,
+        options: [
+          `In ra "Chung"`,
+          `In ra "Gau"`,
+          `In ra "ChungGau"`,
+          `Lỗi biên dịch vì không ép kiểu được.`
+        ],
+        correct: 1,
+        explanation: `Do keu() là hàm ảo (virtual) và a đang trỏ tới thực thể Cho trên Heap, liên kết động sẽ gọi Cho::keu() và in ra "Gau".`
+      }
+    ];
+
+    const ESSAY_QUESTIONS = [
+      {
+        id: 1,
+        title: `Câu 1 (Kiểm toán & Sửa lỗi mã C++ do AI sinh ra):`,
+        prompt: `Một trợ lý AI sinh ra đoạn mã sau cho lớp cơ sở trừu tượng <code>ThietBi</code> và lớp con <code>CamBienNhiet</code>:<div class="code-shell" style="margin-top: var(--space-sm);"><div class="code-header"><span>ai_generated_buggy.cpp</span><span>Cần kiểm toán</span></div><pre class="code-pre">class ThietBi {
+public:
+    ~ThietBi() { cout &lt;&lt; "Huy ThietBi\\n"; }
+    virtual void docDuLieu() const = 0;
+};
+class CamBienNhiet : public ThietBi {
+    int* boDem;
+public:
+    CamBienNhiet() { boDem = new int[100]; }
+    ~CamBienNhiet() { delete[] boDem; cout &lt;&lt; "Huy CamBien\\n"; }
+    void docDuLieu() { cout &lt;&lt; "28.5 C\\n"; }
+};</pre></div><p style="margin: var(--space-sm) 0 0 0;">Hãy chỉ ra <strong>02 lỗi nghiêm trọng</strong> trong đoạn mã trên khi dùng đa hình <code>ThietBi* p = new CamBienNhiet();</code> và viết lại phần sửa đúng.</p>`,
+        rubric: `<strong>Thang điểm gợi ý (3.0 điểm):</strong><br>
+        • <strong>Lỗi 1 (1.0đ):</strong> Lớp cha <code>ThietBi</code> thiếu hàm hủy ảo (<code>virtual ~ThietBi()</code>). Khi chạy <code>delete p;</code> qua con trỏ cha, <code>~CamBienNhiet()</code> không chạy dẫn đến rò rỉ mảng <code>boDem</code>.<br>
+        • <strong>Lỗi 2 (1.0đ):</strong> Hàm <code>docDuLieu()</code> ở lớp con thiếu từ khóa <code>const</code> nên không khớp chữ ký hàm thuần ảo <code>docDuLieu() const = 0</code> ở lớp cha → lớp <code>CamBienNhiet</code> vẫn bị coi là lớp trừu tượng và lỗi biên dịch khi <code>new CamBienNhiet()</code>. Cần thêm <code>const override</code>.<br>
+        • <strong>Mã sửa chuẩn (1.0đ):</strong><br>
+        <code>virtual ~ThietBi() { ... }</code> và <code>void docDuLieu() const override { ... }</code>.`
+      },
+      {
+        id: 2,
+        title: `Câu 2 (Áp dụng Nguyên lý thay thế Liskov - LSP):`,
+        prompt: `Giải thích tại sao việc cho lớp <code>ChimCanhCut</code> kế thừa từ lớp <code>Chim</code> có hàm thuần ảo <code>bay()</code> lại vi phạm nguyên lý Liskov (LSP), và đề xuất cấu trúc phân cấp lớp C++ hợp lý hơn.`,
+        rubric: `<strong>Thang điểm gợi ý (3.5 điểm):</strong><br>
+        • <strong>Phân tích vi phạm LSP (1.5đ):</strong> Mọi nơi nhận <code>Chim&amp;</code> đều kỳ vọng gọi được <code>c.bay()</code> bình thường. Nếu <code>ChimCanhCut</code> phải để trống hàm <code>bay()</code> hoặc ném ngoại lệ <code>runtime_error</code>, chương trình dùng chung <code>Chim</code> sẽ gặp lỗi hoặc sai logic.<br>
+        • <strong>Đề xuất kiến trúc chuẩn LSP (2.0đ):</strong> Tách giao diện khả năng: lớp gốc <code>DongVat</code> / <code>Chim</code> chỉ chứa đặc tính chung (<code>an()</code>, <code>diChuyen()</code>), còn khả năng bay được tách thành lớp giao diện <code>ICoTheBay</code> (chứa <code>virtual void bay() const = 0;</code>). Các loài bay được (<code>ChimDaiBang</code>) kế thừa thêm <code>ICoTheBay</code>, còn <code>ChimCanhCut</code> chỉ kế thừa <code>Chim</code> hoặc <code>ICoTheBoi</code>.`
+      },
+      {
+        id: 3,
+        title: `Câu 3 (Thiết kế lớp trừu tượng & Đa hình hoàn chỉnh):`,
+        prompt: `Viết khai báo và cài đặt ngắn gọn bằng C++ cho lớp trừu tượng <code>PhuongTien</code> (thuộc tính <code>tenXe</code>, hàm hủy ảo, hàm thuần ảo <code>tinhPhiQuaTram() const = 0</code>) và hai lớp con <code>XeMay</code> (phí 5.000đ) và <code>Oto</code> (phí 35.000đ). Viết đoạn hàm <code>main()</code> tạo mảng 2 con trỏ <code>PhuongTien*</code> tính tổng phí và giải phóng bộ nhớ.`,
+        rubric: `<strong>Thang điểm gợi ý (3.5 điểm):</strong><br>
+        • Khai báo đúng lớp trừu tượng <code>PhuongTien</code> có <code>virtual ~PhuongTien() = default;</code> và <code>virtual double tinhPhiQuaTram() const = 0;</code> (1.0đ).<br>
+        • Cài đặt đúng hai lớp con <code>XeMay</code>, <code>Oto</code> dùng <code>const override</code> (1.0đ).<br>
+        • Viết <code>main()</code> dùng <code>PhuongTien*</code> (hoặc <code>unique_ptr</code>), duyệt tính tổng và giải phóng bộ nhớ không rò rỉ (1.5đ).<br>
+        <strong>Mã mẫu tóm tắt:</strong><br>
+        <code>class PhuongTien { protected: string tenXe; public: PhuongTien(string t): tenXe(t){} virtual ~PhuongTien() = default; virtual double tinhPhiQuaTram() const = 0; };</code><br>
+        <code>class XeMay : public PhuongTien { ... double tinhPhiQuaTram() const override { return 5000; } };</code><br>
+        <code>class Oto : public PhuongTien { ... double tinhPhiQuaTram() const override { return 35000; } };</code>`
+      }
+    ];
+
+    // =========================================================================
+    // APPLICATION STATE
+    // =========================================================================
+    const TEACHER_SECRET = `GV2026`;
+    let appState = {
+      studentId: ``,
+      studentName: ``,
+      studentUnlocked: false,
+      teacherUnlocked: false,
+      lab1Visible: false,
+      lab2Visible: false,
+      mcAnswers: {},
+      mcSubmitted: false,
+      essayAnswers: {}
+    };
+
+    // =========================================================================
+    // PERSISTENCE HELPERS (notebookAppApi)
+    // =========================================================================
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (e) {
+        // Safe fallback inside sandbox
+      }
+    }
+
+    async function loadInitialState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            appState = {
+              studentId: typeof saved.studentId === 'string' ? saved.studentId : ``,
+              studentName: typeof saved.studentName === 'string' ? saved.studentName : ``,
+              studentUnlocked: Boolean(saved.studentUnlocked),
+              teacherUnlocked: Boolean(saved.teacherUnlocked),
+              lab1Visible: Boolean(saved.lab1Visible),
+              lab2Visible: Boolean(saved.lab2Visible),
+              mcAnswers: saved.mcAnswers && typeof saved.mcAnswers === 'object' ? saved.mcAnswers : {},
+              mcSubmitted: Boolean(saved.mcSubmitted),
+              essayAnswers: saved.essayAnswers && typeof saved.essayAnswers === 'object' ? saved.essayAnswers : {}
+            };
+          }
+        }
+      } catch (e) {
+        // Ignore and use defaults
+      }
+    }
+
+    // =========================================================================
+    // PART 1: INTERACTIVE THEORY SIMULATORS
+    // =========================================================================
+    function selectInheritanceMode(mode) {
+      const data = INHERITANCE_MODES[mode];
+      if (!data) return;
+
+      const tabs = {
+        single: document.getElementById('inh-tab-single'),
+        multilevel: document.getElementById('inh-tab-multi'),
+        multiple: document.getElementById('inh-tab-diamond')
+      };
+      Object.keys(tabs).forEach(function(k) {
+        if (tabs[k]) tabs[k].classList.toggle('is-active', k === mode);
+      });
+
+      const diagEl = document.getElementById('inh-diagram-container');
+      const codeEl = document.getElementById('inh-code-container');
+      const noteEl = document.getElementById('inh-note-box');
+      if (diagEl) diagEl.innerHTML = data.svg;
+      if (codeEl) codeEl.innerHTML = data.code;
+      if (noteEl) noteEl.innerHTML = `<div>${data.note}</div>`;
+    }
+
+    function evaluateAccessSimulator() {
+      const memEl = document.getElementById('acc-member');
+      const modeEl = document.getElementById('acc-mode');
+      const callEl = document.getElementById('acc-caller');
+      const resEl = document.getElementById('acc-result');
+      if (!memEl || !modeEl || !callEl || !resEl) return;
+
+      const member = memEl.value;
+      const mode = modeEl.value;
+      const caller = callEl.value;
+
+      let allowed = false;
+      let effectiveInDerived = ``;
+      let reason = ``;
+
+      if (member === 'private') {
+        allowed = false;
+        effectiveInDerived = `Không kế thừa trực tiếp`;
+        reason = `Thành viên <code>private</code> của lớp Base luôn bị đóng gói hoàn toàn. Dù kế thừa theo chế độ <code>${mode}</code>, lớp con hay hàm main() đều gặp lỗi biên dịch nếu truy xuất trực tiếp.`;
+      } else {
+        // Determine effective level inside Derived
+        if (mode === 'public') effectiveInDerived = member;
+        else if (mode === 'protected') effectiveInDerived = (member === 'public') ? 'protected' : 'protected';
+        else effectiveInDerived = 'private';
+
+        if (caller === 'derived') {
+          allowed = true;
+          reason = `Bên trong <code>Derived</code> luôn truy xuất được thành viên <code>${member}</code> của <code>Base</code> (quyền tại Derived lúc này trở thành <code>${effectiveInDerived}</code>).`;
+        } else if (caller === 'grandchild') {
+          allowed = (effectiveInDerived !== 'private');
+          reason = allowed
+            ? `Hợp lệ: Vì tại <code>Derived</code> thành viên mang quyền <code>${effectiveInDerived}</code> nên lớp cháu (<code>GrandChild</code>) vẫn kế thừa và dùng được.`
+            : `Lỗi biên dịch: Chế độ kế thừa <code>private</code> đã hạ quyền xuống <code>private</code> tại <code>Derived</code>, chặn mọi lớp cháu bên dưới.`;
+        } else {
+          allowed = (effectiveInDerived === 'public');
+          reason = allowed
+            ? `Hợp lệ: Quyền tại <code>Derived</code> vẫn là <code>public</code> nên hàm <code>main()</code> truy xuất bình thường.`
+            : `Lỗi biên dịch: Tại <code>Derived</code> thành viên đang là <code>${effectiveInDerived}</code> nên bị ẩn khỏi hàm <code>main()</code>.`;
+        }
+      }
+
+      resEl.className = allowed ? `notice notice-success` : `notice notice-error`;
+      resEl.innerHTML = `
+        <div>
+          <span class="${allowed ? 'status-badge-pos' : 'status-badge-err'}">${allowed ? 'TRUY CẬP HỢP LỆ (BIÊN DỊCH THÀNH CÔNG)' : 'BỊ CHẶN (LỖI BIÊN DỊCH)'}</span>
+          <div style="margin-top: var(--space-xs);">${reason}</div>
+        </div>`;
+    }
+
+    function updateVtableSimulator() {
+      const virtEl = document.getElementById('vt-virtual');
+      const objEl = document.getElementById('vt-object');
+      const ovrEl = document.getElementById('vt-override');
+      const svgBox = document.getElementById('vt-svg-box');
+      const outBox = document.getElementById('vt-output-box');
+      if (!virtEl || !objEl || !ovrEl || !svgBox || !outBox) return;
+
+      const isVirt = virtEl.value === 'on';
+      const objName = objEl.value;
+      const ovrOk = ovrEl.value === 'ok';
+      const soundMap = { Cho: `Gau gau!`, Meo: `Meo meo!`, Vit: `Vit vit!` };
+
+      if (!ovrOk) {
+        svgBox.innerHTML = `
+          <div class="label">PHÂN TÍCH LỖI BIÊN DỊCH</div>
+          <svg class="diagram-svg" viewBox="0 0 360 155" aria-hidden="true">
+            <rect x="20" y="20" width="320" height="110" fill="var(--error-bg)" stroke="var(--error)" stroke-width="2"></rect>
+            <text x="180" y="58" text-anchor="middle" fill="var(--error)" font-family="IBM Plex Mono, monospace" font-size="13" font-weight="600">COMPILER ERROR: override mismatch</text>
+            <text x="180" y="84" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Sans, sans-serif" font-size="12">Lớp cha: virtual void keu() const</text>
+            <text x="180" y="106" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Sans, sans-serif" font-size="12">Lớp con: void keu() override (thiếu const!)</text>
+          </svg>`;
+        outBox.innerHTML = `
+          <div class="label">KẾT QUẢ BIÊN DỊCH &amp; CHẠY</div>
+          <p class="status-badge-err" style="margin-top: var(--space-sm);">CHƯƠNG TRÌNH KHÔNG THỂ BIÊN DỊCH</p>
+          <p style="margin: var(--space-sm) 0 0 0; font-size: 0.9rem;">
+            Nhờ gắn <code>override</code>, trình biên dịch phát hiện hàm <code>${objName}::keu()</code> thiếu từ khóa <code>const</code> nên không khớp chữ ký với <code>DongVat::keu() const</code>. Đây là lỗi kinh điển khi AI tự động viết mã thiếu kiểm tra chữ ký hàm!
+          </p>`;
+        return;
+      }
+
+      const targetClass = isVirt ? objName : `DongVat`;
+      const outputText = isVirt ? soundMap[objName] : `Dong vat keu chung chung`;
+
+      svgBox.innerHTML = `
+        <div class="label">${isVirt ? 'CƠ CHẾ ĐỘNG: VPTR → VTABLE' : 'LIÊN KẾT TĨNH (KHÔNG CÓ VTABLE)'}</div>
+        <svg class="diagram-svg" viewBox="0 0 360 165" aria-hidden="true">
+          <rect x="14" y="20" width="135" height="60" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"></rect>
+          <text x="81" y="42" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600">DongVat* ptr</text>
+          <text x="81" y="64" text-anchor="middle" fill="var(--on-surface-variant)" font-family="IBM Plex Mono, monospace" font-size="11">new ${objName}()</text>
+          <line x1="149" y1="50" x2="195" y2="50" stroke="var(--primary)" stroke-width="2"></line>
+          <polygon points="200,50 190,44 190,56" fill="var(--primary)"></polygon>
+          <rect x="200" y="16" width="146" height="72" fill="${isVirt ? 'var(--diagram-accent-soft)' : 'var(--surface-container-high)'}" stroke="${isVirt ? 'var(--primary)' : 'var(--outline)'}" stroke-width="2"></rect>
+          <text x="273" y="38" text-anchor="middle" fill="var(--on-surface)" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600">${isVirt ? objName + ' vtable' : 'Static Compile-Time'}</text>
+          <text x="273" y="62" text-anchor="middle" fill="${isVirt ? 'var(--primary)' : 'var(--error)'}" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600">${targetClass}::keu()</text>
+          <text x="180" y="135" text-anchor="middle" fill="var(--on-surface-variant)" font-family="IBM Plex Sans, sans-serif" font-size="12">Lệnh gọi: ptr-&gt;keu() → thực thi ${targetClass}::keu()</text>
+        </svg>`;
+
+      outBox.innerHTML = `
+        <div class="label">KẾT QUẢ CONSOLE RUNTIME</div>
+        <div class="code-shell" style="margin-top: var(--space-sm);">
+          <pre class="code-pre">DongVat* ptr = <span class="kw">new</span> ${objName}();
+ptr-&gt;keu();
+<span class="cm">// Output:</span> <span class="${isVirt ? 'ty' : 'er'}">${outputText}</span></pre>
+        </div>
+        <p style="margin: var(--space-sm) 0 0 0; font-size: 0.875rem; color: var(--on-surface-variant);">
+          ${isVirt
+            ? `Đa hình hoạt động chuẩn xác: Dù biến có kiểu tĩnh <code>DongVat*</code>, con trỏ <code>vptr</code> dẫn tới bảng hàm ảo của <code>${objName}</code>.`
+            : `Thiếu <code>virtual</code>: Trình biên dịch khóa cứng lệnh gọi vào <code>DongVat::keu()</code> ngay lúc biên dịch, bỏ qua hoàn toàn hàm của <code>${objName}</code>.`}
+        </p>`;
+    }
+
+    function simulateDestructor(isSafe) {
+      const outEl = document.getElementById('dtor-sim-output');
+      const btnSafe = document.getElementById('dtor-btn-safe');
+      const btnLeak = document.getElementById('dtor-btn-leak');
+      if (!outEl) return;
+
+      if (btnSafe && btnLeak) {
+        btnSafe.className = isSafe ? `btn btn-primary btn-compact` : `btn btn-secondary btn-compact`;
+        btnLeak.className = isSafe ? `btn btn-secondary btn-compact` : `btn btn-primary btn-compact`;
+      }
+
+      if (isSafe) {
+        outEl.innerHTML = `
+          <div class="code-shell">
+            <div class="code-header"><span>virtual_dtor_safe.cpp</span><span>An toàn bộ nhớ</span></div>
+            <pre class="code-pre"><span class="kw">class</span> <span class="ty">Base</span> {
+<span class="kw">public</span>:
+    <span class="kw">virtual</span> ~Base() { cout &lt;&lt; <span class="st">"~Base()\\n"</span>; }
+};
+<span class="kw">class</span> <span class="ty">Derived</span> : <span class="kw">public</span> <span class="ty">Base</span> {
+    <span class="kw">int</span>* buf = <span class="kw">new int</span>[<span class="st">1000</span>];
+<span class="kw">public</span>:
+    ~Derived() { <span class="kw">delete</span>[] buf; cout &lt;&lt; <span class="st">"~Derived()\\n"</span>; }
+};</pre>
+          </div>
+          <div class="notice notice-success">
+            <div>
+              <span class="status-badge-pos">SAU KHI CHẠY: Base* p = new Derived(); delete p;</span>
+              <p style="margin: var(--space-xs) 0 0 0; font-size: 0.9rem;">
+                Thứ tự hủy thực tế: <code>~Derived()</code> (giải phóng 1000 int) → <code>~Base()</code>.<br>
+                <strong>Kết luận:</strong> 0 byte bị rò rỉ. Mọi lớp cơ sở dùng cho kế thừa đa hình phải có <code>virtual ~Class()</code>.
+              </p>
+            </div>
+          </div>`;
+      } else {
+        outEl.innerHTML = `
+          <div class="code-shell">
+            <div class="code-header"><span>missing_virtual_dtor.cpp</span><span>Rò rỉ bộ nhớ!</span></div>
+            <pre class="code-pre"><span class="kw">class</span> <span class="ty">Base</span> {
+<span class="kw">public</span>:
+    <span class="er">~Base()</span> { cout &lt;&lt; <span class="st">"~Base()\\n"</span>; } <span class="cm">// Thiếu virtual!</span>
+};
+<span class="kw">class</span> <span class="ty">Derived</span> : <span class="kw">public</span> <span class="ty">Base</span> {
+    <span class="kw">int</span>* buf = <span class="kw">new int</span>[<span class="st">1000</span>];
+<span class="kw">public</span>:
+    ~Derived() { <span class="kw">delete</span>[] buf; cout &lt;&lt; <span class="st">"~Derived()\\n"</span>; }
+};</pre>
+          </div>
+          <div class="notice notice-error">
+            <div>
+              <span class="status-badge-err">CẢNH BÁO RÒ RỈ: Base* p = new Derived(); delete p;</span>
+              <p style="margin: var(--space-xs) 0 0 0; font-size: 0.9rem;">
+                Thứ tự hủy thực tế: Chỉ gọi <code>~Base()</code>. Hàm <code>~Derived()</code> <strong>KHÔNG BAO GIỜ CHẠY</strong>!<br>
+                <strong>Hậu quả:</strong> Mảng <code>buf</code> (4.000 bytes) bị kẹt vĩnh viễn trên Heap cho tới khi tắt chương trình.
+              </p>
+            </div>
+          </div>`;
+      }
+    }
+
+    function runLspTest(mode) {
+      const resEl = document.getElementById('lsp-test-result');
+      const btnBad = document.getElementById('lsp-btn-bad');
+      const btnGood = document.getElementById('lsp-btn-good');
+      if (!resEl) return;
+
+      const isGood = mode === 'compliant';
+      if (btnBad && btnGood) {
+        btnGood.className = isGood ? `btn btn-primary btn-compact` : `btn btn-secondary btn-compact`;
+        btnBad.className = isGood ? `btn btn-secondary btn-compact` : `btn btn-primary btn-compact`;
+      }
+
+      if (!isGood) {
+        resEl.innerHTML = `
+          <div class="code-shell">
+            <div class="code-header"><span>lsp_violation.cpp</span><span>Vi phạm hợp đồng lớp cha</span></div>
+            <pre class="code-pre"><span class="kw">void</span> kiemTraHCN(HinhChuNhat&amp; r) {
+    r.setDai(<span class="st">5</span>);
+    r.setRong(<span class="st">4</span>); <span class="cm">// Nếu r là HinhVuong, dai bị ép thành 4!</span>
+    assert(r.dienTich() == <span class="st">20</span>); <span class="cm">// THẤT BẠI: 4 * 4 = 16!</span>
+}</pre>
+          </div>
+          <div class="notice notice-error">
+            <div>
+              <span class="status-badge-err">ASSERTION FAILED: Kỳ vọng 20, thực tế 16</span>
+              <p style="margin: var(--space-xs) 0 0 0; font-size: 0.9rem;">
+                Việc thay thế <code>HinhChuNhat</code> bằng <code>HinhVuong</code> làm hỏng logic hàm <code>kiemTraHCN()</code> vì <code>setRong(4)</code> âm thầm ghi đè chiều dài. Đây là vi phạm điển hình nguyên lý thay thế Liskov.
+              </p>
+            </div>
+          </div>`;
+      } else {
+        resEl.innerHTML = `
+          <div class="code-shell">
+            <div class="code-header"><span>lsp_compliant.cpp</span><span>Chuẩn nguyên lý Liskov</span></div>
+            <pre class="code-pre"><span class="kw">void</span> inDienTich(<span class="kw">const</span> Hinh2D&amp; h) {
+    <span class="cm">// Chỉ dựa vào cam kết chung của Hinh2D</span>
+    cout &lt;&lt; <span class="st">"Dien tich = "</span> &lt;&lt; h.tinhDienTich() &lt;&lt; <span class="st">"\\n"</span>;
+}
+HinhChuNhat hcn(<span class="st">5</span>, <span class="st">4</span>); <span class="cm">// 20</span>
+HinhVuong hv(<span class="st">4</span>);      <span class="cm">// 16</span></pre>
+          </div>
+          <div class="notice notice-success">
+            <div>
+              <span class="status-badge-pos">ALL TESTS PASSED: Thay thế an toàn 100%</span>
+              <p style="margin: var(--space-xs) 0 0 0; font-size: 0.9rem;">
+                Cả <code>HinhChuNhat</code> và <code>HinhVuong</code> đều kế thừa trực tiếp từ lớp trừu tượng <code>Hinh2D</code> và giữ kích thước bất biến sau khởi tạo. Mọi đối tượng con đều thay thế hoàn hảo cho <code>Hinh2D&amp;</code>.
+              </p>
+            </div>
+          </div>`;
+      }
+    }
+
+    // =========================================================================
+    // PART 2: TEACHER SOLUTION TOGGLES (WITH GV2026 GATE)
+    // =========================================================================
+    function renderLabStates() {
+      [1, 2].forEach(function(num) {
+        const isVisible = num === 1 ? appState.lab1Visible : appState.lab2Visible;
+        const solEl = document.getElementById(`lab-${num}-solution`);
+        const statusEl = document.getElementById(`lab-${num}-status`);
+        const promptEl = document.getElementById(`lab-${num}-unlock-prompt`);
+        const btnEl = document.getElementById(`btn-toggle-lab-${num}`);
+
+        if (solEl) {
+          solEl.classList.toggle('is-hidden', !(appState.teacherUnlocked && isVisible));
+        }
+        if (promptEl && appState.teacherUnlocked) {
+          promptEl.classList.add('is-hidden');
+        }
+        if (statusEl) {
+          if (!appState.teacherUnlocked) {
+            statusEl.textContent = `Trạng thái: Đang khóa (Cần xác thực Giáo viên)`;
+          } else {
+            statusEl.textContent = isVisible ? `Trạng thái: Đang hiển thị lời giải` : `Trạng thái: Đang ẩn lời giải`;
+          }
+        }
+        if (btnEl) {
+          const span = btnEl.querySelector('span');
+          if (span) {
+            span.textContent = (appState.teacherUnlocked && isVisible)
+              ? `Ẩn lời giải C++ (Giáo viên)`
+              : `Hiện lời giải C++ (Giáo viên)`;
+          }
+        }
+      });
+    }
+
+    function toggleLabSolution(num) {
+      if (!appState.teacherUnlocked) {
+        const promptEl = document.getElementById(`lab-${num}-unlock-prompt`);
+        if (promptEl) {
+          promptEl.classList.toggle('is-hidden');
+          const inputEl = document.getElementById(`lab-${num}-pass`);
+          if (inputEl && !promptEl.classList.contains('is-hidden')) inputEl.focus();
+        }
+        return;
+      }
+
+      if (num === 1) appState.lab1Visible = !appState.lab1Visible;
+      if (num === 2) appState.lab2Visible = !appState.lab2Visible;
+      renderLabStates();
+      persistState();
+    }
+
+    function cancelLabUnlock(num) {
+      const promptEl = document.getElementById(`lab-${num}-unlock-prompt`);
+      const msgEl = document.getElementById(`lab-${num}-pass-msg`);
+      if (promptEl) promptEl.classList.add('is-hidden');
+      if (msgEl) {
+        msgEl.textContent = ``;
+        msgEl.className = `field-helper`;
+      }
+    }
+
+    function verifyTeacherFromLab(num) {
+      const inputEl = document.getElementById(`lab-${num}-pass`);
+      const msgEl = document.getElementById(`lab-${num}-pass-msg`);
+      if (!inputEl || !msgEl) return;
+
+      const entered = inputEl.value.trim();
+      if (entered === TEACHER_SECRET) {
+        appState.teacherUnlocked = true;
+        if (num === 1) appState.lab1Visible = true;
+        if (num === 2) appState.lab2Visible = true;
+        inputEl.value = ``;
+        msgEl.textContent = ``;
+        syncTeacherUI();
+        renderLabStates();
+        renderQuizQuestions();
+        renderEssayQuestions();
+        persistState();
+      } else {
+        msgEl.textContent = `Mật khẩu Giáo viên không chính xác. Vui lòng thử lại.`;
+        msgEl.className = `field-helper is-error`;
+      }
+    }
+
+    // =========================================================================
+    // PART 3: STUDENT GATE & TEACHER GATE
+    // =========================================================================
+    function syncHeaderAndSidebar() {
+      const roleTag = document.getElementById('masthead-role-tag');
+      const kpiStudent = document.getElementById('kpi-student-status');
+      const sidebarInfo = document.getElementById('sidebar-session-info');
+      const sidebarTeacher = document.getElementById('sidebar-teacher-badge');
+
+      if (appState.teacherUnlocked) {
+        if (roleTag) {
+          roleTag.textContent = appState.studentUnlocked
+            ? `Giáo viên + MSSV: ${appState.studentId}`
+            : `Chế độ: Giáo viên (Đã mở khóa)`;
+          roleTag.className = `tag tag-success`;
+        }
+        if (sidebarTeacher) {
+          sidebarTeacher.textContent = `Giáo viên: Đã mở khóa`;
+          sidebarTeacher.className = `tag tag-success`;
+        }
+      } else if (appState.studentUnlocked) {
+        if (roleTag) {
+          roleTag.textContent = `Sinh viên: ${appState.studentId}`;
+          roleTag.className = `tag`;
+        }
+        if (sidebarTeacher) {
+          sidebarTeacher.textContent = `Giáo viên: Đang khóa`;
+          sidebarTeacher.className = `tag tag-warn`;
+        }
+      } else {
+        if (roleTag) {
+          roleTag.textContent = `Chế độ: Sinh viên (Chưa định danh)`;
+          roleTag.className = `tag`;
+        }
+        if (sidebarTeacher) {
+          sidebarTeacher.textContent = `Giáo viên: Đang khóa`;
+          sidebarTeacher.className = `tag tag-warn`;
+        }
+      }
+
+      if (kpiStudent) {
+        kpiStudent.textContent = appState.studentUnlocked
+          ? `Đang mở cho MSSV: ${appState.studentId}`
+          : `Yêu cầu nhập Mã sinh viên để mở bài`;
+      }
+      if (sidebarInfo) {
+        sidebarInfo.textContent = appState.studentUnlocked
+          ? `Đang làm bài với MSSV ${appState.studentId}${appState.studentName ? ' (' + appState.studentName + ')' : ''}.`
+          : `Chưa xác thực Mã sinh viên. Vui lòng nhập ở Phần 03.`;
+      }
+    }
+
+    function syncStudentGateUI() {
+      const idInput = document.getElementById('student-id-input');
+      const nameInput = document.getElementById('student-name-input');
+      const msgEl = document.getElementById('student-gate-msg');
+      const lockBanner = document.getElementById('quiz-lock-banner');
+      const unlockBtn = document.getElementById('btn-unlock-student');
+      const submitBtn = document.getElementById('btn-submit-quiz');
+      const exportBtn = document.getElementById('btn-export-work');
+
+      if (idInput) {
+        idInput.value = appState.studentId;
+        idInput.disabled = appState.studentUnlocked;
+      }
+      if (nameInput) {
+        nameInput.value = appState.studentName;
+        nameInput.disabled = appState.studentUnlocked;
+      }
+      if (unlockBtn) {
+        unlockBtn.disabled = appState.studentUnlocked;
+      }
+      if (lockBanner) {
+        lockBanner.style.display = appState.studentUnlocked ? 'none' : 'flex';
+      }
+      if (submitBtn) submitBtn.disabled = !appState.studentUnlocked;
+      if (exportBtn) exportBtn.disabled = !appState.studentUnlocked;
+
+      if (msgEl) {
+        if (appState.studentUnlocked) {
+          msgEl.textContent = `Đã xác thực MSSV ${appState.studentId}. Hệ thống đã mở khóa toàn bộ bài kiểm tra.`;
+          msgEl.className = `field-helper is-success`;
+        } else {
+          msgEl.textContent = `Nhập Mã sinh viên hợp lệ (ít nhất 4 ký tự) để kích hoạt đề kiểm tra.`;
+          msgEl.className = `field-helper`;
+        }
+      }
+      syncHeaderAndSidebar();
+    }
+
+    function unlockStudentSession() {
+      const idInput = document.getElementById('student-id-input');
+      const nameInput = document.getElementById('student-name-input');
+      const msgEl = document.getElementById('student-gate-msg');
+      if (!idInput || !msgEl) return;
+
+      const rawId = idInput.value.trim();
+      if (rawId.length < 4) {
+        msgEl.textContent = `Mã sinh viên phải có ít nhất 4 ký tự (ví dụ: 22110045 hoặc B2012345).`;
+        msgEl.className = `field-helper is-error`;
+        idInput.focus();
+        return;
+      }
+
+      appState.studentId = rawId.toUpperCase();
+      appState.studentName = nameInput ? nameInput.value.trim() : ``;
+      appState.studentUnlocked = true;
+
+      syncStudentGateUI();
+      renderQuizQuestions();
+      renderEssayQuestions();
+      persistState();
+    }
+
+    function resetStudentSession(btn) {
+      if (!appState.studentUnlocked) {
+        const idInput = document.getElementById('student-id-input');
+        if (idInput) idInput.value = ``;
+        const nameInput = document.getElementById('student-name-input');
+        if (nameInput) nameInput.value = ``;
+        return;
+      }
+
+      if (btn && btn.dataset.armed !== 'true') {
+        btn.dataset.armed = 'true';
+        btn.textContent = `Nhấn lần nữa để xác nhận xóa`;
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = 'false';
+        btn.textContent = `Đổi MSSV / Xóa bài làm`;
+      }
+
+      appState.studentId = ``;
+      appState.studentName = ``;
+      appState.studentUnlocked = false;
+      appState.mcAnswers = {};
+      appState.mcSubmitted = false;
+      appState.essayAnswers = {};
+
+      syncStudentGateUI();
+      renderQuizQuestions();
+      renderEssayQuestions();
+      updateScoreDisplay();
+      persistState();
+    }
+
+    function syncTeacherUI() {
+      const passInput = document.getElementById('teacher-pass-input');
+      const authBtn = document.getElementById('btn-teacher-auth');
+      const msgEl = document.getElementById('teacher-gate-msg');
+
+      if (authBtn) {
+        const span = authBtn.querySelector('span');
+        if (appState.teacherUnlocked) {
+          if (span) span.textContent = `Khóa lại chế độ Giáo viên`;
+          authBtn.className = `btn btn-secondary btn-compact`;
+        } else {
+          if (span) span.textContent = `Mở khóa đáp án`;
+          authBtn.className = `btn btn-secondary btn-compact`;
+        }
+      }
+      if (passInput) {
+        passInput.disabled = appState.teacherUnlocked;
+        if (appState.teacherUnlocked) passInput.value = ``;
+      }
+      if (msgEl) {
+        if (appState.teacherUnlocked) {
+          msgEl.textContent = `Đã xác thực Giáo viên. Toàn bộ đáp án chi tiết và thang điểm đã được hiển thị.`;
+          msgEl.className = `field-helper is-success`;
+        } else {
+          msgEl.textContent = `Đang khóa đáp án chi tiết. Chỉ dành cho Giáo viên giảng dạy.`;
+          msgEl.className = `field-helper`;
+        }
+      }
+      syncHeaderAndSidebar();
+    }
+
+    function toggleTeacherAuth() {
+      const passInput = document.getElementById('teacher-pass-input');
+      const msgEl = document.getElementById('teacher-gate-msg');
+      if (!passInput || !msgEl) return;
+
+      if (appState.teacherUnlocked) {
+        appState.teacherUnlocked = false;
+        appState.lab1Visible = false;
+        appState.lab2Visible = false;
+        syncTeacherUI();
+        renderLabStates();
+        renderQuizQuestions();
+        renderEssayQuestions();
+        persistState();
+        return;
+      }
+
+      const entered = passInput.value.trim();
+      if (entered === TEACHER_SECRET) {
+        appState.teacherUnlocked = true;
+        appState.lab1Visible = true;
+        appState.lab2Visible = true;
+        syncTeacherUI();
+        renderLabStates();
+        renderQuizQuestions();
+        renderEssayQuestions();
+        persistState();
+      } else {
+        msgEl.textContent = `Sai mật khẩu Giáo viên. Vui lòng kiểm tra lại.`;
+        msgEl.className = `field-helper is-error`;
+        passInput.focus();
+      }
+    }
+
+    // =========================================================================
+    // PART 3A: MULTIPLE CHOICE RENDER & LOGIC
+    // =========================================================================
+    function renderQuizQuestions() {
+      const container = document.getElementById('mc-questions-container');
+      if (!container) return;
+
+      const letters = ['A', 'B', 'C', 'D'];
+      let html = ``;
+
+      MC_QUESTIONS.forEach(function(q, idx) {
+        const chosen = appState.mcAnswers[q.id];
+        let cardClass = `quiz-card`;
+        if (appState.mcSubmitted && appState.studentUnlocked) {
+          cardClass += (chosen === q.correct) ? ` is-correct` : ` is-wrong`;
+        }
+
+        let optionsHtml = ``;
+        q.options.forEach(function(opt, oIdx) {
+          const isSelected = chosen === oIdx;
+          const isDisabled = !appState.studentUnlocked;
+          const optClass = `option-item${isSelected ? ' is-selected' : ''}${isDisabled ? ' is-disabled' : ''}`;
+          optionsHtml += `
+            <label class="${optClass}">
+              <input type="radio" name="mc_q_${q.id}" value="${oIdx}"
+                ${isSelected ? 'checked' : ''}
+                ${isDisabled ? 'disabled' : ''}
+                onchange="selectMcAnswer(${q.id}, ${oIdx})">
+              <span><strong>${letters[oIdx]}.</strong> ${opt}</span>
+            </label>`;
+        });
+
+        let feedbackLine = ``;
+        if (appState.mcSubmitted && appState.studentUnlocked) {
+          feedbackLine = (chosen === q.correct)
+            ? `<div class="status-badge-pos">Kết quả: Chính xác (+1 điểm)</div>`
+            : `<div class="status-badge-err">Kết quả: Chưa chính xác (0 điểm)</div>`;
+        }
+
+        let teacherBlock = ``;
+        if (appState.teacherUnlocked) {
+          teacherBlock = `
+            <div class="teacher-drawer">
+              <div class="status-badge-pos">ĐÁP ÁN GIÁO VIÊN: Phương án ${letters[q.correct]}</div>
+              <div style="font-size: 0.9rem;">${q.explanation}</div>
+            </div>`;
+        }
+
+        html += `
+          <div class="${cardClass}">
+            <div class="label">CÂU HỎI ${idx + 1 < 10 ? '0' + (idx + 1) : idx + 1}</div>
+            <div style="font-weight: 500;">${q.question}</div>
+            <div class="option-list">${optionsHtml}</div>
+            ${feedbackLine}
+            ${teacherBlock}
+          </div>`;
+      });
+
+      container.innerHTML = html;
+      updateMcProgress();
+    }
+
+    function selectMcAnswer(qId, optIdx) {
+      if (!appState.studentUnlocked) return;
+      appState.mcAnswers[qId] = optIdx;
+      renderQuizQuestions();
+      persistState();
+    }
+
+    function updateMcProgress() {
+      const labelEl = document.getElementById('mc-progress-label');
+      const count = Object.keys(appState.mcAnswers).length;
+      if (labelEl) {
+        labelEl.textContent = `Tiến độ: ${count} / ${MC_QUESTIONS.length} câu đã chọn`;
+      }
+      updateScoreDisplay();
+    }
+
+    function submitMcQuiz() {
+      if (!appState.studentUnlocked) return;
+      appState.mcSubmitted = true;
+      renderQuizQuestions();
+      updateScoreDisplay();
+      persistState();
+    }
+
+    function updateScoreDisplay() {
+      const kpiScore = document.getElementById('kpi-quiz-score');
+      const summaryEl = document.getElementById('quiz-result-summary');
+
+      let correctCount = 0;
+      MC_QUESTIONS.forEach(function(q) {
+        if (appState.mcAnswers[q.id] === q.correct) correctCount++;
+      });
+
+      if (appState.mcSubmitted && appState.studentUnlocked) {
+        if (kpiScore) kpiScore.textContent = `${correctCount} / ${MC_QUESTIONS.length} điểm`;
+        if (summaryEl) {
+          const passed = correctCount >= 5;
+          summaryEl.className = passed ? `status-badge-pos` : `status-badge-err`;
+          summaryEl.textContent = `KẾT QUẢ MSSV ${appState.studentId}: ${correctCount}/${MC_QUESTIONS.length} điểm (${passed ? 'ĐẠT YÊU CẦU' : 'CẦN ÔN TẬP THÊM'})`;
+        }
+      } else {
+        const answeredCount = Object.keys(appState.mcAnswers).length;
+        if (kpiScore) kpiScore.textContent = `${answeredCount} / ${MC_QUESTIONS.length} câu`;
+        if (summaryEl) {
+          summaryEl.className = `label`;
+          summaryEl.textContent = appState.studentUnlocked ? `Sẵn sàng nộp bài` : `Chưa mở khóa`;
+        }
+      }
+    }
+
+    // =========================================================================
+    // PART 3B: ESSAY QUESTIONS RENDER & INPUT
+    // =========================================================================
+    function renderEssayQuestions() {
+      const container = document.getElementById('essay-questions-container');
+      if (!container) return;
+
+      let html = ``;
+      ESSAY_QUESTIONS.forEach(function(eq) {
+        const val = appState.essayAnswers[eq.id] || ``;
+        const formattedPrompt = eq.prompt.replace(/\n/g, '<br>');
+        const teacherRubric = appState.teacherUnlocked
+          ? `<div class="teacher-drawer">${eq.rubric}</div>`
+          : ``;
+
+        html += `
+          <div class="layer" style="display: flex; flex-direction: column; gap: var(--space-md);">
+            <div style="font-weight: 600;">${eq.title}</div>
+            <div style="font-size: 0.9375rem; line-height: 1.55;">${formattedPrompt}</div>
+            <div class="field-group">
+              <label class="field-label" for="essay-input-${eq.id}">Bài làm tự luận / Mã C++ của sinh viên</label>
+              <textarea id="essay-input-${eq.id}" class="field-textarea"
+                placeholder="${appState.studentUnlocked ? 'Nhập phần phân tích và mã nguồn C++ tại đây...' : 'Vui lòng nhập Mã sinh viên ở trên để mở khóa ô làm bài'}"
+                ${appState.studentUnlocked ? '' : 'disabled'}
+                oninput="updateEssayAnswer(${eq.id}, this.value)">${escapeHtml(val)}</textarea>
+              <div class="field-helper" id="essay-meta-${eq.id}">Độ dài hiện tại: ${val.length} ký tự</div>
+            </div>
+            ${teacherRubric}
+          </div>`;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function updateEssayAnswer(eqId, text) {
+      if (!appState.studentUnlocked) return;
+      appState.essayAnswers[eqId] = text;
+      const metaEl = document.getElementById(`essay-meta-${eqId}`);
+      if (metaEl) metaEl.textContent = `Độ dài hiện tại: ${text.length} ký tự (Đã tự động lưu)`;
+      persistState();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function exportStudentSubmission() {
+      if (!appState.studentUnlocked) return;
+      const letters = ['A', 'B', 'C', 'D'];
+      let correctCount = 0;
+      let lines = [
+        `PHIEU BAI LAM CHUONG 8 - KE THUA & DA HINH C++`,
+        `==============================================`,
+        `Ma sinh vien: ${appState.studentId}`,
+        `Ho va ten: ${appState.studentName || '(Chua nhap)'}`,
+        ``,
+        `I. PHAN TRAC NGHIEM:`
+      ];
+
+      MC_QUESTIONS.forEach(function(q, idx) {
+        const c = appState.mcAnswers[q.id];
+        const chosenStr = typeof c === 'number' ? letters[c] : 'Chua chon';
+        if (c === q.correct) correctCount++;
+        lines.push(`Cau ${idx + 1}: Chon ${chosenStr}`);
+      });
+      lines.push(`Tong diem trac nghiem: ${correctCount}/${MC_QUESTIONS.length}`);
+      lines.push(``);
+      lines.push(`II. PHAN TU LUAN:`);
+      ESSAY_QUESTIONS.forEach(function(eq) {
+        lines.push(`--- ${eq.title} ---`);
+        lines.push(appState.essayAnswers[eq.id] || `(Trong)`);
+        lines.push(``);
+      });
+
+      const content = lines.join('\n');
+      const fileName = `bai_lam_chuong8_${appState.studentId}.txt`;
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: 'text/plain',
+          encoding: 'UTF-8',
+          filename: fileName
+        });
+      } else {
+        const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    // =========================================================================
+    // BOOTSTRAP
+    // =========================================================================
+    async function initApp() {
+      await loadInitialState();
+
+      // Initialize Part 1 simulators
+      selectInheritanceMode('single');
+      evaluateAccessSimulator();
+      updateVtableSimulator();
+      simulateDestructor(true);
+      runLspTest('compliant');
+
+      // Sync Part 2 & Part 3 from restored state
+      syncStudentGateUI();
+      syncTeacherUI();
+      renderLabStates();
+      renderQuizQuestions();
+      renderEssayQuestions();
+      updateScoreDisplay();
+
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      initApp();
+    });
+  </script>
+</body>
+</html>

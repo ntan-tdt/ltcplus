@@ -1,0 +1,2810 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="carbon">
+  <title>Chương 5: Kiểu dữ liệu tự định nghĩa (struct, enum) &amp; Tập tin (File I/O) — Lập trình C++</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Carbon palette */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --primary-hover: #0353e9;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --tertiary-container: #defbe6;
+      --error: #da1e28;
+      --error-container: #fff1f1;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Code surface (high-contrast neutral ramp) */
+      --code-bg: #161616;
+      --code-fg: #f4f4f4;
+      --code-comment: #a8a8a8;
+      --code-border: #393939;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* Shared tokens */
+      --positive: #198038;
+      --warning: #b28600;
+      --warning-container: #fcf4d6;
+      --focus: #0f62fe;
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.125rem, 1.35rem + 2.6vw, 3.25rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.2vw, 2.125rem);
+      --subhead-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.15vw, 1.0625rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1180px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Top utility strip */
+    .course-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm) var(--space-lg);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--rule);
+    }
+
+    .mono-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-size: var(--label-size);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .tag--success {
+      background-color: var(--tertiary-container);
+      color: var(--on-surface);
+    }
+
+    .tag--warning {
+      background-color: var(--warning-container);
+      color: var(--on-surface);
+    }
+
+    .tag--neutral {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    /* Hero header */
+    .hero-block {
+      display: grid;
+      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+      padding: var(--space-lg) 0 var(--space-xl);
+      border-bottom: var(--rule);
+    }
+
+    .hero-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      line-height: 1.15;
+      margin: var(--space-sm) 0 var(--space-md);
+      color: var(--on-surface);
+    }
+    .hero-title strong { font-weight: 600; }
+
+    .hero-lede {
+      font-size: var(--subhead-size);
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      margin: 0 0 var(--space-lg);
+      line-height: 1.5;
+    }
+
+    .jump-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .jump-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      border-bottom: 2px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .jump-link:hover {
+      background-color: var(--surface-container-high);
+      border-bottom-color: var(--primary);
+    }
+
+    /* Summary metrics rail in hero */
+    .hero-metrics {
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    .metric-tile {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      border-bottom: var(--indicator);
+    }
+    .metric-tile--muted {
+      border-bottom: 1px solid var(--outline-variant);
+    }
+    .metric-value {
+      font-family: var(--font-label);
+      font-size: 1.75rem;
+      font-weight: 300;
+      color: var(--on-surface);
+      margin: var(--space-xs) 0;
+      line-height: 1.2;
+    }
+    .metric-caption {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Section structure */
+    .chapter-section {
+      display: grid;
+      gap: var(--space-lg);
+      padding-top: var(--space-md);
+      padding-bottom: var(--space-xl);
+      border-bottom: var(--rule);
+    }
+    .chapter-section:last-of-type {
+      border-bottom: 0;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-md);
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 300;
+      line-height: 1.2;
+      margin: var(--space-xs) 0 0;
+    }
+    .section-title strong { font-weight: 600; }
+
+    .subsection-head {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      margin: 0 0 var(--space-sm);
+      color: var(--on-surface);
+    }
+
+    .prose {
+      max-width: 65ch;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .prose + .prose { margin-top: var(--space-sm); }
+
+    /* Carbon flat layers */
+    .layer {
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+    }
+    .layer .layer {
+      background-color: var(--surface-container-high);
+    }
+    .layer--white {
+      background-color: var(--background);
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-lg);
+    }
+
+    /* Split 2-column grids */
+    .split-asymmetric {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .split-equal {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    /* Notification strips */
+    .callout {
+      background-color: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-md) var(--space-lg);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .callout--warning { border-left-color: var(--warning); }
+    .callout--error { border-left-color: var(--error); background-color: var(--error-container); }
+    .callout--success { border-left-color: var(--tertiary); background-color: var(--tertiary-container); }
+    .callout-title {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    /* Code blocks */
+    .code-panel {
+      background-color: var(--code-bg);
+      color: var(--code-fg);
+      border: 1px solid var(--code-border);
+      overflow: hidden;
+    }
+    .code-panel-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--space-xs) var(--space-md);
+      border-bottom: 1px solid var(--code-border);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--code-comment);
+    }
+    pre.code-body {
+      margin: 0;
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      white-space: pre;
+      tab-size: 4;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border-top: var(--rule);
+      border-bottom: var(--rule);
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+    }
+    .data-table th {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline);
+    }
+    .data-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      vertical-align: top;
+    }
+    .data-table tbody tr:nth-child(even) {
+      background-color: var(--surface-container-low);
+    }
+    .data-table td.num, .data-table th.num {
+      font-family: var(--font-label);
+      text-align: right;
+    }
+    .mono-inline {
+      font-family: var(--font-label);
+      font-size: 0.875em;
+      background-color: var(--surface-container-high);
+      padding: 0.1em 0.35em;
+      border-radius: var(--rounded);
+    }
+
+    /* Buttons (Carbon square corners, 44px min height) */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      border: 1px solid transparent;
+      border-radius: 0;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn--primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn--primary:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+
+    .btn--secondary {
+      background-color: transparent;
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn--secondary:hover:not(:disabled) {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .btn--ghost {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .btn--ghost:hover:not(:disabled) {
+      background-color: var(--outline-variant);
+    }
+
+    .btn--sm {
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: 0.875rem;
+    }
+
+    /* Copy button inside dark code bar */
+    .btn--code {
+      min-height: 30px;
+      padding: 2px var(--space-sm);
+      background-color: transparent;
+      color: var(--code-fg);
+      border: 1px solid var(--code-border);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .btn--code:hover {
+      background-color: var(--code-border);
+    }
+
+    /* Tabs (Carbon underline bar) */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: var(--rule);
+      gap: var(--space-xs);
+    }
+    .tab-btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      color: var(--on-surface-variant);
+      font-size: 0.9375rem;
+      font-weight: 400;
+      cursor: pointer;
+      transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .tab-btn:hover {
+      color: var(--on-surface);
+      background-color: var(--surface-container-low);
+    }
+    .tab-btn.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    /* Inputs & Form Controls */
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: flex-end;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      flex: 1 1 220px;
+    }
+    .field-label {
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .field-input, .field-select, .field-textarea {
+      width: 100%;
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 0.9375rem;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .field-input, .field-select {
+      height: 44px;
+    }
+    .field-select {
+      padding-right: var(--space-xl);
+    }
+    .field-textarea {
+      min-height: 140px;
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      line-height: 1.5;
+      resize: vertical;
+    }
+    .field-input:focus, .field-select:focus, .field-textarea:focus {
+      background-color: var(--background);
+      border-bottom: 2px solid var(--primary);
+    }
+    .field-input.is-error {
+      border-bottom: 2px solid var(--error);
+    }
+    .field-msg {
+      font-size: 0.8125rem;
+      min-height: 1.2em;
+      margin: 0;
+    }
+    .field-msg--error { color: var(--error); font-weight: 500; }
+    .field-msg--success { color: var(--tertiary); font-weight: 500; }
+
+    /* Interactive SVG & Memory Diagram */
+    .memory-svg-box {
+      background-color: var(--background);
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-md);
+      min-height: 240px;
+    }
+
+    /* Hex dump block */
+    .hex-dump {
+      background-color: var(--code-bg);
+      color: var(--code-fg);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      line-height: 1.6;
+      padding: var(--space-md);
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* Lab exercise card */
+    .lab-card {
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      border-left: 3px solid var(--primary);
+    }
+    .lab-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+    }
+    .lab-solution {
+      display: none;
+      gap: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: var(--rule);
+    }
+    .lab-solution.is-open {
+      display: grid;
+    }
+    .step-block {
+      background-color: var(--background);
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+    }
+
+    /* Quiz & Assessment */
+    .exam-locked-overlay {
+      background-color: var(--surface-container);
+      border: 1px dashed var(--outline);
+      padding: var(--space-xl);
+      display: grid;
+      gap: var(--space-sm);
+      justify-items: start;
+    }
+
+    .exam-content.is-hidden {
+      display: none;
+    }
+
+    .quiz-item {
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      border-left: 3px solid var(--outline-variant);
+    }
+    .quiz-item.is-correct { border-left-color: var(--tertiary); }
+    .quiz-item.is-wrong { border-left-color: var(--error); }
+
+    .quiz-fieldset {
+      border: 0;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .quiz-legend {
+      font-weight: 600;
+      font-size: 1rem;
+      margin-bottom: var(--space-sm);
+      color: var(--on-surface);
+    }
+    .quiz-options {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .quiz-option {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--background);
+      border: 1px solid var(--outline-variant);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .quiz-option:hover {
+      background-color: var(--surface-container-high);
+    }
+    .quiz-option input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .answer-reveal {
+      display: none;
+      background-color: var(--background);
+      border-left: 3px solid var(--tertiary);
+      padding: var(--space-md);
+      gap: var(--space-xs);
+    }
+    .answer-reveal.is-unlocked {
+      display: grid;
+    }
+
+    .essay-card {
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    /* Footer */
+    .page-footer {
+      padding: var(--space-xl) 0 var(--space-2xl);
+      border-top: var(--rule);
+      display: grid;
+      gap: var(--space-xs);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+    }
+
+    @media (max-width: 860px) {
+      .hero-block, .split-asymmetric, .split-equal {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .layer, .lab-card, .quiz-item, .essay-card {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Top Bar -->
+    <div class="course-strip">
+      <div class="mono-label">KỸ THUẬT LẬP TRÌNH C++ · CHƯƠNG 5</div>
+      <div class="btn-row">
+        <span class="tag" id="header-progress-tag">Tiến độ: 0% hoàn thành</span>
+        <span class="tag tag--neutral" id="header-teacher-tag">Chế độ: Sinh viên</span>
+      </div>
+    </div>
+
+    <!-- Hero -->
+    <header class="hero-block">
+      <div>
+        <div class="mono-label">BÀI GIẢNG TƯƠNG TÁC · LÝ THUYẾT — THỰC HÀNH — ĐÁNH GIÁ</div>
+        <h1 class="hero-title">
+          Kiểu dữ liệu tự định nghĩa (<strong>struct, enum</strong>) &amp; Thao tác Tập tin (<strong>File I/O</strong>)
+        </h1>
+        <p class="hero-lede">
+          Tổ chức dữ liệu phức hợp trong bộ nhớ RAM và lưu trữ bền vững ra đĩa thông qua luồng văn bản
+          (<span class="mono-inline">ifstream</span> / <span class="mono-inline">ofstream</span>) và luồng nhị phân
+          (<span class="mono-inline">read</span> / <span class="mono-inline">write</span>), kèm bộ tạo dữ liệu giả, 4 bài thực hành quy chuẩn 4 bước và bài kiểm tra trực tuyến.
+        </p>
+        <nav class="jump-nav" aria-label="Điều hướng các phần bài giảng">
+          <a class="jump-link" href="#phan-1-ly-thuyet">Phần 1. Lý thuyết &amp; Mock Data</a>
+          <a class="jump-link" href="#phan-2-thuc-hanh">Phần 2. Thực hành 4 bước</a>
+          <a class="jump-link" href="#phan-3-kiem-tra">Phần 3. Kiểm tra &amp; Đáp án GV</a>
+        </nav>
+      </div>
+
+      <aside class="hero-metrics" aria-label="Tổng quan học phần">
+        <div class="metric-tile">
+          <div class="mono-label">Cấu trúc bài giảng</div>
+          <div class="metric-value">03 Phần</div>
+          <p class="metric-caption">Lý thuyết trực quan, 4 bài thực hành I-P-O và 12 câu kiểm tra</p>
+        </div>
+        <div class="metric-tile metric-tile--muted">
+          <div class="mono-label">Trạng thái thí sinh</div>
+          <div class="metric-value" id="hero-student-status">Chưa đăng nhập</div>
+          <p class="metric-caption" id="hero-score-caption">Nhập MSSV ở Phần 3 để mở khóa bài thi</p>
+        </div>
+      </aside>
+    </header>
+
+    <!-- ================================================================ -->
+    <!-- PHẦN 1: LÝ THUYẾT CHI TIẾT & MOCK DATA                           -->
+    <!-- ================================================================ -->
+    <section id="phan-1-ly-thuyet" class="chapter-section" aria-labelledby="heading-part-1">
+      <div class="section-head">
+        <div>
+          <div class="mono-label">PHẦN 01 / 03 · NỀN TẢNG KIẾN THỨC</div>
+          <h2 id="heading-part-1" class="section-title">Lý thuyết chi tiết: <strong>struct</strong>, <strong>enum</strong> &amp; <strong>File I/O</strong></h2>
+        </div>
+        <span class="tag">5 chuyên đề trọng tâm</span>
+      </div>
+
+      <!-- 1.1 STRUCT -->
+      <article class="layer--white" style="display: grid; gap: var(--space-lg);">
+        <div>
+          <div class="mono-label">1.1 · KIỂU CẤU TRÚC (STRUCTURE)</div>
+          <h3 class="subsection-head">Tổ chức dữ liệu nhiều thành phần khác kiểu bằng <span class="mono-inline">struct</span></h3>
+          <p class="prose">
+            Trong C++, mảng chỉ lưu được tập hợp các phần tử <em>cùng kiểu dữ liệu</em>. Khi cần mô tả một thực thể ngoài đời thực (như một sinh viên gồm họ tên chuỗi, tuổi số nguyên, điểm trung bình số thực), lập trình viên sử dụng từ khóa <span class="mono-inline">struct</span> để gom các thành phần khác kiểu thành một kiểu dữ liệu mới thống nhất.
+          </p>
+        </div>
+
+        <div class="split-asymmetric">
+          <div>
+            <div class="tab-bar" role="tablist" aria-label="Ví dụ struct C++">
+              <button type="button" class="tab-btn is-active" id="tab-struct-basic" onclick="selectStructExample('basic')">Khai báo &amp; Khởi tạo</button>
+              <button type="button" class="tab-btn" id="tab-struct-nested" onclick="selectStructExample('nested')">Cấu trúc lồng nhau</button>
+              <button type="button" class="tab-btn" id="tab-struct-array" onclick="selectStructExample('array')">Mảng struct</button>
+            </div>
+            <div class="code-panel">
+              <div class="code-panel-bar">
+                <span id="struct-code-filename">struct_basic.cpp</span>
+                <button type="button" class="btn--code" onclick="copyCodeFromId('struct-code-body', this)">
+                  <i data-lucide="copy" style="width:14px;height:14px;"></i> Sao chép
+                </button>
+              </div>
+              <pre class="code-body" id="struct-code-body"></pre>
+            </div>
+          </div>
+
+          <div class="layer" style="display: grid; gap: var(--space-md);">
+            <div class="field-group">
+              <label class="field-label" for="struct-mem-select">MÔ PHỎNG BỐ CỤC BỘ NHỚ · CHỌN KIỂU STRUCT</label>
+              <select id="struct-mem-select" class="field-select" onchange="renderStructMemory(this.value)">
+                <option value="student">struct Student (3 trường)</option>
+                <option value="person">struct Person (lồng Address)</option>
+                <option value="sanpham">struct SanPham (4 trường)</option>
+              </select>
+            </div>
+            <div class="memory-svg-box" id="struct-memory-viz"></div>
+            <div class="callout" style="padding: var(--space-sm) var(--space-md);">
+              <div class="callout-title">Quy tắc truy xuất thành viên</div>
+              <div style="font-size: 0.9rem;">
+                Dùng toán tử chấm <span class="mono-inline">.</span> (ví dụ <span class="mono-inline" id="struct-access-hint">sv1.gpa</span>). Với cấu trúc lồng nhau, nối liên tiếp dấu chấm như <span class="mono-inline">person1.address.city</span>.
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 1.2 ENUM -->
+      <article class="layer--white" style="display: grid; gap: var(--space-lg);">
+        <div>
+          <div class="mono-label">1.2 · KIỂU LIỆT KÊ (ENUMERATION)</div>
+          <h3 class="subsection-head">Định danh tập hằng số nguyên có nghĩa bằng <span class="mono-inline">enum</span></h3>
+          <p class="prose">
+            Kiểu liệt kê <span class="mono-inline">enum</span> cho phép định nghĩa một tập hợp hữu hạn các tên hằng số nguyên. Mặc định phần tử đầu tiên mang giá trị <span class="mono-inline">0</span> và mỗi phần tử kế tiếp tự động tăng thêm <span class="mono-inline">1</span>. Dùng <span class="mono-inline">enum</span> kết hợp với <span class="mono-inline">switch...case</span> giúp mã nguồn sáng rõ hơn hẳn so với các con số rời rạc.
+          </p>
+        </div>
+
+        <div class="split-equal">
+          <div class="code-panel">
+            <div class="code-panel-bar">
+              <span>enum_day_switch.cpp</span>
+              <button type="button" class="btn--code" onclick="copyCodeFromId('enum-code-body', this)">
+                <i data-lucide="copy" style="width:14px;height:14px;"></i> Sao chép
+              </button>
+            </div>
+            <pre class="code-body" id="enum-code-body">#include &lt;iostream&gt;
+using namespace std;
+
+enum Day { SUN, MON, TUE, WED, THU, FRI, SAT };
+
+int main() {
+    int nhap;
+    cout &lt;&lt; "Nhap thu (0-6): ";
+    cin &gt;&gt; nhap;
+    Day d = static_cast&lt;Day&gt;(nhap);
+    switch (d) {
+        case SUN: cout &lt;&lt; "Chu nhat\n"; break;
+        case MON: cout &lt;&lt; "Thu hai\n"; break;
+        case TUE: cout &lt;&lt; "Thu ba\n"; break;
+        case WED: cout &lt;&lt; "Thu tu\n"; break;
+        case THU: cout &lt;&lt; "Thu nam\n"; break;
+        case FRI: cout &lt;&lt; "Thu sau\n"; break;
+        case SAT: cout &lt;&lt; "Thu bay\n"; break;
+        default:  cout &lt;&lt; "Gia tri khong hop le\n";
+    }
+    return 0;
+}</pre>
+          </div>
+
+          <div class="layer" style="display: grid; gap: var(--space-md);">
+            <div class="mono-label">BỘ THỬ NGHIỆM GIÁ TRỊ ENUM TRỰC QUAN</div>
+            <div class="form-row">
+              <div class="field-group">
+                <label class="field-label" for="enum-base-select">Giá trị khởi đầu của SUN</label>
+                <select id="enum-base-select" class="field-select" onchange="updateEnumLab()">
+                  <option value="0">Mặc định (SUN = 0)</option>
+                  <option value="1">Bắt đầu từ 1 (SUN = 1)</option>
+                  <option value="10">Bắt đầu từ 10 (SUN = 10)</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="enum-day-select">Chọn phần tử kiểm tra</label>
+                <select id="enum-day-select" class="field-select" onchange="updateEnumLab()">
+                  <option value="0">SUN</option>
+                  <option value="1">MON</option>
+                  <option value="2" selected>TUE</option>
+                  <option value="3">WED</option>
+                  <option value="4">THU</option>
+                  <option value="5">FRI</option>
+                  <option value="6">SAT</option>
+                </select>
+              </div>
+            </div>
+            <div id="enum-table-output" class="table-wrap"></div>
+            <div class="callout callout--success" id="enum-switch-result"></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 1.3 & 1.4 TEXT FILE & BINARY FILE -->
+      <article class="layer--white" style="display: grid; gap: var(--space-lg);">
+        <div>
+          <div class="mono-label">1.3 &amp; 1.4 · TẬP TIN VĂN BẢN &amp; TẬP TIN NHỊ PHÂN (&lt;fstream&gt;)</div>
+          <h3 class="subsection-head">Lưu trữ dữ liệu bền vững bằng <span class="mono-inline">ifstream</span>, <span class="mono-inline">ofstream</span> &amp; chế độ <span class="mono-inline">ios::binary</span></h3>
+          <p class="prose">
+            Dữ liệu trong biến hay mảng trên RAM sẽ biến mất khi chương trình kết thúc. Thư viện <span class="mono-inline">&lt;fstream&gt;</span> cung cấp 3 lớp luồng chính: <span class="mono-inline">ifstream</span> (đọc file), <span class="mono-inline">ofstream</span> (ghi file), và <span class="mono-inline">fstream</span> (vừa đọc vừa ghi).
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Tiêu chí so sánh</th>
+                <th>Tập tin Văn bản (Text File)</th>
+                <th>Tập tin Nhị phân (Binary File)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Định dạng lưu trữ</strong></td>
+                <td>Chuỗi ký tự mã ASCII/UTF-8, đọc được trực tiếp bằng Notepad/VS Code.</td>
+                <td>Chuỗi byte thô giống hệt biểu diễn trên RAM, không đọc trực tiếp bằng mắt thường.</td>
+              </tr>
+              <tr>
+                <td><strong>Cờ mở tập tin</strong></td>
+                <td>Mặc định: <span class="mono-inline">ofstream("ten.txt")</span> hoặc <span class="mono-inline">ios::app</span> (ghi nối đuôi).</td>
+                <td>Bắt buộc thêm cờ <span class="mono-inline">ios::binary</span> (VD: <span class="mono-inline">ofstream("data.dat", ios::binary)</span>).</td>
+              </tr>
+              <tr>
+                <td><strong>Thao tác Ghi / Đọc</strong></td>
+                <td>Dùng toán tử <span class="mono-inline">&lt;&lt;</span>, <span class="mono-inline">&gt;&gt;</span> và hàm <span class="mono-inline">getline(inFile, line)</span>.</td>
+                <td>Dùng <span class="mono-inline">write(reinterpret_cast&lt;char*&gt;(&amp;x), sizeof(x))</span> và <span class="mono-inline">read(...)</span>.</td>
+              </tr>
+              <tr>
+                <td><strong>Hiệu suất &amp; Ứng dụng</strong></td>
+                <td>Tốn công chuyển đổi số sang chữ; phù hợp file cấu hình, CSV, báo cáo bảng.</td>
+                <td>Tốc độ cao, kích thước gọn; phù hợp lưu mảng số, mảng <span class="mono-inline">struct</span> kích thước cố định.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="split-equal">
+          <div class="code-panel">
+            <div class="code-panel-bar">
+              <span>text_file_io.cpp · Quy trình 3 bước an toàn</span>
+              <button type="button" class="btn--code" onclick="copyCodeFromId('textfile-code-body', this)">
+                <i data-lucide="copy" style="width:14px;height:14px;"></i> Sao chép
+              </button>
+            </div>
+            <pre class="code-body" id="textfile-code-body">#include &lt;iostream&gt;
+#include &lt;fstream&gt;
+#include &lt;string&gt;
+using namespace std;
+
+int main() {
+    // 1. Mở file để ghi (ios::app nếu muốn ghi nối tiếp)
+    ofstream outFile("ketqua.txt");
+    if (!outFile.is_open()) {
+        cerr &lt;&lt; "Khong the mo file de ghi!\n";
+        return 1;
+    }
+    outFile &lt;&lt; "SV01,Nguyen An,8.5\n";
+    outFile.close(); // 2. Luôn đóng file sau khi ghi
+
+    // 3. Mở file để đọc từng dòng
+    ifstream inFile("ketqua.txt");
+    if (!inFile.is_open()) {
+        cerr &lt;&lt; "Khong the mo file de doc!\n";
+        return 1;
+    }
+    string line;
+    while (getline(inFile, line)) {
+        cout &lt;&lt; line &lt;&lt; "\n";
+    }
+    inFile.close();
+    return 0;
+}</pre>
+          </div>
+
+          <div class="code-panel">
+            <div class="code-panel-bar">
+              <span>binary_file_io.cpp · Đo kích thước bằng seekg/tellg</span>
+              <button type="button" class="btn--code" onclick="copyCodeFromId('binfile-code-body', this)">
+                <i data-lucide="copy" style="width:14px;height:14px;"></i> Sao chép
+              </button>
+            </div>
+            <pre class="code-body" id="binfile-code-body">#include &lt;iostream&gt;
+#include &lt;fstream&gt;
+using namespace std;
+
+int main() {
+    int data[] = {10, 20, 30, 40, 50};
+    ofstream outFile("binary_data.dat", ios::binary);
+    if (!outFile.is_open()) return 1;
+    outFile.write(reinterpret_cast&lt;char*&gt;(data), sizeof(data));
+    outFile.close();
+
+    ifstream inFile("binary_data.dat", ios::binary);
+    if (!inFile.is_open()) return 1;
+    inFile.seekg(0, ios::end);
+    streampos fileSize = inFile.tellg();
+    inFile.seekg(0, ios::beg);
+
+    int count = fileSize / sizeof(int);
+    int* buf = new int[count];
+    inFile.read(reinterpret_cast&lt;char*&gt;(buf), fileSize);
+    for (int i = 0; i &lt; count; ++i) cout &lt;&lt; buf[i] &lt;&lt; " ";
+    inFile.close();
+    delete[] buf; // Giải phóng bộ nhớ động
+    return 0;
+}</pre>
+          </div>
+        </div>
+
+        <div class="callout callout--warning">
+          <div class="callout-title">Cảnh báo kỹ thuật quan trọng khi ghi <span class="mono-inline">struct</span> xuống file nhị phân</div>
+          <div style="font-size: 0.9375rem;">
+            Không sử dụng <span class="mono-inline">std::string</span> bên trong <span class="mono-inline">struct</span> nếu bạn ghi trực tiếp bằng <span class="mono-inline">write(reinterpret_cast&lt;char*&gt;(&amp;sv), sizeof(sv))</span>, vì <span class="mono-inline">std::string</span> thực chất chỉ chứa con trỏ trỏ tới vùng nhớ heap. Thay vào đó, hãy dùng mảng ký tự cố định như <span class="mono-inline">char hoTen[50]</span> và <span class="mono-inline">char maSV[15]</span> để toàn bộ dữ liệu nằm gói gọn trong <span class="mono-inline">sizeof(SinhVien)</span> byte.
+          </div>
+        </div>
+      </article>
+
+      <!-- 1.5 MOCK DATA & FILE I/O SIMULATOR -->
+      <article class="layer" style="display: grid; gap: var(--space-lg); border-top: 2px solid var(--primary);">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--space-md);">
+          <div>
+            <div class="mono-label">1.5 · CÔNG CỤ TƯƠNG TÁC · KHỞI TẠO DỮ LIỆU GIẢ (MOCK DATA)</div>
+            <h3 class="subsection-head" style="margin-bottom: var(--space-xs);">Mô phỏng Khởi tạo Mock Data <span class="mono-inline">struct</span> + <span class="mono-inline">enum</span> và Xuất/Đọc Tập tin</h3>
+            <p class="prose">
+              Thay vì phải nhập tay dữ liệu mẫu mỗi lần kiểm thử chương trình C++, sinh viên có thể sinh nhanh mảng <span class="mono-inline">struct SinhVien</span> giả lập (kết hợp <span class="mono-inline">enum XepLoai</span>), xem trước đồng thời dạng file văn bản <span class="mono-inline">sinhvien.txt</span> và chuỗi byte nhị phân <span class="mono-inline">sinhvien.dat</span>.
+            </p>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field-group" style="max-width: 220px;">
+            <label class="field-label" for="mock-count-select">Số lượng bản ghi giả</label>
+            <select id="mock-count-select" class="field-select" onchange="generateMockData()">
+              <option value="3">3 sinh viên</option>
+              <option value="5" selected>5 sinh viên</option>
+              <option value="8">8 sinh viên</option>
+            </select>
+          </div>
+          <div class="field-group" style="max-width: 260px;">
+            <label class="field-label" for="mock-format-select">Định dạng tập tin mô phỏng</label>
+            <select id="mock-format-select" class="field-select" onchange="renderMockViews()">
+              <option value="csv">Văn bản CSV (sinhvien.txt)</option>
+              <option value="table">Văn bản căn cột setw (sinhvien.txt)</option>
+              <option value="binary">Nhị phân Hex Dump (sinhvien.dat)</option>
+            </select>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn--primary" onclick="generateMockData()">
+              <i data-lucide="shuffle" style="width:16px;height:16px;"></i> Khởi tạo Mock Data mới
+            </button>
+            <button type="button" class="btn btn--secondary" onclick="simulateFileReadBack()">
+              <i data-lucide="file-check" style="width:16px;height:16px;"></i> Mô phỏng đọc lại file
+            </button>
+            <button type="button" class="btn btn--ghost" onclick="exportMockFile()">
+              <i data-lucide="download" style="width:16px;height:16px;"></i> Tải file mẫu
+            </button>
+          </div>
+        </div>
+
+        <div class="split-asymmetric">
+          <div style="display: grid; gap: var(--space-sm);">
+            <div class="mono-label">BỘ NHỚ RAM · MẢNG STRUCT SINHVIEN[]</div>
+            <div class="table-wrap" id="mock-ram-table"></div>
+          </div>
+
+          <div style="display: grid; gap: var(--space-sm);">
+            <div class="tab-bar" role="tablist" aria-label="Chế độ xem đầu ra Mock Data">
+              <button type="button" class="tab-btn is-active" id="mock-tab-file" onclick="switchMockTab('file')">Nội dung Tập tin</button>
+              <button type="button" class="tab-btn" id="mock-tab-cpp" onclick="switchMockTab('cpp')">Mã C++ khởi tạo giả</button>
+            </div>
+            <div id="mock-output-panel"></div>
+          </div>
+        </div>
+
+        <div id="mock-readback-box" class="callout callout--success" style="display: none;"></div>
+      </article>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- PHẦN 2: THỰC HÀNH CHI TIẾT THEO QUY CHUẨN 4 BƯỚC                 -->
+    <!-- ================================================================ -->
+    <section id="phan-2-thuc-hanh" class="chapter-section" aria-labelledby="heading-part-2">
+      <div class="section-head">
+        <div>
+          <div class="mono-label">PHẦN 02 / 03 · RÈN LUYỆN KỸ NĂNG</div>
+          <h2 id="heading-part-2" class="section-title">Thực hành chi tiết theo <strong>quy chuẩn 4 bước</strong></h2>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn--secondary btn--sm" onclick="toggleAllLabs(true)">Mở tất cả lời giải (GV)</button>
+          <button type="button" class="btn btn--ghost btn--sm" onclick="toggleAllLabs(false)">Ẩn tất cả lời giải</button>
+        </div>
+      </div>
+
+      <div class="callout">
+        <div class="callout-title">Quy chuẩn 4 bước xây dựng chương trình C++</div>
+        <div style="font-size: 0.9375rem;">
+          Mỗi bài thực hành được chuẩn hóa theo đúng trình tự sư phạm:
+          <strong>1. Phân tích bài toán (I-P-O)</strong> →
+          <strong>2. Bảng dữ liệu</strong> →
+          <strong>3. Thuật giải</strong> →
+          <strong>4. Mã hóa C++</strong>.
+          Lời giải mặc định được thu gọn để sinh viên tự phân tích trước; giảng viên nhấn nút tại từng bài để trình chiếu.
+        </div>
+      </div>
+
+      <div id="labs-container" style="display: grid; gap: var(--space-lg);"></div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- PHẦN 3: KIỂM TRA TRẮC NGHIỆM & TỰ LUẬN                          -->
+    <!-- ================================================================ -->
+    <section id="phan-3-kiem-tra" class="chapter-section" aria-labelledby="heading-part-3">
+      <div class="section-head">
+        <div>
+          <div class="mono-label">PHẦN 03 / 03 · KIỂM TRA &amp; ĐÁNH GIÁ</div>
+          <h2 id="heading-part-3" class="section-title">Kiểm tra <strong>Trắc nghiệm (10 câu)</strong> &amp; <strong>Tự luận (2 câu)</strong></h2>
+        </div>
+        <span class="tag tag--warning" id="exam-lock-badge">Trạng thái: Đang khóa (Chờ MSSV)</span>
+      </div>
+
+      <!-- Student Login Gate -->
+      <div class="layer" style="display: grid; gap: var(--space-md);">
+        <div class="mono-label">BƯỚC 1 · XÁC THỰC MÃ SINH VIÊN ĐỂ MỞ ĐỀ THI</div>
+        <div class="form-row">
+          <div class="field-group">
+            <label class="field-label" for="student-id-input">Mã số sinh viên (bắt buộc) *</label>
+            <input type="text" id="student-id-input" class="field-input" placeholder="Ví dụ: 24110058 hoặc B24DCCN102" autocomplete="off">
+            <p class="field-msg" id="student-id-msg"></p>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="student-name-input">Họ và tên sinh viên</label>
+            <input type="text" id="student-name-input" class="field-input" placeholder="Ví dụ: Nguyễn Minh Anh" autocomplete="off">
+            <p class="field-msg" id="student-name-msg"></p>
+          </div>
+          <div class="btn-row" style="padding-bottom: 1.35rem;">
+            <button type="button" class="btn btn--primary" onclick="unlockExamWithStudentId()">
+              <i data-lucide="key-round" style="width:16px;height:16px;"></i> Xác nhận MSSV &amp; Làm bài
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Locked Notice -->
+      <div id="exam-locked-notice" class="exam-locked-overlay">
+        <div class="callout-title">
+          <i data-lucide="lock" style="width:18px;height:18px;"></i>
+          Đề kiểm tra đang được khóa
+        </div>
+        <p class="prose">
+          Sinh viên bắt buộc nhập <strong>Mã số sinh viên</strong> (tối thiểu 4 ký tự) ở khung phía trên và nhấn
+          <strong>Xác nhận MSSV &amp; Làm bài</strong> để hệ thống ghi nhận phiên thi và hiển thị 10 câu trắc nghiệm cùng 2 câu tự luận.
+        </p>
+      </div>
+
+      <!-- Unlocked Exam Content -->
+      <div id="exam-content" class="exam-content is-hidden" style="display: grid; gap: var(--space-xl);">
+        <!-- Student status bar -->
+        <div class="layer--white" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-md);">
+          <div>
+            <div class="mono-label">PHIÊN LÀM BÀI ĐANG MỞ</div>
+            <div style="font-weight: 600; font-size: 1.0625rem;" id="active-student-banner">MSSV: —</div>
+          </div>
+          <div class="btn-row">
+            <span class="tag" id="exam-progress-pill">Đã chọn: 0/10 câu</span>
+            <span class="tag tag--neutral" id="exam-score-pill">Chưa nộp bài</span>
+          </div>
+        </div>
+
+        <!-- 3A: 10 Multiple Choice -->
+        <div style="display: grid; gap: var(--space-md);">
+          <h3 class="subsection-head">Phần A — Trắc nghiệm kiến thức (10 câu · 10 điểm)</h3>
+          <div id="quiz-container" style="display: grid; gap: var(--space-md);"></div>
+        </div>
+
+        <!-- 3B: 2 Essay Questions -->
+        <div style="display: grid; gap: var(--space-md);">
+          <h3 class="subsection-head">Phần B — Tự luận phân tích &amp; viết mã C++ (2 câu)</h3>
+          <div id="essay-container" style="display: grid; gap: var(--space-md);"></div>
+        </div>
+
+        <!-- Submit & Export Actions -->
+        <div class="layer" style="display: grid; gap: var(--space-md);">
+          <div class="btn-row">
+            <button type="button" class="btn btn--primary" onclick="submitStudentExam()">
+              <i data-lucide="check-circle-2" style="width:16px;height:16px;"></i> Nộp bài &amp; Chấm điểm trắc nghiệm
+            </button>
+            <button type="button" class="btn btn--secondary" onclick="exportStudentSubmission()">
+              <i data-lucide="file-down" style="width:16px;height:16px;"></i> Xuất phiếu bài làm (.txt)
+            </button>
+            <button type="button" class="btn btn--ghost" id="reset-exam-btn" onclick="resetStudentExam(this)">
+              Làm lại bài thi
+            </button>
+          </div>
+          <div id="exam-result-banner" class="callout" style="display: none;"></div>
+        </div>
+      </div>
+
+      <!-- Teacher Unlock Answer Key Panel -->
+      <div class="layer" style="display: grid; gap: var(--space-md); border-top: 2px solid var(--on-surface);">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+          <div>
+            <div class="mono-label">KHU VỰC GIÁO VIÊN · MỞ KHÓA ĐÁP ÁN CHI TIẾT</div>
+            <h3 class="subsection-head" style="margin: var(--space-xs) 0 0;">Xác thực mật khẩu Giáo viên để hiển thị lời giải &amp; thang điểm</h3>
+          </div>
+          <span class="tag tag--neutral" id="teacher-key-status-tag">Đáp án: Đang khóa</span>
+        </div>
+
+        <div class="form-row">
+          <div class="field-group" style="max-width: 340px;">
+            <label class="field-label" for="teacher-password-input">Mật khẩu Giáo viên</label>
+            <input type="password" id="teacher-password-input" class="field-input" placeholder="Nhập mã xác thực GV" autocomplete="off">
+            <p class="field-msg" id="teacher-password-msg"></p>
+          </div>
+          <div class="btn-row" style="padding-bottom: 1.35rem;">
+            <button type="button" class="btn btn--primary" id="teacher-unlock-btn" onclick="unlockTeacherAnswers()">
+              <i data-lucide="unlock" style="width:16px;height:16px;"></i> Mở đáp án chi tiết
+            </button>
+            <button type="button" class="btn btn--ghost" id="teacher-lock-btn" onclick="lockTeacherAnswers()" style="display: none;">
+              <i data-lucide="lock" style="width:16px;height:16px;"></i> Khóa lại đáp án
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <div><strong>Tài liệu tham chiếu biên soạn:</strong> Tập bài giảng Lập trình C++ (Chương 8: Kiểu dữ liệu tự định nghĩa &amp; Chương 9: Tập tin), Tập bài giảng Thực hành Lập trình C++ (ThS. Quách Anh Dũng, 2024), Hệ thống bài tập Lớp, Đối tượng &amp; Xuất/Nhập Xử lý lỗi C++.</div>
+      <div>Ghi chú: Dữ liệu làm bài và trạng thái mở khóa được lưu tự động trong phiên làm việc thông qua giao thức lưu trữ ứng dụng tích hợp.</div>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    /* =====================================================================
+       1. DỮ LIỆU NỘI DUNG CHUẨN HÓA (DÙNG BACKTICK TEMPLATE LITERALS)
+       ===================================================================== */
+    const STRUCT_EXAMPLES = {
+      basic: {
+        filename: `struct_student.cpp`,
+        code: `#include <iostream>
+#include <string>
+using namespace std;
+
+struct Student {
+    string name;
+    int age;
+    double gpa;
+};
+
+int main() {
+    // Khởi tạo trực tiếp theo thứ tự trường
+    Student sv1 = {"Nguyen Van An", 20, 3.65};
+
+    // Truy xuất và cập nhật bằng toán tử chấm (.)
+    sv1.gpa = 3.75;
+    cout << "Ho ten: " << sv1.name << "\\n";
+    cout << "Tuoi: "   << sv1.age  << "\\n";
+    cout << "GPA: "    << sv1.gpa  << "\\n";
+    return 0;
+}`
+      },
+      nested: {
+        filename: `struct_nested_address.cpp`,
+        code: `#include <iostream>
+#include <string>
+using namespace std;
+
+struct Address {
+    string street;
+    string city;
+    string zipCode;
+};
+
+struct Person {
+    string name;
+    int age;
+    Address address; // Cấu trúc lồng nhau
+};
+
+int main() {
+    Person p1 = {"Tran Thi Binh", 24, {"123 Le Loi", "TP.HCM", "700000"}};
+    cout << p1.name << " - " << p1.address.street
+         << ", " << p1.address.city << "\\n";
+    return 0;
+}`
+      },
+      array: {
+        filename: `struct_array.cpp`,
+        code: `#include <iostream>
+#include <string>
+using namespace std;
+
+struct SanPham {
+    string maSP;
+    string tenSP;
+    double donGia;
+    int soLuong;
+};
+
+int main() {
+    SanPham ds[2] = {
+        {"SP01", "Ban phim co", 1250000, 3},
+        {"SP02", "Chuot khong day", 450000, 5}
+    };
+    for (int i = 0; i < 2; ++i) {
+        double thanhTien = ds[i].donGia * ds[i].soLuong;
+        cout << ds[i].maSP << " | " << ds[i].tenSP
+             << " | Thanh tien: " << thanhTien << "\\n";
+    }
+    return 0;
+}`
+      }
+    };
+
+    const STRUCT_MEMORY_MODELS = {
+      student: {
+        title: `struct Student`,
+        accessHint: `sv1.gpa`,
+        totalBytes: `44 bytes (ước tính x64)`,
+        fields: [
+          { name: `name`, type: `std::string`, bytes: `32 B`, sample: `"Nguyen Van An"`, color: `var(--data-1)` },
+          { name: `age`, type: `int`, bytes: `4 B`, sample: `20`, color: `var(--data-2)` },
+          { name: `gpa`, type: `double`, bytes: `8 B`, sample: `3.65`, color: `var(--data-3)` }
+        ]
+      },
+      person: {
+        title: `struct Person (lồng Address)`,
+        accessHint: `person1.address.city`,
+        totalBytes: `132 bytes (ước tính x64)`,
+        fields: [
+          { name: `name`, type: `std::string`, bytes: `32 B`, sample: `"Tran Thi Binh"`, color: `var(--data-1)` },
+          { name: `age`, type: `int`, bytes: `4 B`, sample: `24`, color: `var(--data-2)` },
+          { name: `address.street`, type: `std::string`, bytes: `32 B`, sample: `"123 Le Loi"`, color: `var(--data-3)` },
+          { name: `address.city`, type: `std::string`, bytes: `32 B`, sample: `"TP.HCM"`, color: `var(--data-4)` },
+          { name: `address.zipCode`, type: `std::string`, bytes: `32 B`, sample: `"700000"`, color: `var(--data-1)` }
+        ]
+      },
+      sanpham: {
+        title: `struct SanPham`,
+        accessHint: `sp1.donGia * sp1.soLuong`,
+        totalBytes: `76 bytes (ước tính x64)`,
+        fields: [
+          { name: `maSP`, type: `std::string`, bytes: `32 B`, sample: `"SP01"`, color: `var(--data-1)` },
+          { name: `tenSP`, type: `std::string`, bytes: `32 B`, sample: `"Ban phim co"`, color: `var(--data-2)` },
+          { name: `donGia`, type: `double`, bytes: `8 B`, sample: `1250000.0`, color: `var(--data-3)` },
+          { name: `soLuong`, type: `int`, bytes: `4 B`, sample: `3`, color: `var(--data-4)` }
+        ]
+      }
+    };
+
+    const ENUM_DAYS = [
+      { key: `SUN`, vi: `Chủ nhật` },
+      { key: `MON`, vi: `Thứ hai` },
+      { key: `TUE`, vi: `Thứ ba` },
+      { key: `WED`, vi: `Thứ tư` },
+      { key: `THU`, vi: `Thứ năm` },
+      { key: `FRI`, vi: `Thứ sáu` },
+      { key: `SAT`, vi: `Thứ bảy` }
+    ];
+
+    const LAB_EXERCISES = [
+      {
+        id: `lab1`,
+        badge: `BÀI THỰC HÀNH 01 · STRUCT LỒNG NHAU & ENUM`,
+        title: `Quản lý Sinh viên với Ngày sinh (Date) và Xếp loại học lực (enum)`,
+        prompt: `Xây dựng chương trình khai báo struct Date (ngay, thang, nam), enum XepLoai { YEU, TRUNG_BINH, KHA, GIOI, XUAT_SAC }, và struct SinhVien gồm maSV, hoTen, ngaySinh (kiểu Date), diemTB, xepLoai. Nhập vào N sinh viên, tự động xác định xếp loại theo điểm trung bình và in ra bảng danh sách kèm nhãn xếp loại bằng switch...case.`,
+        sampleIO: `Input: N = 2 | SV1: B2401, Le Hoang Nam, 15 08 2006, 8.4 → Output: Xếp loại: Giỏi`,
+        step1: {
+          input: `Số lượng sinh viên n (int); với mỗi sinh viên: maSV (string), hoTen (string), ngay/thang/nam sinh (int), diemTB (float từ 0.0 đến 10.0).`,
+          process: `Kiểm tra ngưỡng điểm TB: >= 9.0 → XUAT_SAC; >= 8.0 → GIOI; >= 7.0 → KHA; >= 5.0 → TRUNG_BINH; ngược lại → YEU. Ánh xạ enum sang chuỗi tiếng Việt bằng switch...case.`,
+          output: `Bảng danh sách N sinh viên được căn cột rõ ràng gồm Mã SV, Họ tên, Ngày sinh (DD/MM/YYYY), Điểm TB và Xếp loại.`
+        },
+        step2: [
+          { name: `Date`, type: `struct`, role: `Gói gọn 3 trường int: ngay, thang, nam`, sample: `{15, 8, 2006}` },
+          { name: `XepLoai`, type: `enum`, role: `5 hằng số: YEU=0 .. XUAT_SAC=4`, sample: `GIOI (3)` },
+          { name: `ds`, type: `vector<SinhVien>`, role: `Lưu danh sách N sinh viên nhập từ bàn phím`, sample: `n = 2` },
+          { name: `diemTB`, type: `float`, role: `Điểm trung bình làm căn cứ phân loại`, sample: `8.4` }
+        ],
+        step3: [
+          `Bước 1: Định nghĩa struct Date, enum XepLoai và struct SinhVien (chứa Date ngaySinh và XepLoai loai).`,
+          `Bước 2: Viết hàm xacDinhXepLoai(float dtb) trả về giá trị thuộc enum XepLoai theo 5 ngưỡng điểm.`,
+          `Bước 3: Viết hàm tenXepLoai(XepLoai xl) dùng switch...case trả về chuỗi "Xuat sac", "Gioi", "Kha", "Trung binh", "Yeu".`,
+          `Bước 4: Trong main(), nhập n, dùng vòng lặp nhập thông tin từng sinh viên (nhớ cin.ignore() trước getline), gán sv.loai = xacDinhXepLoai(sv.diemTB).`,
+          `Bước 5: Duyệt danh sách và xuất bảng định dạng bằng setw().`
+        ],
+        step4: `#include <iostream>
+#include <string>
+#include <vector>
+#include <iomanip>
+using namespace std;
+
+struct Date {
+    int ngay, thang, nam;
+};
+
+enum XepLoai { YEU, TRUNG_BINH, KHA, GIOI, XUAT_SAC };
+
+struct SinhVien {
+    string maSV;
+    string hoTen;
+    Date ngaySinh;
+    float diemTB;
+    XepLoai loai;
+};
+
+XepLoai xacDinhXepLoai(float dtb) {
+    if (dtb >= 9.0f) return XUAT_SAC;
+    if (dtb >= 8.0f) return GIOI;
+    if (dtb >= 7.0f) return KHA;
+    if (dtb >= 5.0f) return TRUNG_BINH;
+    return YEU;
+}
+
+string tenXepLoai(XepLoai xl) {
+    switch (xl) {
+        case XUAT_SAC:   return "Xuat sac";
+        case GIOI:       return "Gioi";
+        case KHA:        return "Kha";
+        case TRUNG_BINH: return "Trung binh";
+        default:         return "Yeu";
+    }
+}
+
+int main() {
+    int n;
+    cout << "Nhap so luong sinh vien: ";
+    cin >> n;
+    cin.ignore();
+
+    vector<SinhVien> ds(n);
+    for (int i = 0; i < n; ++i) {
+        cout << "\\n--- Sinh vien thu " << i + 1 << " ---\\n";
+        cout << "Ma SV: "; getline(cin, ds[i].maSV);
+        cout << "Ho ten: "; getline(cin, ds[i].hoTen);
+        cout << "Ngay sinh (ngay thang nam): ";
+        cin >> ds[i].ngaySinh.ngay >> ds[i].ngaySinh.thang >> ds[i].ngaySinh.nam;
+        cout << "Diem TB: ";
+        cin >> ds[i].diemTB;
+        cin.ignore();
+        ds[i].loai = xacDinhXepLoai(ds[i].diemTB);
+    }
+
+    cout << "\\n" << left << setw(12) << "Ma SV" << setw(22) << "Ho ten"
+         << setw(14) << "Ngay sinh" << setw(10) << "Diem TB" << "Xep loai\\n";
+    for (const auto& sv : ds) {
+        cout << left << setw(12) << sv.maSV << setw(22) << sv.hoTen
+             << setfill('0') << setw(2) << sv.ngaySinh.ngay << "/"
+             << setw(2) << sv.ngaySinh.thang << "/" << sv.ngaySinh.nam
+             << setfill(' ') << "    "
+             << fixed << setprecision(1) << setw(10) << sv.diemTB
+             << tenXepLoai(sv.loai) << "\\n";
+    }
+    return 0;
+}`
+      },
+      {
+        id: `lab2`,
+        badge: `BÀI THỰC HÀNH 02 · TẬP TIN VĂN BẢN & XỬ LÝ LỖI`,
+        title: `Đọc và thống kê dãy số nguyên từ tập tin văn bản numbers.txt`,
+        prompt: `Viết chương trình đọc toàn bộ các số nguyên từ tập tin văn bản "numbers.txt" (mỗi dòng có thể chứa nhiều số cách nhau bởi khoảng trắng). Tính tổng, tìm giá trị lớn nhất, đếm số lượng số chẵn và ghi báo cáo thống kê ra màn hình. Nếu tệp không tồn tại hoặc chứa ký tự không phải số, phải báo lỗi rõ ràng và dừng an toàn.`,
+        sampleIO: `File numbers.txt: "10 25 8\\n14 3" → Tổng = 60, Lớn nhất = 25, Số chẵn = 3`,
+        step1: {
+          input: `Tập tin văn bản "numbers.txt" chứa các dòng số nguyên.`,
+          process: `Mở tệp bằng ifstream, kiểm tra is_open(). Đọc từng dòng bằng getline(), tách số bằng stringstream, kiểm tra cờ lỗi ss.fail() && !ss.eof(). Cộng dồn sum, cập nhật maxVal và biến đếm soChan.`,
+          output: `In tổng các số, giá trị lớn nhất, số lượng số chẵn ra cout; hoặc in thông báo lỗi chuẩn ra cerr nếu tệp lỗi.`
+        },
+        step2: [
+          { name: `file`, type: `std::ifstream`, role: `Luồng đọc tập tin numbers.txt`, sample: `numbers.txt` },
+          { name: `line`, type: `std::string`, role: `Lưu từng dòng đọc được từ file`, sample: `"10 25 8"` },
+          { name: `ss`, type: `std::stringstream`, role: `Tách từng số nguyên trên 1 dòng`, sample: `10, 25, 8` },
+          { name: `sum, maxVal, evenCount`, type: `int`, role: `Các biến thống kê kết quả`, sample: `60, 25, 3` }
+        ],
+        step3: [
+          `Bước 1: Mở "numbers.txt" bằng ifstream. Nếu !file.is_open() thì báo lỗi qua cerr và return 1.`,
+          `Bước 2: Khởi tạo sum = 0, evenCount = 0, count = 0.`,
+          `Bước 3: Dùng while (getline(file, line)) đọc từng dòng; tạo stringstream ss(line).`,
+          `Bước 4: Dùng while (ss >> num): cập nhật sum, maxVal (nếu count == 0 thì gán maxVal = num), nếu num % 2 == 0 thì tăng evenCount.`,
+          `Bước 5: Kiểm tra nếu ss.fail() && !ss.eof() → định dạng dòng không hợp lệ → đóng file và return 1.`,
+          `Bước 6: Đóng file và in kết quả thống kê (xử lý riêng trường hợp count == 0 nếu file rỗng).`
+        ],
+        step4: `#include <iostream>
+#include <fstream>
+#include <sstream>
+#include <string>
+using namespace std;
+
+int main() {
+    ifstream file("numbers.txt");
+    if (!file.is_open()) {
+        cerr << "Loi: Khong the mo tep 'numbers.txt'!\\n";
+        return 1;
+    }
+
+    long long sum = 0;
+    int maxVal = 0;
+    int evenCount = 0;
+    int totalCount = 0;
+    string line;
+
+    while (getline(file, line)) {
+        stringstream ss(line);
+        int number;
+        while (ss >> number) {
+            sum += number;
+            if (totalCount == 0 || number > maxVal) {
+                maxVal = number;
+            }
+            if (number % 2 == 0) {
+                evenCount++;
+            }
+            totalCount++;
+        }
+        if (ss.fail() && !ss.eof()) {
+            cerr << "Loi: Dinh dang du lieu trong tep khong hop le!\\n";
+            file.close();
+            return 1;
+        }
+    }
+    file.close();
+
+    if (totalCount == 0) {
+        cout << "Tep rong, khong co du lieu so.\\n";
+    } else {
+        cout << "Tong cac so: " << sum << "\\n";
+        cout << "Gia tri lon nhat: " << maxVal << "\\n";
+        cout << "So luong so chan: " << evenCount << "\\n";
+    }
+    return 0;
+}`
+      },
+      {
+        id: `lab3`,
+        badge: `BÀI THỰC HÀNH 03 · STRUCT + GHI & ĐỌC BẢNG TẬP TIN VĂN BẢN`,
+        title: `Quản lý Sản phẩm và xuất hóa đơn định dạng ra tập tin sanpham.txt`,
+        prompt: `Định nghĩa struct SanPham gồm maSP, tenSP, donGia (double), soLuong (int). Nhập danh sách N sản phẩm từ bàn phím, tính thành tiền (donGia * soLuong) và tổng giá trị đơn hàng. Ghi toàn bộ bảng thống kê đã căn cột ngay ngắn (dùng setw, fixed, setprecision) vào tập tin "sanpham.txt", sau đó đọc lại nội dung tệp này hiển thị lên màn hình để kiểm chứng.`,
+        sampleIO: `Input: SP01, Ban phim co, 1250000, 2 → File sanpham.txt lưu bảng căn cột và Tổng cộng: 2500000.00`,
+        step1: {
+          input: `Số lượng n (int) và n bản ghi SanPham (maSP, tenSP, donGia, soLuong).`,
+          process: `Tính thanhTien = donGia * soLuong cho từng mục và cộng dồn tongHoaDon. Mở "sanpham.txt" bằng ofstream, ghi bảng định dạng bằng iomanip. Đóng tệp rồi mở lại bằng ifstream để đọc và in kiểm tra.`,
+          output: `Tập tin "sanpham.txt" lưu trữ hoàn chỉnh và nội dung hiển thị lại trên màn hình.`
+        },
+        step2: [
+          { name: `SanPham`, type: `struct`, role: `4 trường: maSP, tenSP, donGia, soLuong`, sample: `{"SP01","Ban phim",1250000,2}` },
+          { name: `ds`, type: `vector<SanPham>`, role: `Mảng động chứa n sản phẩm`, sample: `size = n` },
+          { name: `outFile`, type: `std::ofstream`, role: `Ghi bảng định dạng ra sanpham.txt`, sample: `sanpham.txt` },
+          { name: `tongTien`, type: `double`, role: `Tổng thành tiền toàn bộ đơn hàng`, sample: `2500000.00` }
+        ],
+        step3: [
+          `Bước 1: Định nghĩa struct SanPham và hàm tinhThanhTien(const SanPham& sp).`,
+          `Bước 2: Nhập số lượng n và vòng lặp nhập thông tin từng sản phẩm vào vector<SanPham>.`,
+          `Bước 3: Mở ofstream outFile("sanpham.txt"), kiểm tra is_open().`,
+          `Bước 4: Ghi dòng tiêu đề và lặp qua ds để ghi từng dòng kèm setw(), fixed, setprecision(2); tính tổng tongTien và ghi dòng tổng kết cuối file, rồi gọi outFile.close().`,
+          `Bước 5: Mở ifstream inFile("sanpham.txt"), đọc từng dòng bằng getline() và in ra cout để xác nhận.`
+        ],
+        step4: `#include <iostream>
+#include <fstream>
+#include <string>
+#include <vector>
+#include <iomanip>
+using namespace std;
+
+struct SanPham {
+    string maSP;
+    string tenSP;
+    double donGia;
+    int soLuong;
+};
+
+double tinhThanhTien(const SanPham& sp) {
+    return sp.donGia * sp.soLuong;
+}
+
+int main() {
+    int n;
+    cout << "Nhap so luong san pham: ";
+    cin >> n;
+    cin.ignore();
+
+    vector<SanPham> ds(n);
+    for (int i = 0; i < n; ++i) {
+        cout << "San pham " << i + 1 << " - Ma SP: "; getline(cin, ds[i].maSP);
+        cout << "Ten SP: "; getline(cin, ds[i].tenSP);
+        cout << "Don gia: "; cin >> ds[i].donGia;
+        cout << "So luong: "; cin >> ds[i].soLuong;
+        cin.ignore();
+    }
+
+    ofstream outFile("sanpham.txt");
+    if (!outFile.is_open()) {
+        cerr << "Khong the mo file sanpham.txt de ghi!\\n";
+        return 1;
+    }
+
+    outFile << left << setw(10) << "Ma SP" << setw(22) << "Ten SP"
+            << right << setw(14) << "Don gia" << setw(10) << "So luong"
+            << setw(16) << "Thanh tien" << "\\n";
+    outFile << string(72, '-') << "\\n";
+
+    double tongTien = 0;
+    for (const auto& sp : ds) {
+        double tt = tinhThanhTien(sp);
+        tongTien += tt;
+        outFile << left << setw(10) << sp.maSP << setw(22) << sp.tenSP
+                << right << fixed << setprecision(2) << setw(14) << sp.donGia
+                << setw(10) << sp.soLuong << setw(16) << tt << "\\n";
+    }
+    outFile << string(72, '-') << "\\n";
+    outFile << "TONG CONG: " << fixed << setprecision(2) << tongTien << "\\n";
+    outFile.close();
+
+    // Đọc lại từ tệp để kiểm chứng
+    ifstream inFile("sanpham.txt");
+    if (inFile.is_open()) {
+        cout << "\\n=== NOI DUNG TEP sanpham.txt ===\\n";
+        string line;
+        while (getline(inFile, line)) {
+            cout << line << "\\n";
+        }
+        inFile.close();
+    }
+    return 0;
+}`
+      },
+      {
+        id: `lab4`,
+        badge: `BÀI THỰC HÀNH 04 · TẬP TIN NHỊ PHÂN (BINARY FILE I/O)`,
+        title: `Ghi và đọc mảng struct NhanVien bằng tập tin nhị phân nhanvien.dat`,
+        prompt: `Định nghĩa struct NhanVien với các trường kích thước cố định (char maNV[12], char hoTen[40], double luongCoBan, int soNgayCong). Ghi mảng gồm N nhân viên xuống tập tin nhị phân "nhanvien.dat" bằng ofstream::write(). Sau đó mở lại tệp bằng ifstream (ios::binary), dùng seekg() và tellg() tính tự động số lượng bản ghi trong tệp, cấp phát mảng động để đọc toàn bộ dữ liệu lên và in ra màn hình.`,
+        sampleIO: `Ghi 3 NhanVien (3 * 64 bytes = 192 bytes) vào nhanvien.dat → Đọc lại đúng 3 bản ghi và giải phóng bộ nhớ.`,
+        step1: {
+          input: `Mảng N bản ghi NhanVien (dùng mảng char cố định thay cho std::string để an toàn nhị phân).`,
+          process: `Ghi nguyên khối mảng vào nhanvien.dat bằng ios::binary và write(). Khi đọc: seekg(0, ios::end) + tellg() lấy kích thước byte, chia cho sizeof(NhanVien) để ra số phần tử count, cấp phát new NhanVien[count], gọi read() và giải phóng delete[].`,
+          output: `Dung lượng tệp (bytes), số bản ghi phát hiện và danh sách nhân viên đọc từ tệp nhị phân.`
+        },
+        step2: [
+          { name: `NhanVien`, type: `struct POD`, role: `maNV[12], hoTen[40], luongCoBan, soNgayCong`, sample: `sizeof = 64 B` },
+          { name: `fileSize`, type: `std::streampos`, role: `Tổng dung lượng byte của nhanvien.dat`, sample: `192 bytes` },
+          { name: `count`, type: `int`, role: `Số bản ghi = fileSize / sizeof(NhanVien)`, sample: `3` },
+          { name: `dsDoc`, type: `NhanVien*`, role: `Con trỏ mảng động nhận dữ liệu từ read()`, sample: `new NhanVien[3]` }
+        ],
+        step3: [
+          `Bước 1: Định nghĩa struct NhanVien chỉ dùng kiểu nguyên thủy và mảng char[] cố định.`,
+          `Bước 2: Tạo mảng mẫu 3 nhân viên, mở ofstream("nhanvien.dat", ios::binary), gọi outFile.write(reinterpret_cast<char*>(dsGhi), sizeof(dsGhi)), đóng file.`,
+          `Bước 3: Mở ifstream("nhanvien.dat", ios::binary), kiểm tra is_open().`,
+          `Bước 4: Di chuyển con trỏ đọc tới cuối tệp (seekg(0, ios::end)), lấy fileSize = tellg(), đưa về đầu tệp (seekg(0, ios::beg)).`,
+          `Bước 5: Tính count = fileSize / sizeof(NhanVien), cấp phát NhanVien* dsDoc = new NhanVien[count], đọc toàn bộ bằng read(..., fileSize), in kết quả, đóng file và delete[] dsDoc.`
+        ],
+        step4: `#include <iostream>
+#include <fstream>
+#include <iomanip>
+using namespace std;
+
+struct NhanVien {
+    char maNV[12];
+    char hoTen[40];
+    double luongCoBan;
+    int soNgayCong;
+};
+
+int main() {
+    NhanVien dsGhi[3] = {
+        {"NV01", "Pham Van Hung", 12000000, 24},
+        {"NV02", "Nguyen Thi Lan", 15000000, 26},
+        {"NV03", "Tran Quoc Bao", 10500000, 22}
+    };
+
+    // 1. Ghi nhị phân
+    ofstream outFile("nhanvien.dat", ios::binary);
+    if (!outFile.is_open()) {
+        cerr << "Khong the mo nhanvien.dat de ghi!\\n";
+        return 1;
+    }
+    outFile.write(reinterpret_cast<char*>(dsGhi), sizeof(dsGhi));
+    outFile.close();
+
+    // 2. Đọc nhị phân tự động xác định số bản ghi
+    ifstream inFile("nhanvien.dat", ios::binary);
+    if (!inFile.is_open()) {
+        cerr << "Khong the mo nhanvien.dat de doc!\\n";
+        return 1;
+    }
+    inFile.seekg(0, ios::end);
+    streampos fileSize = inFile.tellg();
+    inFile.seekg(0, ios::beg);
+
+    int count = static_cast<int>(fileSize / sizeof(NhanVien));
+    NhanVien* dsDoc = new NhanVien[count];
+    inFile.read(reinterpret_cast<char*>(dsDoc), fileSize);
+    inFile.close();
+
+    cout << "Kich thuoc tep: " << fileSize << " bytes (" << count << " ban ghi)\\n";
+    for (int i = 0; i < count; ++i) {
+        cout << dsDoc[i].maNV << " | " << dsDoc[i].hoTen
+             << " | Luong CB: " << fixed << setprecision(0) << dsDoc[i].luongCoBan
+             << " | Ngay cong: " << dsDoc[i].soNgayCong << "\\n";
+    }
+    delete[] dsDoc; // Giải phóng bộ nhớ động
+    return 0;
+}`
+      }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        id: `q1`,
+        question: `Từ khóa nào trong C++ được dùng để khai báo một kiểu dữ liệu cấu trúc (nhóm nhiều thành phần có thể khác kiểu nhau)?`,
+        options: [`class_def`, `struct`, `enum`, `typedef_group`],
+        correct: 1,
+        explanation: `Từ khóa struct dùng để định nghĩa kiểu dữ liệu cấu trúc gom nhiều biến thành viên có thể khác kiểu dữ liệu vào một tên kiểu chung.`
+      },
+      {
+        id: `q2`,
+        question: `Cho khai báo cấu trúc lồng nhau: struct Address { string city; }; struct Person { string name; Address addr; }; Person p;. Cách truy xuất trường city của biến p nào sau đây là đúng?`,
+        options: [`p->addr->city`, `p.city`, `p.addr.city`, `Person.Address.city`],
+        correct: 2,
+        explanation: `Khi biến p là đối tượng struct thông thường (không phải con trỏ), ta dùng liên tiếp toán tử dấu chấm (.): p.addr.city.`
+      },
+      {
+        id: `q3`,
+        question: `Cho định nghĩa: enum Day { SUN, MON, TUE = 5, WED, THU };. Giá trị số nguyên của hằng số THU là bao nhiêu?`,
+        options: [`4`, `6`, `7`, `5`],
+        correct: 2,
+        explanation: `Mặc định SUN = 0, MON = 1; khi TUE được gán tường minh bằng 5 thì các phần tử sau tăng thêm 1 đơn vị: WED = 6 và THU = 7.`
+      },
+      {
+        id: `q4`,
+        question: `Để mở một tập tin văn bản chỉ phục vụ mục đích ĐỌC dữ liệu trong C++ (thư viện <fstream>), ta sử dụng lớp đối tượng nào?`,
+        options: [`ofstream`, `ifstream`, `ostream`, `sstream`],
+        correct: 1,
+        explanation: `ifstream (input file stream) dùng để mở tệp phục vụ đọc dữ liệu; ofstream (output file stream) dùng để ghi dữ liệu.`
+      },
+      {
+        id: `q5`,
+        question: `Khi dùng ofstream outFile("log.txt", ios::app);, tham số ios::app có tác dụng gì?`,
+        options: [
+          `Xóa trắng nội dung cũ trước khi ghi mới`,
+          `Mở tệp ở chế độ nhị phân`,
+          `Ghi nối tiếp dữ liệu mới vào cuối tệp hiện có`,
+          `Chỉ cho phép đọc không cho phép ghi`
+        ],
+        correct: 2,
+        explanation: `Cờ ios::app (append) giữ nguyên dữ liệu cũ và đặt vị trí ghi ở cuối tệp để bổ sung nội dung mới.`
+      },
+      {
+        id: `q6`,
+        question: `Phương thức nào giúp kiểm tra xem đối tượng luồng tệp đã được mở thành công trước khi đọc/ghi hay chưa?`,
+        options: [`file.is_open()`, `file.exists()`, `file.check()`, `file.opened()`],
+        correct: 0,
+        explanation: `Hàm thành viên is_open() trả về true nếu tệp đã được mở thành công và false nếu thất bại.`
+      },
+      {
+        id: `q7`,
+        question: `Để đọc trọn vẹn một dòng văn bản (bao gồm cả khoảng trắng) từ đối tượng ifstream inFile vào biến string line, ta dùng lệnh nào?`,
+        options: [`inFile >> line;`, `getline(inFile, line);`, `inFile.readLine(line);`, `cin.getline(inFile, line);`],
+        correct: 1,
+        explanation: `Toán tử >> dừng lại khi gặp khoảng trắng; hàm std::getline(inFile, line) đọc toàn bộ ký tự trên dòng cho đến ký tự xuống dòng.`
+      },
+      {
+        id: `q8`,
+        question: `Cờ bắt buộc nào phải truyền vào khi mở tệp để sử dụng phương thức write() và read() thao tác byte thô?`,
+        options: [`ios::raw`, `ios::byte`, `ios::binary`, `ios::struct`],
+        correct: 2,
+        explanation: `Cờ std::ios::binary đảm bảo hệ điều hành không chuyển đổi ký tự xuống dòng mà đọc/ghi chính xác từng byte thô.`
+      },
+      {
+        id: `q9`,
+        question: `Trong kỹ thuật đọc tập tin nhị phân, cặp lệnh inFile.seekg(0, ios::end); và streampos sz = inFile.tellg(); dùng để làm gì?`,
+        options: [
+          `Xóa toàn bộ dữ liệu ở cuối tệp`,
+          `Xác định tổng kích thước (tính bằng byte) của tập tin`,
+          `Đảo ngược thứ tự các bản ghi trong tệp`,
+          `Đóng tập tin ngay lập tức`
+        ],
+        correct: 1,
+        explanation: `seekg(0, ios::end) di chuyển con trỏ đọc đến cuối tệp, sau đó tellg() trả về vị trí hiện tại chính là tổng số byte của tệp.`
+      },
+      {
+        id: `q10`,
+        question: `Vì sao KHÔNG nên dùng trường kiểu std::string bên trong một struct nếu ghi trực tiếp bằng outfile.write(reinterpret_cast<char*>(&s), sizeof(s))?`,
+        options: [
+          `Vì std::string không thể khai báo bên trong struct`,
+          `Vì std::string chứa con trỏ trỏ tới vùng nhớ heap; ghi trực tiếp chỉ lưu địa chỉ con trỏ thay vì nội dung chuỗi thực`,
+          `Vì trình biên dịch C++ cấm toán tử sizeof() trên struct`,
+          `Vì std::string chỉ hoạt động với lệnh printf()`
+        ],
+        correct: 1,
+        explanation: `std::string quản lý bộ nhớ động thông qua con trỏ nội bộ. Khi ghi raw struct xuống file nhị phân, địa chỉ con trỏ được ghi sẽ vô nghĩa ở lần chạy chương trình sau; cần dùng char[] kích thước cố định.`
+      }
+    ];
+
+    const ESSAY_QUESTIONS = [
+      {
+        id: `e1`,
+        title: `Câu tự luận 1 (Viết mã C++ · 5 điểm)`,
+        prompt: `Khai báo enum TrangThai { CON_SACH, DA_MUON, BAO_TRI } và struct Sach gồm maSach (string), tenSach (string), namXB (int), trangThai (TrangThai). Viết một hàm void ghiDanhSach(const vector<Sach>& ds, const string& tenFile) thực hiện mở tập tin văn bản, kiểm tra lỗi mở tệp và ghi mỗi quyển sách trên một dòng theo định dạng: maSach;tenSach;namXB;trangThai.`,
+        placeholder: `// Nhập mã C++ lời giải của bạn tại đây...\nvoid ghiDanhSach(const vector<Sach>& ds, const string& tenFile) {\n    ...\n}`,
+        rubric: `Thang điểm: Khai báo đúng enum & struct (1.5đ) + Kiểm tra is_open() (1.0đ) + Vòng lặp ghi đúng định dạng phân tách ';' (1.5đ) + Đóng file close() (1.0đ).`,
+        sampleAnswer: `#include <iostream>
+#include <fstream>
+#include <vector>
+#include <string>
+using namespace std;
+
+enum TrangThai { CON_SACH, DA_MUON, BAO_TRI };
+
+struct Sach {
+    string maSach;
+    string tenSach;
+    int namXB;
+    TrangThai trangThai;
+};
+
+void ghiDanhSach(const vector<Sach>& ds, const string& tenFile) {
+    ofstream outFile(tenFile);
+    if (!outFile.is_open()) {
+        cerr << "Khong the mo tep: " << tenFile << "\\n";
+        return;
+    }
+    for (const auto& s : ds) {
+        outFile << s.maSach << ";" << s.tenSach << ";"
+                << s.namXB << ";" << static_cast<int>(s.trangThai) << "\\n";
+    }
+    outFile.close();
+}`
+      },
+      {
+        id: `e2`,
+        title: `Câu tự luận 2 (Phân tích lỗi kỹ thuật · 5 điểm)`,
+        prompt: `Một sinh viên viết cấu trúc struct Person { std::string name; int age; }; rồi thực hiện ghi ra file nhị phân bằng lệnh outfile.write(reinterpret_cast<char*>(&p), sizeof(Person));. Khi tắt chương trình và mở lại để đọc bằng infile.read(...), chương trình bị lỗi văng (Segmentation Fault) hoặc in ra ký tự rác. Hãy giải thích nguyên nhân và nêu 2 cách khắc phục đúng.`,
+        placeholder: `Trình bày phân tích nguyên nhân và phương án khắc phục...`,
+        rubric: `Thang điểm: Chỉ ra được std::string lưu con trỏ heap chứ không chứa trực tiếp mảng ký tự trong sizeof(Person) (2.5đ) + Đề xuất cách 1 dùng char name[50] (1.5đ) + Đề xuất cách 2 tuần tự hóa độ dài chuỗi + nội dung byte (1.0đ).`,
+        sampleAnswer: `1. Nguyên nhân: Lớp std::string trong C++ chỉ lưu trữ một đối tượng quản lý nhỏ (con trỏ tới vùng nhớ động heap, kích thước và dung lượng). Khi ghi trực tiếp sizeof(Person) byte xuống tệp nhị phân, chương trình chỉ ghi địa chỉ bộ nhớ RAM tạm thời của chuỗi chứ không ghi các ký tự thực sự. Khi chạy lại chương trình, địa chỉ cũ không còn hợp lệ dẫn đến lỗi truy cập vùng nhớ (Segmentation Fault) hoặc rác bộ nhớ.
+
+2. Hai cách khắc phục chuẩn:
+- Cách 1 (Đơn giản, phù hợp cấu trúc bản ghi cố định): Thay std::string name bằng mảng ký tự cố định char name[50] (dùng strncpy/strcpy để gán chuỗi), khi đó toàn bộ ký tự nằm trực tiếp trong khối nhớ của struct.
+- Cách 2 (Tuần tự hóa - Serialization): Ghi độ dài chuỗi size_t len = p.name.size() trước, sau đó ghi len byte dữ liệu bằng p.name.data(), rồi mới ghi tiếp p.age. Khi đọc thực hiện ngược lại.`
+      }
+    ];
+
+    /* =====================================================================
+       2. TRẠNG THÁI ỨNG DỤNG & PERSISTENCE (notebookAppApi)
+       ===================================================================== */
+    const TEACHER_SECRET = `GV2026`;
+
+    const MOCK_FIRST_NAMES = [`An`, `Bình`, `Châu`, `Dũng`, `Giang`, `Hà`, `Hùng`, `Khánh`, `Linh`, `Minh`, `Nam`, `Ngọc`, `Phúc`, `Quân`, `Thảo`, `Trang`, `Tuấn`, `Vy`];
+    const MOCK_MIDDLE_NAMES = [`Văn`, `Thị`, `Hoàng`, `Minh`, `Ngọc`, `Quốc`, `Thanh`, `Gia`];
+    const MOCK_LAST_NAMES = [`Nguyễn`, `Trần`, `Lê`, `Phạm`, `Huỳnh`, `Phan`, `Vũ`, `Đặng`, `Bùi`, `Đỗ`];
+
+    let appState = {
+      studentId: ``,
+      studentName: ``,
+      examUnlocked: false,
+      teacherAnswersUnlocked: false,
+      examSubmitted: false,
+      quizSelections: {},
+      essayAnswers: { e1: ``, e2: `` },
+      openLabs: {},
+      mockRecords: [],
+      mockTab: `file`,
+      mockFormat: `csv`,
+      mockCount: 5,
+      viewedTheoryInteractives: { struct: true, enum: false, mock: false }
+    };
+
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (e) {
+        // Safe fallback inside preview
+      }
+      updateHeaderProgress();
+    }
+
+    /* =====================================================================
+       3. PHẦN 1: TƯƠNG TÁC LÝ THUYẾT & MOCK DATA
+       ===================================================================== */
+    function selectStructExample(key) {
+      const ex = STRUCT_EXAMPLES[key];
+      if (!ex) return;
+      const fnEl = document.getElementById(`struct-code-filename`);
+      const bodyEl = document.getElementById(`struct-code-body`);
+      if (fnEl) fnEl.textContent = ex.filename;
+      if (bodyEl) bodyEl.textContent = ex.code;
+
+      [`basic`, `nested`, `array`].forEach(k => {
+        const btn = document.getElementById(`tab-struct-${k}`);
+        if (btn) btn.classList.toggle(`is-active`, k === key);
+      });
+    }
+
+    function renderStructMemory(modelKey) {
+      const model = STRUCT_MEMORY_MODELS[modelKey];
+      const container = document.getElementById(`struct-memory-viz`);
+      const hintEl = document.getElementById(`struct-access-hint`);
+      if (!model || !container) return;
+      if (hintEl) hintEl.textContent = model.accessHint;
+
+      const rowHeight = 36;
+      const startY = 34;
+      const svgHeight = startY + model.fields.length * (rowHeight + 6) + 12;
+
+      let rowsSvg = ``;
+      model.fields.forEach((f, idx) => {
+        const y = startY + idx * (rowHeight + 6);
+        rowsSvg += `
+          <g transform="translate(12, ${y})">
+            <rect x="0" y="0" width="130" height="${rowHeight}" fill="var(--surface-container)" stroke="var(--outline)" stroke-width="1"></rect>
+            <rect x="0" y="0" width="5" height="${rowHeight}" fill="${f.color}"></rect>
+            <text x="14" y="22" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="var(--on-surface)">${f.name}</text>
+
+            <rect x="136" y="0" width="105" height="${rowHeight}" fill="var(--background)" stroke="var(--outline-variant)" stroke-width="1"></rect>
+            <text x="144" y="22" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface-variant)">${f.type}</text>
+
+            <rect x="247" y="0" width="145" height="${rowHeight}" fill="var(--background)" stroke="var(--outline-variant)" stroke-width="1"></rect>
+            <text x="255" y="22" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface)">${f.sample}</text>
+
+            <rect x="398" y="0" width="56" height="${rowHeight}" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1"></rect>
+            <text x="426" y="22" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="600" fill="var(--primary)">${f.bytes}</text>
+          </g>
+        `;
+      });
+
+      container.innerHTML = `
+        <svg viewBox="0 0 478 ${svgHeight}" width="100%" height="auto" aria-hidden="true" style="display:block;">
+          <text x="12" y="19" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="var(--on-surface)">${model.title}</text>
+          <text x="466" y="19" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--on-surface-variant)">Tổng: ${model.totalBytes}</text>
+          <line x1="12" y1="26" x2="466" y2="26" stroke="var(--outline-variant)" stroke-width="1"></line>
+          ${rowsSvg}
+        </svg>
+      `;
+    }
+
+    function updateEnumLab() {
+      const baseSel = document.getElementById(`enum-base-select`);
+      const daySel = document.getElementById(`enum-day-select`);
+      const tableOut = document.getElementById(`enum-table-output`);
+      const switchOut = document.getElementById(`enum-switch-result`);
+      if (!baseSel || !daySel || !tableOut || !switchOut) return;
+
+      const base = parseInt(baseSel.value, 10) || 0;
+      const selectedIdx = parseInt(daySel.value, 10) || 0;
+
+      let rows = ``;
+      ENUM_DAYS.forEach((d, idx) => {
+        const val = base + idx;
+        const isSel = idx === selectedIdx;
+        rows += `
+          <tr style="${isSel ? `background-color: var(--primary-container); font-weight: 600;` : ``}">
+            <td><span class="mono-inline">${d.key}</span></td>
+            <td class="num">${val}</td>
+            <td>${d.vi}${isSel ? ` · (Đang chọn)` : ``}</td>
+          </tr>
+        `;
+      });
+
+      tableOut.innerHTML = `
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Hằng số enum</th>
+              <th class="num">Giá trị int</th>
+              <th>Ý nghĩa switch...case</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+
+      const chosen = ENUM_DAYS[selectedIdx];
+      const chosenVal = base + selectedIdx;
+      switchOut.innerHTML = `
+        <div class="callout-title">Kết quả thực thi switch (d)</div>
+        <div style="font-size: 0.9rem;">
+          Khi <span class="mono-inline">d = ${chosen.key}</span> (tương đương số nguyên <span class="mono-inline">${chosenVal}</span>), nhánh <span class="mono-inline">case ${chosen.key}:</span> được kích hoạt và in ra: <strong>${chosen.vi}</strong>.
+        </div>
+      `;
+
+      appState.viewedTheoryInteractives.enum = true;
+      updateHeaderProgress();
+    }
+
+    function getRankFromGpa(gpa) {
+      if (gpa >= 9.0) return { code: `XUAT_SAC`, idx: 4, label: `Xuất sắc` };
+      if (gpa >= 8.0) return { code: `GIOI`, idx: 3, label: `Giỏi` };
+      if (gpa >= 7.0) return { code: `KHA`, idx: 2, label: `Khá` };
+      if (gpa >= 5.0) return { code: `TRUNG_BINH`, idx: 1, label: `Trung bình` };
+      return { code: `YEU`, idx: 0, label: `Yếu` };
+    }
+
+    function createRandomMockRecords(count) {
+      const list = [];
+      for (let i = 0; i < count; i++) {
+        const last = MOCK_LAST_NAMES[Math.floor(Math.random() * MOCK_LAST_NAMES.length)];
+        const mid = MOCK_MIDDLE_NAMES[Math.floor(Math.random() * MOCK_MIDDLE_NAMES.length)];
+        const first = MOCK_FIRST_NAMES[Math.floor(Math.random() * MOCK_FIRST_NAMES.length)];
+        const num = String(101 + i * 7 + Math.floor(Math.random() * 5)).padStart(3, `0`);
+        const d = String(1 + Math.floor(Math.random() * 28)).padStart(2, `0`);
+        const m = String(1 + Math.floor(Math.random() * 12)).padStart(2, `0`);
+        const y = 2005 + Math.floor(Math.random() * 2);
+        const gpa = Number((4.6 + Math.random() * 5.0).toFixed(1));
+        const rank = getRankFromGpa(gpa);
+        list.push({
+          maSV: `B24DCCN${num}`,
+          hoTen: `${last} ${mid} ${first}`,
+          ngaySinh: `${d}/${m}/${y}`,
+          diemTB: gpa,
+          xepLoai: rank.code,
+          xepLoaiIdx: rank.idx,
+          xepLoaiLabel: rank.label
+        });
+      }
+      return list;
+    }
+
+    function generateMockData() {
+      const countSel = document.getElementById(`mock-count-select`);
+      const count = countSel ? parseInt(countSel.value, 10) : 5;
+      appState.mockCount = count;
+      appState.mockRecords = createRandomMockRecords(count);
+      appState.viewedTheoryInteractives.mock = true;
+      const rb = document.getElementById(`mock-readback-box`);
+      if (rb) rb.style.display = `none`;
+      renderMockViews();
+      persistState();
+    }
+
+    function switchMockTab(tab) {
+      appState.mockTab = tab;
+      const tFile = document.getElementById(`mock-tab-file`);
+      const tCpp = document.getElementById(`mock-tab-cpp`);
+      if (tFile) tFile.classList.toggle(`is-active`, tab === `file`);
+      if (tCpp) tCpp.classList.toggle(`is-active`, tab === `cpp`);
+      renderMockViews();
+    }
+
+    function toAsciiMock(str) {
+      return str.normalize(`NFD`).replace(/[\u0300-\u036f]/g, ``).replace(/đ/g, `d`).replace(/Đ/g, `D`);
+    }
+
+    function buildHexDump(records) {
+      // Simulate fixed-size POD struct: char maSV[12], char hoTen[24], float diemTB (4B), int xepLoai (4B) => 44 bytes/record
+      const stride = 44;
+      let lines = [`// Tổng dung lượng: ${records.length} * ${stride} = ${records.length * stride} bytes (sinhvien.dat)`];
+      records.forEach((r, idx) => {
+        const rawStr = (r.maSV + ` ` + toAsciiMock(r.hoTen)).slice(0, 28).padEnd(28, `.`);
+        const bytes = [];
+        for (let i = 0; i < 16; i++) {
+          const ch = rawStr.charCodeAt(i) || 0;
+          bytes.push(ch.toString(16).padStart(2, `0`).toUpperCase());
+        }
+        const offset = (idx * stride).toString(16).padStart(4, `0`).toUpperCase();
+        const asciiPreview = rawStr.slice(0, 16);
+        lines.push(`0x${offset}: ${bytes.slice(0, 8).join(` `)}  ${bytes.slice(8, 16).join(` `)}  |${asciiPreview}|`);
+      });
+      return lines.join(`\n`);
+    }
+
+    function buildTextFileContent(records, mode) {
+      if (mode === `csv`) {
+        return records.map(r => `${r.maSV},${toAsciiMock(r.hoTen)},${r.ngaySinh},${r.diemTB.toFixed(1)},${r.xepLoai}`).join(`\n`);
+      }
+      const header = `${`Ma SV`.padEnd(12)}${`Ho ten`.padEnd(24)}${`Ngay sinh`.padEnd(13)}${`DTB`.padStart(6)}  Xep loai`;
+      const sep = `-`.repeat(68);
+      const rows = records.map(r =>
+        `${r.maSV.padEnd(12)}${toAsciiMock(r.hoTen).padEnd(24)}${r.ngaySinh.padEnd(13)}${r.diemTB.toFixed(1).padStart(6)}  ${r.xepLoai}`
+      );
+      return [header, sep, ...rows].join(`\n`);
+    }
+
+    function renderMockViews() {
+      const fmtSel = document.getElementById(`mock-format-select`);
+      const fmt = fmtSel ? fmtSel.value : `csv`;
+      appState.mockFormat = fmt;
+
+      const ramTable = document.getElementById(`mock-ram-table`);
+      const outPanel = document.getElementById(`mock-output-panel`);
+      if (!ramTable || !outPanel) return;
+
+      const recs = appState.mockRecords;
+      let trs = ``;
+      recs.forEach((r, idx) => {
+        trs += `
+          <tr>
+            <td class="num">${idx}</td>
+            <td><span class="mono-inline">${r.maSV}</span></td>
+            <td>${r.hoTen}</td>
+            <td class="num">${r.ngaySinh}</td>
+            <td class="num">${r.diemTB.toFixed(1)}</td>
+            <td><span class="tag tag--neutral">${r.xepLoai} (${r.xepLoaiIdx})</span></td>
+          </tr>
+        `;
+      });
+
+      ramTable.innerHTML = `
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th class="num">#</th>
+              <th>maSV</th>
+              <th>hoTen</th>
+              <th class="num">ngaySinh</th>
+              <th class="num">diemTB</th>
+              <th>enum XepLoai</th>
+            </tr>
+          </thead>
+          <tbody>${trs}</tbody>
+        </table>
+      `;
+
+      if (appState.mockTab === `file`) {
+        if (fmt === `binary`) {
+          const hexText = buildHexDump(recs);
+          outPanel.innerHTML = `<div class="hex-dump" id="mock-file-preview">${escapeHtml(hexText)}</div>`;
+        } else {
+          const txt = buildTextFileContent(recs, fmt);
+          outPanel.innerHTML = `
+            <div class="code-panel">
+              <div class="code-panel-bar">
+                <span>sinhvien.txt · ${recs.length} bản ghi</span>
+                <button type="button" class="btn--code" onclick="copyCodeFromId('mock-file-preview', this)">Sao chép</button>
+              </div>
+              <pre class="code-body" id="mock-file-preview">${escapeHtml(txt)}</pre>
+            </div>
+          `;
+        }
+      } else {
+        const structItems = recs.map(r =>
+          `        {"${r.maSV}", "${toAsciiMock(r.hoTen)}", "${r.ngaySinh}", ${r.diemTB.toFixed(1)}f, ${r.xepLoai}}`
+        ).join(`,\n`);
+        const cpp = `#include <iostream>
+#include <fstream>
+#include <vector>
+using namespace std;
+
+enum XepLoai { YEU, TRUNG_BINH, KHA, GIOI, XUAT_SAC };
+struct SinhVien {
+    string maSV, hoTen, ngaySinh;
+    float diemTB;
+    XepLoai loai;
+};
+
+int main() {
+    // Khởi tạo dữ liệu giả (Mock Data) gồm ${recs.length} sinh viên
+    vector<SinhVien> mockData = {
+${structItems}
+    };
+
+    ofstream outFile("sinhvien.txt");
+    if (!outFile.is_open()) return 1;
+    for (const auto& sv : mockData) {
+        outFile << sv.maSV << "," << sv.hoTen << ","
+                << sv.ngaySinh << "," << sv.diemTB << "," << sv.loai << "\\n";
+    }
+    outFile.close();
+    cout << "Da xuat " << mockData.size() << " ban ghi gia lap ra sinhvien.txt\\n";
+    return 0;
+}`;
+        outPanel.innerHTML = `
+          <div class="code-panel">
+            <div class="code-panel-bar">
+              <span>mock_data_init.cpp</span>
+              <button type="button" class="btn--code" onclick="copyCodeFromId('mock-cpp-preview', this)">Sao chép</button>
+            </div>
+            <pre class="code-body" id="mock-cpp-preview">${escapeHtml(cpp)}</pre>
+          </div>
+        `;
+      }
+    }
+
+    function simulateFileReadBack() {
+      const box = document.getElementById(`mock-readback-box`);
+      if (!box) return;
+      const recs = appState.mockRecords;
+      const fmt = appState.mockFormat;
+      const totalBytes = recs.length * 44;
+      const msg = fmt === `binary`
+        ? `Mô phỏng ifstream("sinhvien.dat", ios::binary): seekg(0, ios::end) đo được ${totalBytes} bytes → N = ${totalBytes} / 44 = ${recs.length} struct SinhVien đã nạp lại vào RAM thành công.`
+        : `Mô phỏng ifstream("sinhvien.txt") + getline(): Đã đọc thành công ${recs.length} dòng hợp lệ, khôi phục đầy đủ danh sách vào vector<SinhVien> (bản ghi đầu tiên: ${recs[0].maSV} — ${recs[0].hoTen}).`;
+      box.innerHTML = `<div class="callout-title">Kiểm chứng đọc lại từ tập tin thành công</div><div style="font-size:0.9375rem;">${escapeHtml(msg)}</div>`;
+      box.style.display = `grid`;
+    }
+
+    function exportMockFile() {
+      const fmt = appState.mockFormat === `table` ? `table` : `csv`;
+      const content = buildTextFileContent(appState.mockRecords, fmt);
+      downloadTextFile(content, `sinhvien_mock.txt`);
+    }
+
+    /* =====================================================================
+       4. PHẦN 2: THỰC HÀNH 4 BƯỚC & ẨN/HIỆN LỜI GIẢI CHO GIÁO VIÊN
+       ===================================================================== */
+    function renderLabs() {
+      const container = document.getElementById(`labs-container`);
+      if (!container) return;
+
+      container.innerHTML = LAB_EXERCISES.map((lab, index) => {
+        const isOpen = !!appState.openLabs[lab.id];
+        const dataRows = lab.step2.map(r => `
+          <tr>
+            <td><span class="mono-inline">${escapeHtml(r.name)}</span></td>
+            <td><span class="mono-inline">${escapeHtml(r.type)}</span></td>
+            <td>${escapeHtml(r.role)}</td>
+            <td><span class="mono-inline">${escapeHtml(r.sample)}</span></td>
+          </tr>
+        `).join(``);
+
+        const algoItems = lab.step3.map(s => `<li style="margin-bottom: var(--space-xs);">${escapeHtml(s)}</li>`).join(``);
+
+        return `
+          <article class="lab-card" id="card-${lab.id}">
+            <div class="lab-header">
+              <div style="display: grid; gap: var(--space-xs); max-width: 72ch;">
+                <div class="mono-label">${escapeHtml(lab.badge)}</div>
+                <h3 class="subsection-head" style="margin: 0;">Bài ${index + 1}: ${escapeHtml(lab.title)}</h3>
+                <p class="prose">${escapeHtml(lab.prompt)}</p>
+                <div style="font-size: 0.875rem; color: var(--on-surface-variant);">
+                  <strong>Ví dụ I/O:</strong> <span class="mono-inline">${escapeHtml(lab.sampleIO)}</span>
+                </div>
+              </div>
+              <button type="button" class="btn ${isOpen ? `btn--primary` : `btn--secondary`}" id="btn-toggle-${lab.id}" onclick="toggleLabSolution('${lab.id}')" aria-expanded="${isOpen ? `true` : `false`}">
+                <i data-lucide="${isOpen ? `eye-off` : `eye`}" style="width:16px;height:16px;"></i>
+                ${isOpen ? `Ẩn lời giải` : `Hiện lời giải (Giáo viên)`}
+              </button>
+            </div>
+
+            <div class="lab-solution ${isOpen ? `is-open` : ``}" id="sol-${lab.id}">
+              <!-- Bước 1 -->
+              <div class="step-block">
+                <div class="step-badge">BƯỚC 1 · PHÂN TÍCH BÀI TOÁN (MÔ HÌNH I-P-O)</div>
+                <div style="display: grid; gap: var(--space-xs); font-size: 0.9375rem;">
+                  <div><strong>Đầu vào (Input):</strong> ${escapeHtml(lab.step1.input)}</div>
+                  <div><strong>Xử lý (Process):</strong> ${escapeHtml(lab.step1.process)}</div>
+                  <div><strong>Đầu ra (Output):</strong> ${escapeHtml(lab.step1.output)}</div>
+                </div>
+              </div>
+
+              <!-- Bước 2 -->
+              <div class="step-block">
+                <div class="step-badge">BƯỚC 2 · BẢNG DỮ LIỆU</div>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Tên biến / Kiểu</th>
+                        <th>Kiểu dữ liệu</th>
+                        <th>Vai trò &amp; Miền giá trị</th>
+                        <th>Giá trị mẫu</th>
+                      </tr>
+                    </thead>
+                    <tbody>${dataRows}</tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Bước 3 -->
+              <div class="step-block">
+                <div class="step-badge">BƯỚC 3 · THUẬT GIẢI</div>
+                <ol style="margin: 0; padding-left: 1.25rem; font-size: 0.9375rem;">
+                  ${algoItems}
+                </ol>
+              </div>
+
+              <!-- Bước 4 -->
+              <div class="step-block">
+                <div class="step-badge">BƯỚC 4 · MÃ HÓA C++</div>
+                <div class="code-panel">
+                  <div class="code-panel-bar">
+                    <span>bai_${index + 1}_chuan.cpp</span>
+                    <button type="button" class="btn--code" onclick="copyCodeFromId('code-${lab.id}', this)">Sao chép mã</button>
+                  </div>
+                  <pre class="code-body" id="code-${lab.id}">${escapeHtml(lab.step4)}</pre>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join(``);
+
+      refreshIcons();
+    }
+
+    function toggleLabSolution(labId) {
+      appState.openLabs[labId] = !appState.openLabs[labId];
+      renderLabs();
+      persistState();
+    }
+
+    function toggleAllLabs(openState) {
+      LAB_EXERCISES.forEach(lab => {
+        appState.openLabs[lab.id] = openState;
+      });
+      renderLabs();
+      persistState();
+    }
+
+    /* =====================================================================
+       5. PHẦN 3: KIỂM TRA TRẮC NGHIỆM + TỰ LUẬN & MẬT KHẨU GIÁO VIÊN GV2026
+       ===================================================================== */
+    function unlockExamWithStudentId() {
+      const idInput = document.getElementById(`student-id-input`);
+      const nameInput = document.getElementById(`student-name-input`);
+      const idMsg = document.getElementById(`student-id-msg`);
+      if (!idInput || !idMsg) return;
+
+      const cleanId = idInput.value.trim();
+      const cleanName = nameInput ? nameInput.value.trim() : ``;
+
+      if (cleanId.length < 4) {
+        idInput.classList.add(`is-error`);
+        idMsg.className = `field-msg field-msg--error`;
+        idMsg.textContent = `Mã số sinh viên phải có ít nhất 4 ký tự (không chứa toàn khoảng trắng).`;
+        idInput.focus();
+        return;
+      }
+
+      idInput.classList.remove(`is-error`);
+      idMsg.className = `field-msg field-msg--success`;
+      idMsg.textContent = `Đã xác thực MSSV ${cleanId}. Bạn có thể làm bài kiểm tra bên dưới.`;
+
+      appState.studentId = cleanId;
+      appState.studentName = cleanName;
+      appState.examUnlocked = true;
+
+      renderExamVisibility();
+      renderQuizAndEssay();
+      persistState();
+    }
+
+    function renderExamVisibility() {
+      const lockedNotice = document.getElementById(`exam-locked-notice`);
+      const examContent = document.getElementById(`exam-content`);
+      const lockBadge = document.getElementById(`exam-lock-badge`);
+      const banner = document.getElementById(`active-student-banner`);
+      const heroStatus = document.getElementById(`hero-student-status`);
+
+      if (appState.examUnlocked && appState.studentId) {
+        if (lockedNotice) lockedNotice.style.display = `none`;
+        if (examContent) examContent.classList.remove(`is-hidden`);
+        if (lockBadge) {
+          lockBadge.className = `tag tag--success`;
+          lockBadge.textContent = `Đang làm bài: ${appState.studentId}`;
+        }
+        const namePart = appState.studentName ? ` · ${appState.studentName}` : ``;
+        if (banner) banner.textContent = `MSSV: ${appState.studentId}${namePart}`;
+        if (heroStatus) heroStatus.textContent = appState.studentId;
+      } else {
+        if (lockedNotice) lockedNotice.style.display = `grid`;
+        if (examContent) examContent.classList.add(`is-hidden`);
+        if (lockBadge) {
+          lockBadge.className = `tag tag--warning`;
+          lockBadge.textContent = `Trạng thái: Đang khóa (Chờ MSSV)`;
+        }
+        if (heroStatus) heroStatus.textContent = `Chưa đăng nhập`;
+      }
+      updateExamStats();
+    }
+
+    function renderQuizAndEssay() {
+      const quizEl = document.getElementById(`quiz-container`);
+      const essayEl = document.getElementById(`essay-container`);
+      if (!quizEl || !essayEl) return;
+
+      const letters = [`A`, `B`, `C`, `D`];
+      quizEl.innerHTML = QUIZ_QUESTIONS.map((q, idx) => {
+        const chosen = appState.quizSelections[q.id];
+        let itemClass = `quiz-item`;
+        let statusTag = ``;
+
+        if (appState.examSubmitted) {
+          if (chosen === q.correct) {
+            itemClass += ` is-correct`;
+            statusTag = `<span class="tag tag--success">Chính xác</span>`;
+          } else {
+            itemClass += ` is-wrong`;
+            statusTag = `<span class="tag" style="background-color: var(--error-container); color: var(--error);">Chưa đúng</span>`;
+          }
+        }
+
+        const optsHtml = q.options.map((opt, optIdx) => {
+          const checked = chosen === optIdx ? `checked` : ``;
+          return `
+            <label class="quiz-option">
+              <input type="radio" name="quiz_${q.id}" value="${optIdx}" ${checked} onchange="selectQuizOption('${q.id}', ${optIdx})">
+              <span><strong>${letters[optIdx]}.</strong> ${escapeHtml(opt)}</span>
+            </label>
+          `;
+        }).join(``);
+
+        return `
+          <div class="${itemClass}">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm); flex-wrap:wrap;">
+              <span class="mono-label">CÂU ${idx + 1} / 10</span>
+              ${statusTag}
+            </div>
+            <fieldset class="quiz-fieldset">
+              <legend class="quiz-legend">${escapeHtml(q.question)}</legend>
+              <div class="quiz-options">${optsHtml}</div>
+            </fieldset>
+            <div class="answer-reveal ${appState.teacherAnswersUnlocked ? `is-unlocked` : ``}">
+              <div class="callout-title" style="color: var(--tertiary);">Đáp án Giáo viên: ${letters[q.correct]}</div>
+              <div style="font-size: 0.9375rem;">${escapeHtml(q.explanation)}</div>
+            </div>
+          </div>
+        `;
+      }).join(``);
+
+      essayEl.innerHTML = ESSAY_QUESTIONS.map(eq => {
+        const val = appState.essayAnswers[eq.id] || ``;
+        return `
+          <div class="essay-card">
+            <div class="mono-label">${escapeHtml(eq.title)}</div>
+            <p class="prose">${escapeHtml(eq.prompt)}</p>
+            <div class="field-group">
+              <label class="field-label" for="essay-input-${eq.id}">Bài làm của sinh viên (${escapeHtml(appState.studentId || `MSSV`)})</label>
+              <textarea id="essay-input-${eq.id}" class="field-textarea" placeholder="${escapeHtml(eq.placeholder)}" oninput="updateEssayAnswer('${eq.id}', this.value)">${escapeHtml(val)}</textarea>
+            </div>
+            <div class="answer-reveal ${appState.teacherAnswersUnlocked ? `is-unlocked` : ``}">
+              <div class="callout-title" style="color: var(--tertiary);">Hướng dẫn chấm &amp; Đáp án mẫu (Giáo viên)</div>
+              <div style="font-size: 0.9rem; color: var(--on-surface-variant);">${escapeHtml(eq.rubric)}</div>
+              <div class="code-panel">
+                <div class="code-panel-bar">
+                  <span>dap_an_${eq.id}.txt</span>
+                  <button type="button" class="btn--code" onclick="copyCodeFromId('essay-sol-${eq.id}', this)">Sao chép</button>
+                </div>
+                <pre class="code-body" id="essay-sol-${eq.id}">${escapeHtml(eq.sampleAnswer)}</pre>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join(``);
+
+      updateExamStats();
+      refreshIcons();
+    }
+
+    function selectQuizOption(qId, optIdx) {
+      appState.quizSelections[qId] = optIdx;
+      updateExamStats();
+      persistState();
+    }
+
+    function updateEssayAnswer(eId, value) {
+      appState.essayAnswers[eId] = value;
+      persistState();
+    }
+
+    function updateExamStats() {
+      const answeredCount = Object.keys(appState.quizSelections).length;
+      const progressPill = document.getElementById(`exam-progress-pill`);
+      const scorePill = document.getElementById(`exam-score-pill`);
+      const heroScoreCaption = document.getElementById(`hero-score-caption`);
+      const resultBanner = document.getElementById(`exam-result-banner`);
+
+      if (progressPill) {
+        progressPill.textContent = `Đã chọn: ${answeredCount}/10 câu`;
+      }
+
+      if (appState.examSubmitted) {
+        let correctCount = 0;
+        QUIZ_QUESTIONS.forEach(q => {
+          if (appState.quizSelections[q.id] === q.correct) correctCount++;
+        });
+        if (scorePill) {
+          scorePill.className = `tag tag--success`;
+          scorePill.textContent = `Điểm trắc nghiệm: ${correctCount}/10`;
+        }
+        if (heroScoreCaption) {
+          heroScoreCaption.textContent = `Trắc nghiệm: ${correctCount}/10 điểm`;
+        }
+        if (resultBanner) {
+          resultBanner.style.display = `grid`;
+          resultBanner.className = correctCount >= 5 ? `callout callout--success` : `callout callout--warning`;
+          resultBanner.innerHTML = `
+            <div class="callout-title">Đã ghi nhận bài nộp của sinh viên ${escapeHtml(appState.studentId)}</div>
+            <div style="font-size: 0.9375rem;">
+              Kết quả trắc nghiệm: <strong>${correctCount}/10 điểm</strong> (đã đánh dấu câu Đúng / Chưa đúng phía trên).
+              ${appState.teacherAnswersUnlocked
+                ? `Đáp án chi tiết và hướng dẫn chấm tự luận đang hiển thị.`
+                : `Để xem giải thích đáp án đúng và bài giải mẫu tự luận, vui lòng nhờ Giáo viên nhập mật khẩu ở khung bên dưới.`}
+            </div>
+          `;
+        }
+      } else {
+        if (scorePill) {
+          scorePill.className = `tag tag--neutral`;
+          scorePill.textContent = `Chưa nộp bài`;
+        }
+        if (heroScoreCaption) {
+          heroScoreCaption.textContent = appState.examUnlocked
+            ? `Đã hoàn thành ${answeredCount}/10 câu trắc nghiệm`
+            : `Nhập MSSV ở Phần 3 để mở khóa bài thi`;
+        }
+        if (resultBanner) resultBanner.style.display = `none`;
+      }
+    }
+
+    function submitStudentExam() {
+      if (!appState.examUnlocked) return;
+      appState.examSubmitted = true;
+      renderQuizAndEssay();
+      persistState();
+    }
+
+    function resetStudentExam(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Nhấn lần nữa để xác nhận làm lại`;
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Làm lại bài thi`;
+      appState.quizSelections = {};
+      appState.essayAnswers = { e1: ``, e2: `` };
+      appState.examSubmitted = false;
+      renderQuizAndEssay();
+      persistState();
+    }
+
+    function exportStudentSubmission() {
+      if (!appState.examUnlocked) return;
+      const letters = [`A`, `B`, `C`, `D`];
+      let correctCount = 0;
+      const lines = [
+        `PHIEU BAI LAM CHUONG 5: STRUCT, ENUM & FILE I/O`,
+        `Ma sinh vien: ${appState.studentId}`,
+        `Ho va ten: ${appState.studentName || `(Khong nhap)`}`,
+        `Trang thai nop bai: ${appState.examSubmitted ? `Da nop` : `Ban nhap`}`,
+        `--------------------------------------------------`,
+        `PHAN A: TRAC NGHIEM`
+      ];
+      QUIZ_QUESTIONS.forEach((q, idx) => {
+        const sel = appState.quizSelections[q.id];
+        const selLabel = sel !== undefined ? letters[sel] : `Chua chon`;
+        if (sel === q.correct) correctCount++;
+        lines.push(`Cau ${idx + 1}: Chon ${selLabel}`);
+      });
+      if (appState.examSubmitted) {
+        lines.push(`Tong diem trac nghiem: ${correctCount}/10`);
+      }
+      lines.push(`--------------------------------------------------`);
+      lines.push(`PHAN B: TU LUAN`);
+      lines.push(`[Cau 1]\n${appState.essayAnswers.e1 || `(De trong)`}`);
+      lines.push(`\n[Cau 2]\n${appState.essayAnswers.e2 || `(De trong)`}`);
+
+      downloadTextFile(lines.join(`\n`), `bailam_${appState.studentId}_chuong5.txt`);
+    }
+
+    function unlockTeacherAnswers() {
+      const pwInput = document.getElementById(`teacher-password-input`);
+      const pwMsg = document.getElementById(`teacher-password-msg`);
+      if (!pwInput || !pwMsg) return;
+
+      const entered = pwInput.value.trim();
+      if (entered !== TEACHER_SECRET) {
+        pwInput.classList.add(`is-error`);
+        pwMsg.className = `field-msg field-msg--error`;
+        pwMsg.textContent = `Mật khẩu không chính xác. Chỉ Giáo viên có mã xác thực hợp lệ mới được mở đáp án.`;
+        pwInput.focus();
+        return;
+      }
+
+      pwInput.classList.remove(`is-error`);
+      pwInput.value = ``;
+      pwMsg.className = `field-msg field-msg--success`;
+      pwMsg.textContent = `Xác thực thành công (GV2026). Toàn bộ đáp án chi tiết đã được mở khóa.`;
+      appState.teacherAnswersUnlocked = true;
+      updateTeacherUI();
+      renderQuizAndEssay();
+      persistState();
+    }
+
+    function lockTeacherAnswers() {
+      const pwMsg = document.getElementById(`teacher-password-msg`);
+      appState.teacherAnswersUnlocked = false;
+      if (pwMsg) {
+        pwMsg.className = `field-msg`;
+        pwMsg.textContent = `Đã khóa lại phần đáp án chi tiết.`;
+      }
+      updateTeacherUI();
+      renderQuizAndEssay();
+      persistState();
+    }
+
+    function updateTeacherUI() {
+      const statusTag = document.getElementById(`teacher-key-status-tag`);
+      const headerTag = document.getElementById(`header-teacher-tag`);
+      const unlockBtn = document.getElementById(`teacher-unlock-btn`);
+      const lockBtn = document.getElementById(`teacher-lock-btn`);
+
+      if (appState.teacherAnswersUnlocked) {
+        if (statusTag) {
+          statusTag.className = `tag tag--success`;
+          statusTag.textContent = `Đáp án: ĐÃ MỞ (GV2026)`;
+        }
+        if (headerTag) {
+          headerTag.className = `tag tag--success`;
+          headerTag.textContent = `Chế độ: Giáo viên (Đã mở đáp án)`;
+        }
+        if (unlockBtn) unlockBtn.style.display = `none`;
+        if (lockBtn) lockBtn.style.display = `inline-flex`;
+      } else {
+        if (statusTag) {
+          statusTag.className = `tag tag--neutral`;
+          statusTag.textContent = `Đáp án: Đang khóa`;
+        }
+        if (headerTag) {
+          headerTag.className = `tag tag--neutral`;
+          headerTag.textContent = `Chế độ: Sinh viên`;
+        }
+        if (unlockBtn) unlockBtn.style.display = `inline-flex`;
+        if (lockBtn) lockBtn.style.display = `none`;
+      }
+    }
+
+    /* =====================================================================
+       6. TIỆN ÍCH CHUNG & KHỞI CHẠY ỨNG DỤNG
+       ===================================================================== */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`);
+    }
+
+    function copyCodeFromId(elId, btn) {
+      const el = document.getElementById(elId);
+      if (!el || !btn) return;
+      const text = el.textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          const orig = btn.innerHTML;
+          btn.textContent = `Đã chép`;
+          setTimeout(() => { btn.innerHTML = orig; refreshIcons(); }, 1400);
+        }).catch(() => {});
+      }
+    }
+
+    function downloadTextFile(content, filename) {
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: filename
+        });
+        return;
+      }
+      const blob = new Blob([content], { type: `text/plain;charset=utf-8` });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement(`a`);
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function updateHeaderProgress() {
+      const tag = document.getElementById(`header-progress-tag`);
+      if (!tag) return;
+      let score = 0;
+      if (appState.viewedTheoryInteractives.enum) score += 15;
+      if (appState.viewedTheoryInteractives.mock) score += 20;
+      const openLabCount = Object.values(appState.openLabs).filter(Boolean).length;
+      score += Math.min(25, openLabCount * 7);
+      if (appState.examUnlocked) score += 10;
+      if (appState.examSubmitted) score += 30;
+      else score += Math.min(20, Object.keys(appState.quizSelections).length * 2);
+      const pct = Math.min(100, score);
+      tag.textContent = `Tiến độ: ${pct}% hoàn thành`;
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    async function initApp() {
+      // Load persisted state if available
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = {
+              ...appState,
+              ...saved,
+              quizSelections: saved.quizSelections || {},
+              essayAnswers: saved.essayAnswers || { e1: ``, e2: `` },
+              openLabs: saved.openLabs || {},
+              viewedTheoryInteractives: saved.viewedTheoryInteractives || { struct: true, enum: false, mock: false }
+            };
+          }
+        }
+      } catch (e) {
+        // Ignore and use defaults
+      }
+
+      if (!Array.isArray(appState.mockRecords) || appState.mockRecords.length === 0) {
+        appState.mockRecords = createRandomMockRecords(appState.mockCount || 5);
+      }
+
+      // Sync DOM controls with restored state
+      const countSel = document.getElementById(`mock-count-select`);
+      if (countSel) countSel.value = String(appState.mockCount || 5);
+      const fmtSel = document.getElementById(`mock-format-select`);
+      if (fmtSel) fmtSel.value = appState.mockFormat || `csv`;
+
+      const idInput = document.getElementById(`student-id-input`);
+      const nameInput = document.getElementById(`student-name-input`);
+      if (idInput && appState.studentId) idInput.value = appState.studentId;
+      if (nameInput && appState.studentName) nameInput.value = appState.studentName;
+
+      // Render all sections
+      selectStructExample(`basic`);
+      renderStructMemory(`student`);
+      updateEnumLab();
+      switchMockTab(appState.mockTab || `file`);
+      renderLabs();
+      updateTeacherUI();
+      renderExamVisibility();
+      if (appState.examUnlocked) {
+        renderQuizAndEssay();
+      }
+      updateHeaderProgress();
+      refreshIcons();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>

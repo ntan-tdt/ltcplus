@@ -1,0 +1,2920 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="carbon">
+  <title>Chương 3: Hàm &amp; Kỹ thuật Đệ quy — Lập trình C++</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --primary-hover: #0353e9;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --tertiary-container: #defbe6;
+      --error: #da1e28;
+      --error-container: #fff1f1;
+      --on-error: #ffffff;
+
+      /* Semantic & Data series */
+      --positive: #198038;
+      --warning: #b28600;
+      --warning-container: #fcf4d6;
+      --focus: #0f62fe;
+
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Code Surface Tokens (Carbon Dark 100 Slate for contrast) */
+      --code-bg: #161616;
+      --code-bg-elevated: #262626;
+      --code-fg: #f4f4f4;
+      --code-muted: #a8a8a8;
+      --code-kw: #78a9ff;
+      --code-type: #42be65;
+      --code-str: #ffb784;
+      --code-num: #be95ff;
+      --code-pre: #ff7eb6;
+      --code-line-active: #002d9c;
+      --code-border: #393939;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.15rem, 1.4rem + 2.8vw, 3.35rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.4vw, 2.15rem);
+      --subhead-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.35rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Layout Container */
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Carbon Typography Helpers */
+    .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .mono {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+    .headline {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      letter-spacing: 0;
+      line-height: 1.2;
+      margin: 0;
+    }
+    .headline strong { font-weight: 600; }
+
+    /* Top Masthead Header */
+    .masthead {
+      border-top: 3px solid var(--primary);
+      border-bottom: var(--rule);
+      padding-top: var(--space-md);
+      padding-bottom: var(--space-xl);
+    }
+    .masthead-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--rule);
+      margin-bottom: var(--space-lg);
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-size: var(--label-size);
+      font-weight: 500;
+    }
+    .tag--neutral {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .tag--positive {
+      background: var(--tertiary-container);
+      color: var(--on-surface);
+    }
+    .tag--error {
+      background: var(--error-container);
+      color: var(--error);
+    }
+
+    .masthead-title {
+      font-size: var(--display-size);
+      margin-bottom: var(--space-md);
+    }
+    .masthead-lede {
+      max-width: 65ch;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-lg) 0;
+      font-size: var(--subhead-size);
+      font-weight: 400;
+      line-height: 1.5;
+    }
+
+    /* Metric Tiles Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+    .tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-bottom: 2px solid transparent;
+    }
+    .tile.key-tile {
+      border-bottom: var(--indicator);
+    }
+    .key-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 2rem;
+      line-height: 1.15;
+      margin: var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+    .tile-desc {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Section Index Navigation */
+    .section-nav {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: 0;
+      border-bottom: var(--rule);
+      background: var(--surface-container);
+    }
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      color: var(--on-surface-variant);
+      text-decoration: none;
+      font-size: 0.9375rem;
+      font-weight: 500;
+      border-bottom: 2px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .nav-link:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .nav-link.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+      background: var(--background);
+    }
+    .nav-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Major Sections */
+    .major-section {
+      padding-top: var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+    }
+    .section-head {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+    .section-head h2 {
+      font-size: var(--headline-size);
+      margin-top: var(--space-xs);
+    }
+
+    /* Theory Subsections */
+    .theory-block {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-md);
+      padding-bottom: var(--space-xl);
+      border-bottom: var(--rule);
+    }
+    .theory-block:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+    .theory-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .theory-num {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .theory-header h3 {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      margin: 0;
+      line-height: 1.3;
+    }
+
+    .prose {
+      max-width: 68ch;
+      color: var(--on-surface);
+    }
+    .prose p {
+      margin: 0 0 var(--space-md) 0;
+    }
+    .prose p:last-child { margin-bottom: 0; }
+    .prose ul, .prose ol {
+      margin: 0 0 var(--space-md) 0;
+      padding-left: var(--space-lg);
+    }
+    .prose li { margin-bottom: var(--space-xs); }
+    .inline-code {
+      font-family: var(--font-label);
+      font-size: 0.9em;
+      background: var(--surface-container-high);
+      padding: 0.1rem 0.35rem;
+      color: var(--on-surface);
+    }
+
+    /* Carbon Flat Gray Layers */
+    .layer {
+      background: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-md);
+    }
+    .layer .layer {
+      background: var(--surface-container-high);
+    }
+
+    /* Notifications / Callout Strips */
+    .callout {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-left: 3px solid var(--primary);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .callout--positive { border-left-color: var(--tertiary); }
+    .callout--warning { border-left-color: var(--warning); }
+    .callout--error { border-left-color: var(--error); background: var(--error-container); }
+    .callout-title {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      color: var(--on-surface);
+    }
+    .callout--error .callout-title { color: var(--error); }
+
+    /* Split Grids (Asymmetric 5+7 or 7+5) */
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .split-grid--equal {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .split-grid--wide-left {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
+
+    /* Container Queries for Interactive Panels */
+    .sim-wrapper { container-type: inline-size; }
+    .sim-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: start;
+    }
+    @container (max-width: 680px) {
+      .sim-layout {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    /* Carbon Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-md);
+      border: 1px solid transparent;
+      border-radius: 0;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      font-weight: 400;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn--secondary {
+      background: var(--background);
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+    .btn--secondary:hover:not(:disabled) {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn--ghost {
+      background: transparent;
+      color: var(--primary);
+      border-color: transparent;
+      padding: var(--space-sm) var(--space-md);
+    }
+    .btn--ghost:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+    .btn--danger {
+      background: var(--error);
+      color: var(--on-error);
+    }
+    .btn--danger:hover:not(:disabled) {
+      background: var(--on-surface);
+    }
+    .btn--compact {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+    }
+
+    /* Carbon Inputs & Forms */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: 0;
+      padding: 0 var(--space-md);
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .select {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+    .textarea {
+      min-height: 140px;
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      line-height: 1.5;
+      resize: vertical;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      background: var(--background);
+      border-bottom: 2px solid var(--primary);
+    }
+    .input.is-error {
+      border-bottom: 2px solid var(--error);
+      background: var(--error-container);
+    }
+    .field-error {
+      color: var(--error);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      min-height: 1.2em;
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: var(--space-sm);
+    }
+
+    /* Code Blocks & Interactive Line Stepper */
+    .code-panel {
+      background: var(--code-bg);
+      color: var(--code-fg);
+      border: 1px solid var(--code-border);
+      overflow: hidden;
+    }
+    .code-panel-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-xs) var(--space-md);
+      background: var(--code-bg-elevated);
+      border-bottom: 1px solid var(--code-border);
+    }
+    .code-panel-title {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--code-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .code-copy-btn {
+      background: transparent;
+      color: var(--code-fg);
+      border: 1px solid var(--code-border);
+      padding: 0.25rem 0.6rem;
+      min-height: 32px;
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .code-copy-btn:hover {
+      background: var(--code-border);
+    }
+    .code-lines {
+      margin: 0;
+      padding: var(--space-sm) 0;
+      font-family: var(--font-label);
+      font-size: 0.84rem;
+      line-height: 1.65;
+      overflow-x: auto;
+    }
+    .code-line {
+      display: flex;
+      align-items: flex-start;
+      padding: 0 var(--space-md) 0 0;
+      border-left: 3px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .code-line.is-clickable {
+      cursor: pointer;
+    }
+    .code-line.is-clickable:hover {
+      background: var(--code-bg-elevated);
+    }
+    .code-line.is-active {
+      background: var(--code-line-active);
+      border-left-color: var(--code-kw);
+    }
+    .code-ln {
+      user-select: none;
+      width: 2.75rem;
+      flex-shrink: 0;
+      text-align: right;
+      padding-right: var(--space-md);
+      color: var(--code-muted);
+      font-size: 0.75rem;
+    }
+    .code-txt {
+      white-space: pre;
+      flex: 1;
+    }
+
+    /* Syntax Token Colors */
+    .tok-kw { color: var(--code-kw); font-weight: 500; }
+    .tok-type { color: var(--code-type); }
+    .tok-str { color: var(--code-str); }
+    .tok-num { color: var(--code-num); }
+    .tok-pre { color: var(--code-pre); }
+    .tok-cmt { color: var(--code-muted); font-style: italic; }
+
+    /* Carbon Tabs */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      border-bottom: var(--rule);
+      gap: 0;
+    }
+    .tab-btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      color: var(--on-surface-variant);
+      font-size: 0.9375rem;
+      font-weight: 400;
+      cursor: pointer;
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .tab-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .tab-btn.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    /* Carbon Tables */
+    .data-table-wrap {
+      overflow-x: auto;
+      border-bottom: var(--rule);
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9375rem;
+    }
+    .data-table th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 1px solid var(--outline);
+    }
+    .data-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-top: var(--rule);
+      vertical-align: top;
+    }
+    .data-table tbody tr:nth-child(even) {
+      background: var(--surface-container);
+    }
+
+    /* Memory Visualizer (Tham tri vs Tham bien) */
+    .ram-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-sm);
+    }
+    .ram-frame {
+      background: var(--background);
+      border: var(--rule);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .ram-frame--callee {
+      border-left-color: var(--data-2);
+    }
+    .ram-frame--inactive {
+      opacity: 0.45;
+    }
+    .ram-cell {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container);
+      margin-top: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+    }
+    .ram-val {
+      font-weight: 600;
+      padding: 0.15rem 0.5rem;
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .ram-val--changed {
+      background: var(--tertiary-container);
+      color: var(--on-surface);
+    }
+
+    /* Call Stack Simulator Frames */
+    .stack-chamber {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      min-height: 290px;
+      display: flex;
+      flex-direction: column-reverse;
+      justify-content: flex-start;
+      gap: var(--space-xs);
+    }
+    .stack-frame {
+      background: var(--surface-container);
+      border-left: 4px solid var(--primary);
+      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: var(--space-xs) var(--space-md);
+      align-items: center;
+      animation: framePush var(--dur-short) var(--ease-out);
+    }
+    .stack-frame--base {
+      border-left-color: var(--tertiary);
+      background: var(--tertiary-container);
+    }
+    .stack-frame--returning {
+      border-left-color: var(--data-2);
+      background: var(--primary-container);
+    }
+    @keyframes framePush {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .stack-empty {
+      margin: auto;
+      text-align: center;
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+    }
+
+    /* Practice Section: 4-Step Cards */
+    .exercise-card {
+      background: var(--surface-container);
+      border-top: 2px solid var(--on-surface);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .exercise-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--rule);
+    }
+    .exercise-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      margin: var(--space-xs) 0 0 0;
+    }
+    .solution-drawer {
+      display: none;
+      background: var(--background);
+      border: var(--rule);
+      border-left: 3px solid var(--tertiary);
+      padding: var(--space-lg);
+      gap: var(--space-lg);
+    }
+    .solution-drawer.is-open {
+      display: grid;
+      animation: fadeSlide var(--dur-short) var(--ease-out);
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .step-block {
+      display: grid;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--rule);
+    }
+    .step-block:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+    }
+
+    /* Quiz & Essay Section */
+    .student-gate {
+      background: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-xl);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .gate-form {
+      display: grid;
+      grid-template-columns: minmax(0, 260px) minmax(0, 280px) auto;
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .quiz-workspace {
+      display: none;
+      gap: var(--space-xl);
+    }
+    .quiz-workspace.is-unlocked {
+      display: grid;
+    }
+    .session-banner {
+      background: var(--surface-container);
+      border-bottom: var(--indicator);
+      padding: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .teacher-panel {
+      background: var(--surface-container);
+      border: var(--rule);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .teacher-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: end;
+      gap: var(--space-sm);
+    }
+    .question-card {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+      border-left: 3px solid transparent;
+    }
+    .question-card.is-correct {
+      border-left-color: var(--tertiary);
+    }
+    .question-card.is-wrong {
+      border-left-color: var(--error);
+    }
+    .option-list {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .option-item {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: var(--rule);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .option-item:hover {
+      background: var(--surface-container-high);
+    }
+    .option-item.is-selected {
+      background: var(--primary-container);
+      border-color: var(--primary);
+    }
+    .option-item input[type="radio"] {
+      margin-top: 0.25rem;
+      accent-color: var(--primary);
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+    .teacher-explanation {
+      display: none;
+      background: var(--background);
+      border-left: 3px solid var(--tertiary);
+      padding: var(--space-md);
+      gap: var(--space-xs);
+    }
+    .teacher-explanation.is-visible {
+      display: grid;
+    }
+
+    /* Footer */
+    .page-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-lg);
+      padding-bottom: var(--space-xl);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 900px) {
+      .split-grid, .split-grid--equal, .split-grid--wide-left {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .gate-form {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .exercise-card, .question-card, .student-gate {
+        padding: var(--space-md);
+      }
+      .btn-row {
+        width: 100%;
+      }
+      .btn-row .btn {
+        flex: 1 1 auto;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- MASTHEAD -->
+    <header class="masthead">
+      <div class="masthead-bar">
+        <span class="label">Môn học: Lập trình C++ · Chương 03</span>
+        <div class="btn-row">
+          <span class="tag">Hàm &amp; Kỹ thuật Đệ quy</span>
+          <span class="tag tag--neutral" id="header-mssv-badge">Chưa đăng nhập MSSV</span>
+        </div>
+      </div>
+
+      <h1 class="headline masthead-title">Hàm &amp; <strong>Kỹ thuật Đệ quy</strong> trong C++</h1>
+      <p class="masthead-lede">
+        Tổ chức chương trình thành các mô-đun tái sử dụng, kiểm soát bộ nhớ giữa tham trị và tham biến,
+        và theo dõi cơ chế ngăn xếp Stack Frame khi hàm gọi lại chính nó.
+      </p>
+
+      <div class="kpi-grid">
+        <div class="tile key-tile">
+          <span class="label">Cấu trúc bài giảng</span>
+          <div class="key-value">03</div>
+          <p class="tile-desc">Lý thuyết chuyên sâu, Thực hành 4 bước, Kiểm tra tổng hợp</p>
+        </div>
+        <div class="tile">
+          <span class="label">Bộ mô phỏng trực quan</span>
+          <div class="key-value">03</div>
+          <p class="tile-desc">Tham trị vs Tham biến, Macro vs Inline, Call Stack đệ quy</p>
+        </div>
+        <div class="tile">
+          <span class="label">Bài tập thực hành</span>
+          <div class="key-value">04</div>
+          <p class="tile-desc">Phân tích, Bảng dữ liệu, Thuật giải và Mã C++ chuẩn</p>
+        </div>
+        <div class="tile">
+          <span class="label">Đánh giá năng lực</span>
+          <div class="key-value">12</div>
+          <p class="tile-desc">10 câu Trắc nghiệm tương tác &amp; 02 bài Tự luận C++</p>
+        </div>
+      </div>
+
+      <nav class="section-nav" aria-label="Điều hướng các phần bài giảng">
+        <a href="#phan-1-ly-thuyet" class="nav-link is-active" onclick="setActiveNav(this)">
+          <span class="nav-num">01</span> Phần Lý thuyết &amp; Trực quan hóa
+        </a>
+        <a href="#phan-2-thuc-hanh" class="nav-link" onclick="setActiveNav(this)">
+          <span class="nav-num">02</span> Phần Thực hành (Chuẩn 4 bước)
+        </a>
+        <a href="#phan-3-kiem-tra" class="nav-link" onclick="setActiveNav(this)">
+          <span class="nav-num">03</span> Kiểm tra Trắc nghiệm &amp; Tự luận
+        </a>
+      </nav>
+    </header>
+
+    <!-- =========================================================
+         PHẦN 1: LÝ THUYẾT
+         ========================================================= -->
+    <section id="phan-1-ly-thuyet" class="major-section">
+      <div class="section-head">
+        <div>
+          <span class="label">Phần 01 / Kiến thức nền tảng &amp; Mô phỏng</span>
+          <h2 class="headline">Lý thuyết <strong>Hàm &amp; Đệ quy</strong></h2>
+        </div>
+        <span class="tag tag--neutral">6 chuyên đề · Kèm giải thích từng dòng mã</span>
+      </div>
+
+      <!-- 1.1 Khái niệm hàm -->
+      <article class="theory-block">
+        <div class="theory-header">
+          <span class="theory-num">1.1</span>
+          <h3>Khái niệm Hàm (Functions) &amp; Cấu trúc khai báo</h3>
+        </div>
+
+        <div class="split-grid">
+          <div class="prose">
+            <p>
+              <strong>Hàm</strong> là một khối mã được đóng gói dưới một tên gọi duy nhất để thực hiện một tác vụ cụ thể.
+              Thay vì viết lặp lại cùng một đoạn mã nhiều lần trong <code class="inline-code">main()</code>, lập trình viên tách bài toán lớn thành các chương trình con độc lập — giúp mã nguồn dễ đọc, dễ kiểm lỗi và tái sử dụng.
+            </p>
+            <p>
+              Cú pháp tổng quát của một hàm trong C++ gồm 4 thành phần:
+            </p>
+            <ul>
+              <li><strong>Kiểu trả về (<code class="inline-code">return_type</code>)</strong>: Kiểu dữ liệu của giá trị hàm trả về qua lệnh <code class="inline-code">return</code>. Dùng <code class="inline-code">void</code> nếu hàm chỉ thực hiện hành động (như in màn hình) mà không trả về giá trị.</li>
+              <li><strong>Tên hàm (<code class="inline-code">function_name</code>)</strong>: Định danh tuân theo quy tắc đặt tên biến trong C++.</li>
+              <li><strong>Danh sách tham số (<code class="inline-code">parameters</code>)</strong>: Dữ liệu đầu vào hàm nhận khi được gọi (có thể rỗng <code class="inline-code">()</code>).</li>
+              <li><strong>Thân hàm (<code class="inline-code">{ ... }</code>)</strong>: Khối lệnh thực thi công việc của hàm.</li>
+            </ul>
+            <div class="callout">
+              <span class="callout-title">Quy tắc thứ tự biên dịch trong C++</span>
+              <span>Trình biên dịch đọc từ trên xuống dưới. Cần định nghĩa hàm hoặc khai báo <em>nguyên mẫu hàm (Function Prototype)</em> phía trên <code class="inline-code">main()</code> trước khi gọi nó.</span>
+            </div>
+          </div>
+
+          <div class="layer">
+            <div class="tab-bar" role="tablist" aria-label="Chọn ví dụ hàm C++">
+              <button type="button" class="tab-btn is-active" onclick="selectFuncExample(0, this)">Hàm có trả về</button>
+              <button type="button" class="tab-btn" onclick="selectFuncExample(1, this)">Hàm void</button>
+              <button type="button" class="tab-btn" onclick="selectFuncExample(2, this)">Nguyên mẫu (Prototype)</button>
+            </div>
+            <div class="code-panel" style="margin-top: var(--space-md);">
+              <div class="code-panel-bar">
+                <span class="code-panel-title" id="func-ex-title">Ví dụ: square(int x) — Nhấp từng dòng để xem giải thích</span>
+                <button type="button" class="code-copy-btn" onclick="copyCodeFromTarget('func-ex-code', this)">Sao chép</button>
+              </div>
+              <div class="code-lines" id="func-ex-code"></div>
+            </div>
+            <div class="callout callout--positive" style="margin-top: var(--space-md);">
+              <span class="label" id="func-line-badge">Giải thích dòng 1</span>
+              <div id="func-line-explain"></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 1.2 Tham trị vs Tham biến -->
+      <article class="theory-block">
+        <div class="theory-header">
+          <span class="theory-num">1.2</span>
+          <h3>Tham trị (Pass by Value) vs Tham biến (Pass by Reference)</h3>
+        </div>
+
+        <div class="prose">
+          <p>
+            Cách truyền tham số quyết định hàm con có làm thay đổi dữ liệu của biến gốc bên ngoài hàm gọi hay không.
+          </p>
+        </div>
+
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Tiêu chí so sánh</th>
+                <th>Tham trị (Pass by Value)</th>
+                <th>Tham biến (Pass by Reference)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Cú pháp khai báo</strong></td>
+                <td><code class="inline-code">void tang(int x)</code></td>
+                <td><code class="inline-code">void tang(int &amp;x)</code> hoặc con trỏ <code class="inline-code">int *x</code></td>
+              </tr>
+              <tr>
+                <td><strong>Cơ chế bộ nhớ</strong></td>
+                <td>Tạo một <strong>bản sao độc lập</strong> ở ô nhớ mới cho tham số <code class="inline-code">x</code>.</td>
+                <td>Không tạo bản sao; <code class="inline-code">x</code> dùng chung <strong>cùng địa chỉ ô nhớ</strong> với biến gốc.</td>
+              </tr>
+              <tr>
+                <td><strong>Ảnh hưởng biến gốc</strong></td>
+                <td><strong>Không thay đổi</strong> giá trị biến gốc sau khi hàm kết thúc.</td>
+                <td><strong>Thay đổi trực tiếp</strong> giá trị biến gốc bên ngoài hàm.</td>
+              </tr>
+              <tr>
+                <td><strong>Khi nào sử dụng</strong></td>
+                <td>Khi chỉ cần đọc giá trị để tính toán, bảo vệ dữ liệu gốc an toàn.</td>
+                <td>Khi hàm cần trả về nhiều kết quả (như <code class="inline-code">hoanDoi(a, b)</code>) hoặc sửa dữ liệu lớn.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Interactive Memory Visualizer -->
+        <div class="layer sim-wrapper">
+          <div class="section-head" style="border-bottom: var(--rule); padding-bottom: var(--space-sm); margin-bottom: var(--space-md);">
+            <div>
+              <span class="label">Trực quan hóa bộ nhớ RAM</span>
+              <strong style="font-size: 1.0625rem;">Mô phỏng từng bước: Tham trị vs Tham biến</strong>
+            </div>
+            <div class="control-row">
+              <div class="field-group">
+                <label class="field-label" for="mem-mode-select">Chế độ truyền tham số</label>
+                <select id="mem-mode-select" class="select" onchange="resetMemSim()">
+                  <option value="value">Tham trị: void tang(int x)</option>
+                  <option value="ref">Tham biến: void tang(int &amp;x)</option>
+                </select>
+              </div>
+              <div class="field-group" style="width: 110px;">
+                <label class="field-label" for="mem-init-val">Giá trị num</label>
+                <input id="mem-init-val" type="number" class="input mono" value="5" min="-99" max="99" onchange="resetMemSim()">
+              </div>
+              <button type="button" class="btn btn--compact" onclick="stepMemSim()">Bước tiếp</button>
+              <button type="button" class="btn btn--secondary btn--compact" onclick="resetMemSim()">Đặt lại</button>
+            </div>
+          </div>
+
+          <div class="sim-layout">
+            <div class="code-panel">
+              <div class="code-panel-bar">
+                <span class="code-panel-title">Mã C++ thực thi</span>
+                <span class="label" id="mem-step-counter" style="color: var(--code-fg);">Bước 0 / 4</span>
+              </div>
+              <div class="code-lines" id="mem-sim-code"></div>
+            </div>
+
+            <div class="ram-grid">
+              <div class="ram-frame" id="ram-main-frame">
+                <span class="label">Stack Frame: main()</span>
+                <div class="ram-cell">
+                  <span><code class="inline-code">int num</code> <span style="color: var(--on-surface-variant);">[0x7ff0]</span></span>
+                  <span class="ram-val" id="ram-num-val">5</span>
+                </div>
+              </div>
+
+              <div class="ram-frame ram-frame--callee ram-frame--inactive" id="ram-fn-frame">
+                <span class="label" id="ram-fn-title">Stack Frame: tang(...)</span>
+                <div class="ram-cell">
+                  <span id="ram-x-label"><code class="inline-code">int x</code> <span style="color: var(--on-surface-variant);">[0x7ff4]</span></span>
+                  <span class="ram-val" id="ram-x-val">—</span>
+                </div>
+              </div>
+
+              <div class="callout" id="mem-explain-box">
+                <span class="callout-title">Trạng thái thực thi</span>
+                <span id="mem-explain-text">Nhấn “Bước tiếp” để quan sát quá trình cấp phát ô nhớ khi gọi hàm.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 1.3 Biến cục bộ & Toàn cục -->
+      <article class="theory-block">
+        <div class="theory-header">
+          <span class="theory-num">1.3</span>
+          <h3>Biến cục bộ (Local), Biến toàn cục (Global) &amp; Che khuất biến</h3>
+        </div>
+
+        <div class="split-grid">
+          <div class="prose">
+            <p>
+              <strong>Biến cục bộ</strong> được khai báo bên trong thân hàm hoặc bên trong một khối lệnh <code class="inline-code">{ ... }</code>.
+              Nó chỉ tồn tại trong phạm vi khối lệnh đó và tự động bị hủy khi hàm kết thúc.
+            </p>
+            <p>
+              <strong>Biến toàn cục</strong> được khai báo bên ngoài tất cả các hàm (kể cả <code class="inline-code">main()</code>).
+              Mọi hàm phía sau điểm khai báo đều có thể đọc và ghi giá trị của biến này trong suốt thời gian chương trình chạy.
+            </p>
+            <div class="callout callout--warning">
+              <span class="callout-title">Cạm bẫy che khuất biến (Variable Shadowing)</span>
+              <span>Nếu trong hàm con khai báo một biến cục bộ có <strong>cùng tên</strong> với biến toàn cục, mọi câu lệnh bên trong hàm đó sẽ ưu tiên truy cập biến cục bộ và làm sai lệch logic nếu người viết tưởng nhầm đang sửa biến toàn cục.</span>
+            </div>
+          </div>
+
+          <div class="code-panel">
+            <div class="code-panel-bar">
+              <span class="code-panel-title">Minh họa phạm vi biến &amp; Shadowing</span>
+              <button type="button" class="code-copy-btn" onclick="copyCodeFromTarget('scope-ex-code', this)">Sao chép</button>
+            </div>
+            <div class="code-lines" id="scope-ex-code"></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 1.4 Inline function & #define -->
+      <article class="theory-block">
+        <div class="theory-header">
+          <span class="theory-num">1.4</span>
+          <h3>Hàm nội tuyến (<code class="inline-code">inline</code>) &amp; Chỉ thị tiền xử lý <code class="inline-code">#define</code></h3>
+        </div>
+
+        <div class="split-grid--wide-left split-grid">
+          <div class="prose">
+            <p>
+              Mỗi lần gọi hàm thông thường, CPU phải thực hiện đẩy tham số vào ngăn xếp, nhảy tới địa chỉ hàm rồi quay về. Đối với những hàm cực ngắn (1–2 dòng lệnh) được gọi hàng triệu lần trong vòng lặp, chi phí gọi hàm này có thể đáng kể.
+            </p>
+            <ul>
+              <li><strong>Cách cũ (<code class="inline-code">#define</code> Macro)</strong>: Bộ tiền xử lý thay thế văn bản thô trước khi biên dịch. Rất dễ gây lỗi ưu tiên toán tử nếu thiếu ngoặc đơn (ví dụ <code class="inline-code">BINH_PHUONG(2 + 3)</code> bị mở rộng thành <code class="inline-code">2 + 3 * 2 + 3</code> = <code class="inline-code">11</code>).</li>
+              <li><strong>Cách C++ chuẩn (<code class="inline-code">inline</code>)</strong>: Gợi ý trình biên dịch chèn trực tiếp mã máy của thân hàm vào vị trí lời gọi. Vừa loại bỏ chi phí nhảy hàm, vừa đảm bảo kiểm tra kiểu dữ liệu chặt chẽ và tính đúng biểu thức trước khi truyền vào.</li>
+            </ul>
+          </div>
+
+          <!-- Interactive #define vs inline tester -->
+          <div class="layer">
+            <span class="label">Thí nghiệm tiền xử lý</span>
+            <strong style="display: block; margin: var(--space-xs) 0 var(--space-md) 0;">Thử nghiệm <code class="inline-code">#define</code> vs <code class="inline-code">inline</code></strong>
+            <div class="field-group" style="margin-bottom: var(--space-md);">
+              <label class="field-label" for="inline-expr-select">Chọn biểu thức truyền vào hàm tính bình phương</label>
+              <select id="inline-expr-select" class="select" onchange="updateInlineDemo()">
+                <option value="5">Giá trị đơn: 5</option>
+                <option value="2+3">Biểu thức cộng: 2 + 3</option>
+                <option value="1+4">Biểu thức cộng: 1 + 4</option>
+              </select>
+            </div>
+            <div class="ram-grid" id="inline-demo-result"></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 1.5 Khái niệm Đệ quy -->
+      <article class="theory-block">
+        <div class="theory-header">
+          <span class="theory-num">1.5</span>
+          <h3>Khái niệm Đệ quy: Phần neo (Anchor) &amp; Phần đệ quy</h3>
+        </div>
+
+        <div class="split-grid">
+          <div class="prose">
+            <p>
+              <strong>Đệ quy (Recursion)</strong> là kỹ thuật một hàm tự gọi lại chính nó để giải quyết một phiên bản nhỏ hơn của cùng bài toán — giống như hiệu ứng hai chiếc gương đặt đối diện nhau.
+            </p>
+            <p>Mọi hàm đệ quy hợp lệ bắt buộc phải có đầy đủ <strong>2 phần</strong>:</p>
+            <ol>
+              <li><strong>Phần neo (Anchor / Base Case)</strong>: Trường hợp cơ bản quá đơn giản để giải ngay mà không cần gọi lại chính nó. Phần neo quyết định điểm dừng hữu hạn của thuật toán.</li>
+              <li><strong>Phần đệ quy (Recursive Case)</strong>: Thu nhỏ kích thước bài toán (ví dụ <code class="inline-code">n - 1</code>) và gọi lại chính hàm đó, rồi phối hợp kết quả bài toán con để giải bài toán lớn.</li>
+            </ol>
+            <div class="callout callout--error">
+              <span class="callout-title">Cảnh báo: Thiếu Phần neo → Stack Overflow</span>
+              <span>Nếu quên điều kiện dừng hoặc bước đệ quy không tiến về phần neo, hàm sẽ gọi vô hạn cho đến khi tràn vùng nhớ ngăn xếp (<code class="inline-code">Stack Overflow</code>) và sập chương trình.</span>
+            </div>
+          </div>
+
+          <div class="code-panel">
+            <div class="code-panel-bar">
+              <span class="code-panel-title">Ví dụ chuẩn: Hàm đệ quy tính giai thừa n!</span>
+              <button type="button" class="code-copy-btn" onclick="copyCodeFromTarget('rec-concept-code', this)">Sao chép</button>
+            </div>
+            <div class="code-lines" id="rec-concept-code"></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 1.6 Mô phỏng Stack Frame khi gọi Đệ quy -->
+      <article class="theory-block">
+        <div class="theory-header">
+          <span class="theory-num">1.6</span>
+          <h3>Cơ chế Stack Frame (Ngăn xếp LIFO) khi gọi Đệ quy</h3>
+        </div>
+
+        <div class="prose">
+          <p>
+            Mỗi lần một hàm được gọi, hệ điều hành cấp phát một <strong>Stack Frame</strong> đặt lên đỉnh ngăn xếp (Call Stack) để lưu tham số, biến cục bộ và địa chỉ quay về.
+            Quá trình đệ quy luôn trải qua hai pha rõ rệt: <strong>Pha đi xuống (Push)</strong> tiến dần về phần neo, và <strong>Pha quay lui (Pop)</strong> trả kết quả ngược từ đỉnh ngăn xếp về lời gọi ban đầu.
+          </p>
+        </div>
+
+        <div class="layer sim-wrapper">
+          <div class="section-head" style="border-bottom: var(--rule); padding-bottom: var(--space-md); margin-bottom: var(--space-md);">
+            <div>
+              <span class="label">Bộ mô phỏng Call Stack trực quan</span>
+              <strong style="font-size: 1.0625rem;">Quan sát Push / Pop Stack Frame từng bước</strong>
+            </div>
+
+            <div class="control-row">
+              <div class="field-group">
+                <label class="field-label" for="rec-algo-select">Bài toán đệ quy</label>
+                <select id="rec-algo-select" class="select" onchange="initRecSim()">
+                  <option value="fact">Giai thừa: factorial(n)</option>
+                  <option value="print">In dãy số: printNumbers(n)</option>
+                  <option value="fib">Fibonacci: fib(n)</option>
+                </select>
+              </div>
+              <div class="field-group" style="width: 100px;">
+                <label class="field-label" for="rec-n-input">Giá trị n</label>
+                <input id="rec-n-input" type="number" class="input mono" value="4" min="1" max="6" onchange="initRecSim()">
+              </div>
+              <button type="button" class="btn btn--secondary btn--compact" id="rec-prev-btn" onclick="prevRecStep()">Quay lại</button>
+              <button type="button" class="btn btn--compact" id="rec-next-btn" onclick="nextRecStep()">Bước tiếp</button>
+              <button type="button" class="btn btn--secondary btn--compact" id="rec-play-btn" onclick="toggleRecPlay()">Tự chạy</button>
+              <button type="button" class="btn btn--ghost btn--compact" onclick="initRecSim()">Đặt lại</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid" style="margin-bottom: var(--space-md);">
+            <div class="tile" style="background: var(--background); border: var(--rule);">
+              <span class="label">Bước thực thi</span>
+              <div class="key-value" style="font-size: 1.5rem;" id="rec-stat-step">0 / 0</div>
+            </div>
+            <div class="tile" style="background: var(--background); border: var(--rule);">
+              <span class="label">Độ sâu Stack hiện tại</span>
+              <div class="key-value" style="font-size: 1.5rem;" id="rec-stat-depth">0</div>
+            </div>
+            <div class="tile" style="background: var(--background); border: var(--rule);">
+              <span class="label">Độ sâu tối đa (Max)</span>
+              <div class="key-value" style="font-size: 1.5rem;" id="rec-stat-max">0</div>
+            </div>
+            <div class="tile key-tile" style="background: var(--background); border-top: var(--rule); border-right: var(--rule); border-left: var(--rule);">
+              <span class="label">Đầu ra / Kết quả</span>
+              <div class="key-value" style="font-size: 1.5rem; color: var(--primary);" id="rec-stat-output">—</div>
+            </div>
+          </div>
+
+          <div class="sim-layout">
+            <div>
+              <div class="code-panel">
+                <div class="code-panel-bar">
+                  <span class="code-panel-title" id="rec-code-title">factorial(int n)</span>
+                  <span class="label" style="color: var(--code-fg);" id="rec-phase-tag">Sẵn sàng</span>
+                </div>
+                <div class="code-lines" id="rec-sim-code"></div>
+              </div>
+              <div class="callout" style="margin-top: var(--space-md); background: var(--background); border-top: var(--rule); border-right: var(--rule); border-bottom: var(--rule);">
+                <span class="callout-title">Diễn giải bước hiện tại</span>
+                <span id="rec-step-msg">Nhấn “Bước tiếp” hoặc “Tự chạy” để quan sát các Stack Frame.</span>
+              </div>
+            </div>
+
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xs);">
+                <span class="label">Call Stack (Đỉnh ngăn xếp ở trên cùng)</span>
+                <span class="label" style="color: var(--primary);">Cơ chế LIFO</span>
+              </div>
+              <div class="stack-chamber" id="rec-stack-chamber">
+                <div class="stack-empty">Ngăn xếp đang trống — chưa có hàm nào được gọi.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- =========================================================
+         PHẦN 2: THỰC HÀNH (CHUẨN 4 BƯỚC)
+         ========================================================= -->
+    <section id="phan-2-thuc-hanh" class="major-section">
+      <div class="section-head">
+        <div>
+          <span class="label">Phần 02 / Rèn luyện kỹ năng lập trình</span>
+          <h2 class="headline">Thực hành C++ <strong>chuẩn 4 bước</strong></h2>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn--secondary btn--compact" onclick="toggleAllSolutions(true)">Giáo viên: Hiện tất cả lời giải</button>
+          <button type="button" class="btn btn--ghost btn--compact" onclick="toggleAllSolutions(false)">Ẩn tất cả lời giải</button>
+        </div>
+      </div>
+
+      <div class="callout">
+        <span class="callout-title">Quy trình giải bài toán lập trình chuẩn 4 bước</span>
+        <span>Mỗi bài tập dưới đây được trình bày theo trình tự: <strong>(1) Phân tích bài toán</strong> → <strong>(2) Bảng dữ liệu (Input, Output, Biến)</strong> → <strong>(3) Thuật giải (Mã giả)</strong> → <strong>(4) Mã hóa trên C++</strong>. Sinh viên tự thiết kế trước khi Giáo viên bấm nút mở lời giải chi tiết.</span>
+      </div>
+
+      <div id="practice-list" style="display: grid; gap: var(--space-lg);"></div>
+    </section>
+
+    <!-- =========================================================
+         PHẦN 3: KIỂM TRA TRẮC NGHIỆM & TỰ LUẬN
+         ========================================================= -->
+    <section id="phan-3-kiem-tra" class="major-section">
+      <div class="section-head">
+        <div>
+          <span class="label">Phần 03 / Đánh giá kiến thức Chương 3</span>
+          <h2 class="headline">Kiểm tra <strong>Trắc nghiệm &amp; Tự luận</strong></h2>
+        </div>
+        <span class="tag tag--neutral">Bắt buộc nhập MSSV để mở đề</span>
+      </div>
+
+      <!-- Student Login Gate -->
+      <div class="student-gate" id="student-gate">
+        <div>
+          <span class="label">Xác thực sinh viên dự thi</span>
+          <h3 class="headline" style="font-size: var(--subhead-size); margin-top: var(--space-xs);">
+            Nhập <strong>Mã Sinh Viên (MSSV)</strong> để bắt đầu làm bài
+          </h3>
+          <p style="margin: var(--space-xs) 0 0 0; color: var(--on-surface-variant); max-width: 60ch;">
+            Hệ thống sẽ ghi nhận MSSV và tự động lưu toàn bộ đáp án trắc nghiệm cũng như bài làm tự luận của bạn trong phiên làm việc.
+          </p>
+        </div>
+
+        <form class="gate-form" onsubmit="return unlockQuizSession(event)">
+          <div class="field-group">
+            <label class="field-label" for="student-id-input">Mã Sinh Viên (MSSV) *</label>
+            <input id="student-id-input" type="text" class="input mono" placeholder="VD: B2412345" autocomplete="off">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="student-name-input">Họ và Tên sinh viên</label>
+            <input id="student-name-input" type="text" class="input" placeholder="VD: Nguyễn Văn A" autocomplete="off">
+          </div>
+          <button type="submit" class="btn">Mở giao diện làm bài</button>
+        </form>
+        <div class="field-error" id="student-gate-error" role="alert"></div>
+      </div>
+
+      <!-- Unlocked Quiz Workspace -->
+      <div class="quiz-workspace" id="quiz-workspace">
+        <!-- Session Status Banner -->
+        <div class="session-banner">
+          <div>
+            <span class="label">Phiên làm bài đang mở</span>
+            <div style="font-size: 1.0625rem; font-weight: 600; margin-top: var(--space-xs);">
+              MSSV: <span class="mono" id="active-mssv-display" style="color: var(--primary);"></span>
+              <span id="active-name-display" style="color: var(--on-surface-variant); font-weight: 400;"></span>
+            </div>
+          </div>
+          <div class="btn-row">
+            <span class="tag tag--neutral mono" id="quiz-progress-tag">Đã chọn: 0 / 10 câu</span>
+            <span class="tag tag--neutral mono" id="quiz-timer-tag">00:00</span>
+            <button type="button" class="btn btn--secondary btn--compact" id="change-mssv-btn" onclick="resetStudentSession(this)">Đổi MSSV / Làm lại</button>
+          </div>
+        </div>
+
+        <!-- Teacher Mode Password Gate -->
+        <div class="teacher-panel">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+            <div>
+              <span class="label">Khu vực dành riêng cho Giáo viên</span>
+              <strong>Xác thực mật khẩu để Ẩn/Hiện đáp án chi tiết &amp; lời giải thích</strong>
+            </div>
+            <span class="tag tag--neutral" id="teacher-status-tag">Đang khóa đáp án</span>
+          </div>
+
+          <form id="teacher-locked-controls" class="teacher-row" onsubmit="return unlockTeacherMode(event)">
+            <div class="field-group" style="width: 260px;">
+              <label class="field-label" for="teacher-pw-input">Mật khẩu Giáo viên (mật khẩu: GV2026)</label>
+              <input id="teacher-pw-input" type="password" class="input mono" placeholder="Nhập mật khẩu...">
+            </div>
+            <button type="submit" class="btn btn--compact">Xác nhận Giáo viên</button>
+            <div class="field-error" id="teacher-pw-error" style="flex-basis: 100%;" role="alert"></div>
+          </form>
+
+          <div id="teacher-unlocked-controls" class="btn-row" style="display: none;">
+            <button type="button" class="btn btn--compact" id="teacher-toggle-ans-btn" onclick="toggleTeacherAnswers()">Hiện đáp án chi tiết &amp; Giải thích</button>
+            <button type="button" class="btn btn--secondary btn--compact" onclick="lockTeacherMode()">Khóa chế độ Giáo viên</button>
+          </div>
+        </div>
+
+        <!-- Part A: Multiple Choice -->
+        <div style="display: grid; gap: var(--space-md);">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-sm); border-bottom: var(--rule); padding-bottom: var(--space-sm);">
+            <h3 class="headline" style="font-size: var(--subhead-size);"><strong>Phần A:</strong> 10 Câu hỏi Trắc nghiệm</h3>
+            <span class="label" id="mc-score-label">Chưa chấm điểm</span>
+          </div>
+
+          <div id="mc-questions-container" style="display: grid; gap: var(--space-md);"></div>
+
+          <div class="layer" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-md);">
+            <div>
+              <strong id="mc-result-summary">Hoàn thành các câu trắc nghiệm và nhấn nộp bài để kiểm tra kết quả.</strong>
+              <p class="tile-desc" id="mc-result-sub">Sau khi nộp bài, hệ thống sẽ báo đúng/sai từng câu. Đáp án chi tiết &amp; giải thích chỉ hiển thị khi mở khóa Giáo viên (GV2026).</p>
+            </div>
+            <button type="button" class="btn" onclick="gradeMultipleChoice()">Nộp bài Trắc nghiệm</button>
+          </div>
+        </div>
+
+        <!-- Part B: Essay Questions -->
+        <div style="display: grid; gap: var(--space-md);">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-sm); border-bottom: var(--rule); padding-bottom: var(--space-sm);">
+            <h3 class="headline" style="font-size: var(--subhead-size);"><strong>Phần B:</strong> 02 Bài tập Tự luận &amp; Viết mã C++</h3>
+            <span class="label">Tự động lưu nội dung theo MSSV</span>
+          </div>
+
+          <div id="essay-questions-container" style="display: grid; gap: var(--space-lg);"></div>
+
+          <div class="layer" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-md);">
+            <div>
+              <strong>Xuất phiếu kết quả bài làm</strong>
+              <p class="tile-desc">Tải xuống tệp văn bản (.txt) bao gồm MSSV, điểm trắc nghiệm, lựa chọn từng câu và toàn bộ bài tự luận.</p>
+            </div>
+            <button type="button" class="btn btn--secondary" onclick="exportSubmission()">Xuất phiếu bài làm (.txt)</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <div>
+        <strong>Nguồn biên soạn:</strong> Tập bài giảng Lập trình C++ (Chương Hàm &amp; Đệ quy), Thực hành Lập trình C++, và hệ thống bài tập C++ chuẩn hóa.
+      </div>
+      <div class="mono">Chương 03 · Hàm &amp; Kỹ thuật Đệ quy</div>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    /* =========================================================================
+       1. UTILITIES & C++ SYNTAX HIGHLIGHTER
+       ========================================================================= */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`);
+    }
+
+    function highlightCppLine(rawLine) {
+      const tokenRegex = /(\/\/.*$)|("(?:\\.|[^"\\])*")|(#\s*(?:include|define)\b[^\n]*)|(\b(?:int|double|float|char|bool|void|string|long|unsigned|auto|const)\b)|(\b(?:return|if|else|for|while|do|switch|case|break|continue|using|namespace|inline|std|cout|cin|endl|true|false)\b)|(\b\d+(?:\.\d+)?\b)/g;
+      let result = ``;
+      let lastIndex = 0;
+      let match;
+      while ((match = tokenRegex.exec(rawLine)) !== null) {
+        if (match.index > lastIndex) {
+          result += escapeHtml(rawLine.slice(lastIndex, match.index));
+        }
+        const text = escapeHtml(match[0]);
+        if (match[1]) {
+          result += `<span class="tok-cmt">${text}</span>`;
+        } else if (match[2]) {
+          result += `<span class="tok-str">${text}</span>`;
+        } else if (match[3]) {
+          result += `<span class="tok-pre">${text}</span>`;
+        } else if (match[4]) {
+          result += `<span class="tok-type">${text}</span>`;
+        } else if (match[5]) {
+          result += `<span class="tok-kw">${text}</span>`;
+        } else if (match[6]) {
+          result += `<span class="tok-num">${text}</span>`;
+        }
+        lastIndex = tokenRegex.lastIndex;
+      }
+      if (lastIndex < rawLine.length) {
+        result += escapeHtml(rawLine.slice(lastIndex));
+      }
+      return result || ` `;
+    }
+
+    function renderCodeBlock(containerId, codeStr, options) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      const opts = options || {};
+      const lines = codeStr.split(`\n`);
+      const html = lines.map(function (line, idx) {
+        const lineNum = idx + 1;
+        const activeClass = opts.activeLine === lineNum ? ` is-active` : ``;
+        const clickClass = typeof opts.onClickFn === `string` ? ` is-clickable` : ``;
+        const clickAttr = typeof opts.onClickFn === `string` ? ` onclick="${opts.onClickFn}(${lineNum})"` : ``;
+        return `<div class="code-line${activeClass}${clickClass}"${clickAttr}><span class="code-ln">${lineNum}</span><span class="code-txt">${highlightCppLine(line)}</span></div>`;
+      }).join(``);
+      container.innerHTML = html;
+      container.dataset.rawCode = codeStr;
+    }
+
+    function copyCodeFromTarget(containerId, btn) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      const text = el.dataset.rawCode || el.innerText;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () {
+          const orig = btn.textContent;
+          btn.textContent = `Đã sao chép`;
+          setTimeout(function () { btn.textContent = orig; }, 1500);
+        }).catch(function () {
+          btn.textContent = `Chọn Ctrl+C`;
+        });
+      }
+    }
+
+    function setActiveNav(linkEl) {
+      const links = document.querySelectorAll(`.section-nav .nav-link`);
+      links.forEach(function (l) { l.classList.remove(`is-active`); });
+      if (linkEl) linkEl.classList.add(`is-active`);
+    }
+
+    /* =========================================================================
+       2. SECTION 1: THEORY INTERACTIVE DATA & SIMULATORS
+       ========================================================================= */
+    const FUNC_EXAMPLES = [
+      {
+        title: `Ví dụ: square(int x) — Nhấp từng dòng để xem giải thích`,
+        code: `#include <iostream>\nusing namespace std;\n\ndouble square(int x) {\n    return (double)x * x;\n}\n\nint main() {\n    int n = 5;\n    cout << "Binh phuong: " << square(n) << endl;\n    return 0;\n}`,
+        explanations: {
+          1: `Nạp thư viện nhập/xuất chuẩn <iostream> để sử dụng cout và endl.`,
+          2: `Khai báo không gian tên std giúp viết cout ngắn gọn thay vì std::cout.`,
+          4: `Định nghĩa hàm tên square nhận 1 tham số kiểu int tên x, trả về giá trị kiểu double.`,
+          5: `Từ khóa return trả kết quả x * x về cho nơi đã gọi hàm và kết thúc hàm ngay lập tức.`,
+          8: `Hàm main() là điểm bắt đầu thực thi của mọi chương trình C++.`,
+          9: `Khai báo biến cục bộ n = 5 nằm trong phạm vi của hàm main().`,
+          10: `Lời gọi hàm square(n): truyền giá trị 5 vào tham số x, nhận kết quả 25 rồi in ra màn hình.`,
+          11: `Trả về 0 báo hiệu cho hệ điều hành chương trình kết thúc bình thường.`
+        }
+      },
+      {
+        title: `Ví dụ: printHello() — Hàm không trả về giá trị (void)`,
+        code: `#include <iostream>\nusing namespace std;\n\nvoid printHello(int times) {\n    for (int i = 0; i < times; i++) {\n        cout << "Xin chao C++!" << endl;\n    }\n}\n\nint main() {\n    printHello(3);\n    return 0;\n}`,
+        explanations: {
+          1: `Khai báo thư viện <iostream> cho luồng xuất chuẩn.`,
+          2: `Sử dụng namespace std.`,
+          4: `Kiểu trả về void cho biết hàm này không trả về dữ liệu qua câu lệnh return.`,
+          5: `Vòng lặp for chạy times lần (từ i = 0 đến times - 1).`,
+          6: `Thực hiện in thông báo ra màn hình trong mỗi vòng lặp.`,
+          10: `Bắt đầu thực thi tại hàm main().`,
+          11: `Gọi hàm void như một câu lệnh độc lập (không thể gán biến kq = printHello(3);).`,
+          12: `Kết thúc hàm main().`
+        }
+      },
+      {
+        title: `Ví dụ: Nguyên mẫu hàm (Function Prototype) trước main()`,
+        code: `#include <iostream>\nusing namespace std;\n\nint add(int a, int b); // Nguyen mau ham\n\nint main() {\n    cout << "Tong = " << add(10, 20) << endl;\n    return 0;\n}\n\nint add(int a, int b) {\n    return a + b;\n}`,
+        explanations: {
+          1: `Khai báo thư viện <iostream>.`,
+          2: `Sử dụng không gian tên chuẩn std.`,
+          4: `Nguyên mẫu hàm (Prototype) báo trước cho trình biên dịch biết tên, kiểu trả về và danh sách tham số của hàm add.`,
+          6: `Hàm main() được đặt lên đầu chương trình cho dễ đọc.`,
+          7: `Gọi hàm add(10, 20) hợp lệ nhờ đã có nguyên mẫu ở dòng 4.`,
+          8: `Kết thúc hàm main().`,
+          11: `Phần định nghĩa đầy đủ (thân hàm) của add(int a, int b) được viết phía dưới main().`,
+          12: `Tính và trả về tổng a + b.`
+        }
+      }
+    ];
+
+    let currentFuncExIdx = 0;
+    let currentFuncLine = 4;
+
+    function selectFuncExample(idx, btnEl) {
+      currentFuncExIdx = idx;
+      currentFuncLine = 4;
+      const tabs = document.querySelectorAll(`.theory-block .tab-btn`);
+      tabs.forEach(function (t) { t.classList.remove(`is-active`); });
+      if (btnEl) btnEl.classList.add(`is-active`);
+      renderFuncExample();
+    }
+
+    function selectFuncLine(lineNum) {
+      currentFuncLine = lineNum;
+      renderFuncExample();
+    }
+
+    function renderFuncExample() {
+      const ex = FUNC_EXAMPLES[currentFuncExIdx];
+      if (!ex) return;
+      const titleEl = document.getElementById(`func-ex-title`);
+      if (titleEl) titleEl.textContent = ex.title;
+      renderCodeBlock(`func-ex-code`, ex.code, {
+        activeLine: currentFuncLine,
+        onClickFn: `selectFuncLine`
+      });
+      const badgeEl = document.getElementById(`func-line-badge`);
+      const explainEl = document.getElementById(`func-line-explain`);
+      if (badgeEl) badgeEl.textContent = `Giải thích dòng ${currentFuncLine}`;
+      if (explainEl) {
+        explainEl.textContent = ex.explanations[currentFuncLine] || `Dòng dấu ngoặc đóng/mở khối lệnh hoặc dòng trống ngăn cách cấu trúc hàm.`;
+      }
+    }
+
+    /* --- 1.2 Memory Visualizer: Pass by Value vs Pass by Reference --- */
+    let memStep = 0;
+
+    function getMemSteps(mode, initVal) {
+      const n = Number(initVal) || 5;
+      const updated = n + 10;
+      if (mode === `value`) {
+        return {
+          code: `void tang(int x) {\n    x = x + 10;\n}\nint main() {\n    int num = ${n};\n    tang(num);\n    cout << num;\n}`,
+          frames: [
+            { line: 5, mainActive: true, fnActive: false, numVal: `${n}`, xVal: `—`, xChanged: false, numChanged: false, msg: `Trong main(), cấp phát biến num tại địa chỉ 0x7ff0 với giá trị khởi tạo là ${n}.` },
+            { line: 6, mainActive: true, fnActive: true, numVal: `${n}`, xVal: `${n}`, xChanged: false, numChanged: false, msg: `Gọi tang(num): Hàm tạo một BẢN SAO mới tên x tại địa chỉ riêng 0x7ff4 và chép giá trị ${n} vào.` },
+            { line: 2, mainActive: true, fnActive: true, numVal: `${n}`, xVal: `${updated}`, xChanged: true, numChanged: false, msg: `Thực thi x = x + 10: Chỉ ô nhớ bản sao 0x7ff4 tăng thành ${updated}. Ô nhớ num (0x7ff0) vẫn giữ nguyên ${n}!` },
+            { line: 7, mainActive: true, fnActive: false, numVal: `${n}`, xVal: `Đã hủy`, xChanged: false, numChanged: false, msg: `Hàm tang() kết thúc, biến x bị giải phóng. Kết quả cout << num vẫn là ${n} (không đổi).` }
+          ]
+        };
+      }
+      return {
+        code: `void tang(int &x) {\n    x = x + 10;\n}\nint main() {\n    int num = ${n};\n    tang(num);\n    cout << num;\n}`,
+        frames: [
+          { line: 5, mainActive: true, fnActive: false, numVal: `${n}`, xVal: `—`, xChanged: false, numChanged: false, msg: `Trong main(), cấp phát biến num tại địa chỉ 0x7ff0 với giá trị khởi tạo là ${n}.` },
+          { line: 6, mainActive: true, fnActive: true, numVal: `${n}`, xVal: `Tham chiếu → ${n}`, xChanged: false, numChanged: false, msg: `Gọi tang(num): Vì dùng &x (tham biến), x KHÔNG tạo ô nhớ mới mà trỏ thẳng tới địa chỉ 0x7ff0 của num.` },
+          { line: 2, mainActive: true, fnActive: true, numVal: `${updated}`, xVal: `Tham chiếu → ${updated}`, xChanged: true, numChanged: true, msg: `Thực thi x = x + 10: Thay đổi qua tham chiếu x làm giá trị tại 0x7ff0 tăng trực tiếp thành ${updated}!` },
+          { line: 7, mainActive: true, fnActive: false, numVal: `${updated}`, xVal: `Đã thoát`, xChanged: false, numChanged: true, msg: `Hàm tang() kết thúc. Biến gốc num trong main() đã bị thay đổi thành ${updated}!` }
+        ]
+      };
+    }
+
+    function renderMemSim() {
+      const modeEl = document.getElementById(`mem-mode-select`);
+      const valEl = document.getElementById(`mem-init-val`);
+      if (!modeEl || !valEl) return;
+      const mode = modeEl.value;
+      const initVal = valEl.value;
+      const data = getMemSteps(mode, initVal);
+      const stepIdx = Math.min(memStep, data.frames.length);
+      const current = stepIdx > 0 ? data.frames[stepIdx - 1] : null;
+
+      renderCodeBlock(`mem-sim-code`, data.code, {
+        activeLine: current ? current.line : 0
+      });
+
+      const counterEl = document.getElementById(`mem-step-counter`);
+      if (counterEl) counterEl.textContent = `Bước ${stepIdx} / ${data.frames.length}`;
+
+      const fnFrame = document.getElementById(`ram-fn-frame`);
+      const fnTitle = document.getElementById(`ram-fn-title`);
+      const xLabel = document.getElementById(`ram-x-label`);
+      const numValEl = document.getElementById(`ram-num-val`);
+      const xValEl = document.getElementById(`ram-x-val`);
+      const msgEl = document.getElementById(`mem-explain-text`);
+
+      if (fnTitle) fnTitle.textContent = mode === `value` ? `Stack Frame: tang(int x)` : `Stack Frame: tang(int &x)`;
+      if (xLabel) {
+        xLabel.innerHTML = mode === `value`
+          ? `<code class="inline-code">int x</code> <span style="color: var(--on-surface-variant);">[0x7ff4 - bản sao]</span>`
+          : `<code class="inline-code">int &amp;x</code> <span style="color: var(--primary);">[bí danh của 0x7ff0]</span>`;
+      }
+
+      if (!current) {
+        if (fnFrame) fnFrame.classList.add(`ram-frame--inactive`);
+        if (numValEl) {
+          numValEl.textContent = String(Number(initVal) || 5);
+          numValEl.classList.remove(`ram-val--changed`);
+        }
+        if (xValEl) {
+          xValEl.textContent = `—`;
+          xValEl.classList.remove(`ram-val--changed`);
+        }
+        if (msgEl) msgEl.textContent = `Nhấn “Bước tiếp” để quan sát quá trình cấp phát ô nhớ khi gọi hàm.`;
+        return;
+      }
+
+      if (fnFrame) {
+        if (current.fnActive) fnFrame.classList.remove(`ram-frame--inactive`);
+        else fnFrame.classList.add(`ram-frame--inactive`);
+      }
+      if (numValEl) {
+        numValEl.textContent = current.numVal;
+        numValEl.classList.toggle(`ram-val--changed`, current.numChanged);
+      }
+      if (xValEl) {
+        xValEl.textContent = current.xVal;
+        xValEl.classList.toggle(`ram-val--changed`, current.xChanged);
+      }
+      if (msgEl) msgEl.textContent = current.msg;
+    }
+
+    function stepMemSim() {
+      if (memStep < 4) memStep++;
+      else memStep = 0;
+      renderMemSim();
+    }
+
+    function resetMemSim() {
+      memStep = 0;
+      renderMemSim();
+    }
+
+    /* --- 1.4 Inline vs #define demo --- */
+    function updateInlineDemo() {
+      const sel = document.getElementById(`inline-expr-select`);
+      const out = document.getElementById(`inline-demo-result`);
+      if (!sel || !out) return;
+      const val = sel.value;
+      let macroExpand = ``;
+      let macroVal = 0;
+      let inlineVal = 0;
+
+      if (val === `5`) {
+        macroExpand = `5 * 5`;
+        macroVal = 25;
+        inlineVal = 25;
+      } else if (val === `2+3`) {
+        macroExpand = `2 + 3 * 2 + 3`;
+        macroVal = 11;
+        inlineVal = 25;
+      } else {
+        macroExpand = `1 + 4 * 1 + 4`;
+        macroVal = 9;
+        inlineVal = 25;
+      }
+
+      const isBug = macroVal !== inlineVal;
+      out.innerHTML = `
+        <div class="callout ${isBug ? `callout--error` : `callout--positive`}" style="background: var(--background);">
+          <span class="label">#define SQ(x) x * x</span>
+          <div class="mono" style="font-size: 0.9rem;">Thay thế thô: <strong>SQ(${val})</strong> → <code class="inline-code">${macroExpand}</code> = <strong>${macroVal}</strong> ${isBug ? `(SAI logic!)` : `(Đúng)`}</div>
+        </div>
+        <div class="callout callout--positive" style="background: var(--background);">
+          <span class="label">inline int sq(int x) { return x * x; }</span>
+          <div class="mono" style="font-size: 0.9rem;">Tính đối số trước: <strong>sq(${val})</strong> → x = ${inlineVal === 25 && val !== `5` ? `5` : val} → <strong>${inlineVal}</strong> (Chính xác &amp; An toàn kiểu)</div>
+        </div>
+      `;
+    }
+
+    /* --- 1.6 Call Stack Frame Simulator for Recursion --- */
+    let recSteps = [];
+    let recStepIdx = 0;
+    let recPlayTimer = null;
+
+    function buildFactorialTrace(n) {
+      const steps = [];
+      const stack = [];
+      let maxDepth = 0;
+      let frameId = 0;
+
+      function sim(val, depth) {
+        const id = ++frameId;
+        const f = { id: id, label: `factorial(${val})`, param: `n = ${val}`, status: `Đang thực thi`, type: `active` };
+        stack.push(f);
+        if (stack.length > maxDepth) maxDepth = stack.length;
+
+        steps.push({
+          line: 1,
+          phase: `Pha Push (Đi xuống)`,
+          stack: stack.map(function (x) { return Object.assign({}, x); }),
+          maxDepth: maxDepth,
+          output: `...`,
+          msg: `Đẩy Stack Frame mới cho lời gọi factorial(${val}). Ngăn xếp hiện có ${stack.length} tầng.`
+        });
+
+        if (val <= 1) {
+          f.type = `base`;
+          f.status = `Đạt phần neo → return 1`;
+          steps.push({
+            line: 2,
+            phase: `Phần neo (Anchor)`,
+            stack: stack.map(function (x) { return Object.assign({}, x); }),
+            maxDepth: maxDepth,
+            output: `1`,
+            msg: `Kiểm tra if (n <= 1) ĐÚNG với n = ${val}. Đạt phần neo! Không gọi đệ quy nữa, trả về 1.`
+          });
+          stack.pop();
+          return 1;
+        }
+
+        f.status = `Chờ factorial(${val - 1})`;
+        steps.push({
+          line: 4,
+          phase: `Pha Push (Gọi đệ quy)`,
+          stack: stack.map(function (x) { return Object.assign({}, x); }),
+          maxDepth: maxDepth,
+          output: `...`,
+          msg: `factorial(${val}) tạm dừng tại dòng 4, chờ kết quả của lời gọi con factorial(${val - 1}).`
+        });
+
+        const sub = sim(val - 1, depth + 1);
+        const res = val * sub;
+        f.type = `returning`;
+        f.status = `Nhận ${sub} → return ${val} * ${sub} = ${res}`;
+
+        steps.push({
+          line: 4,
+          phase: `Pha Pop (Quay lui)`,
+          stack: stack.map(function (x) { return Object.assign({}, x); }),
+          maxDepth: maxDepth,
+          output: `${res}`,
+          msg: `Quay lui về factorial(${val}): nhận kết quả ${sub}, tính ${val} * ${sub} = ${res} rồi giải phóng Frame này.`
+        });
+
+        stack.pop();
+        return res;
+      }
+
+      const finalVal = sim(n, 0);
+      steps.push({
+        line: 0,
+        phase: `Hoàn tất`,
+        stack: [],
+        maxDepth: maxDepth,
+        output: `${finalVal}`,
+        msg: `Tất cả Stack Frame đã được giải phóng (Pop). Kết quả cuối cùng factorial(${n}) = ${finalVal}.`
+      });
+
+      return {
+        title: `int factorial(int n)`,
+        code: `int factorial(int n) {\n    if (n <= 1) return 1; // Phan neo\n    // Phan de quy:\n    return n * factorial(n - 1);\n}`,
+        steps: steps
+      };
+    }
+
+    function buildPrintNumbersTrace(n) {
+      const steps = [];
+      const stack = [];
+      let maxDepth = 0;
+      let printed = [];
+
+      function sim(val) {
+        const f = { label: `printNumbers(${val})`, param: `n = ${val}`, status: `Kiểm tra n > 0`, type: `active` };
+        stack.push(f);
+        if (stack.length > maxDepth) maxDepth = stack.length;
+
+        steps.push({
+          line: 1,
+          phase: `Pha Push (Đi xuống)`,
+          stack: stack.map(function (x) { return Object.assign({}, x); }),
+          maxDepth: maxDepth,
+          output: printed.length ? printed.join(` `) : `(trống)`,
+          msg: `Đẩy Stack Frame printNumbers(${val}).`
+        });
+
+        if (val <= 0) {
+          f.type = `base`;
+          f.status = `Đạt phần neo (n <= 0) → Dừng`;
+          steps.push({
+            line: 2,
+            phase: `Phần neo (Anchor)`,
+            stack: stack.map(function (x) { return Object.assign({}, x); }),
+            maxDepth: maxDepth,
+            output: printed.length ? printed.join(` `) : `(trống)`,
+            msg: `n = 0 nên điều kiện if (n > 0) SAI. Đạt phần neo, bắt đầu quay lui Pop các Frame.`
+          });
+          stack.pop();
+          return;
+        }
+
+        f.status = `Chờ printNumbers(${val - 1}) trước khi in ${val}`;
+        steps.push({
+          line: 3,
+          phase: `Pha Push (Gọi đệ quy)`,
+          stack: stack.map(function (x) { return Object.assign({}, x); }),
+          maxDepth: maxDepth,
+          output: printed.length ? printed.join(` `) : `(trống)`,
+          msg: `Gọi printNumbers(${val - 1}) TRƯỚC lệnh cout nên số ${val} chưa được in ngay mà nằm chờ trong Frame.`
+        });
+
+        sim(val - 1);
+
+        printed.push(val);
+        f.type = `returning`;
+        f.status = `Thực thi cout << ${val} → Pop`;
+        steps.push({
+          line: 4,
+          phase: `Pha Pop (In kết quả)`,
+          stack: stack.map(function (x) { return Object.assign({}, x); }),
+          maxDepth: maxDepth,
+          output: printed.join(` `),
+          msg: `Quay lui về printNumbers(${val}): thực thi lệnh cout << ${val} nên màn hình xuất ra theo thứ tự tăng dần!`
+        });
+        stack.pop();
+      }
+
+      sim(n);
+      steps.push({
+        line: 0,
+        phase: `Hoàn tất`,
+        stack: [],
+        maxDepth: maxDepth,
+        output: printed.join(` `),
+        msg: `Hoàn thành in dãy số từ 1 đến ${n}. Ngăn xếp đã trống hoàn toàn.`
+      });
+
+      return {
+        title: `void printNumbers(int n)`,
+        code: `void printNumbers(int n) {\n    if (n > 0) {\n        printNumbers(n - 1);\n        cout << n << " ";\n    }\n}`,
+        steps: steps
+      };
+    }
+
+    function buildFibTrace(n) {
+      const steps = [];
+      const stack = [];
+      let maxDepth = 0;
+
+      function sim(val) {
+        const f = { label: `fib(${val})`, param: `n = ${val}`, status: `Đang kiểm tra`, type: `active` };
+        stack.push(f);
+        if (stack.length > maxDepth) maxDepth = stack.length;
+
+        steps.push({
+          line: 1,
+          phase: `Pha Push`,
+          stack: stack.map(function (x) { return Object.assign({}, x); }),
+          maxDepth: maxDepth,
+          output: `...`,
+          msg: `Đẩy Stack Frame cho lời gọi fib(${val}).`
+        });
+
+        if (val <= 1) {
+          f.type = `base`;
+          f.status = `Phần neo → return ${val}`;
+          steps.push({
+            line: 2,
+            phase: `Phần neo (Anchor)`,
+            stack: stack.map(function (x) { return Object.assign({}, x); }),
+            maxDepth: maxDepth,
+            output: `${val}`,
+            msg: `fib(${val}) chạm phần neo (n <= 1), trả về ${val}.`
+          });
+          stack.pop();
+          return val;
+        }
+
+        f.status = `Tính nhánh trái fib(${val - 1})`;
+        steps.push({
+          line: 3,
+          phase: `Nhánh đệ quy 1`,
+          stack: stack.map(function (x) { return Object.assign({}, x); }),
+          maxDepth: maxDepth,
+          output: `...`,
+          msg: `fib(${val}) gọi nhánh thứ nhất: fib(${val - 1}).`
+        });
+        const left = sim(val - 1);
+
+        f.status = `Có fib(${val - 1})=${left}, gọi fib(${val - 2})`;
+        steps.push({
+          line: 3,
+          phase: `Nhánh đệ quy 2`,
+          stack: stack.map(function (x) { return Object.assign({}, x); }),
+          maxDepth: maxDepth,
+          output: `...`,
+          msg: `Đã có fib(${val - 1}) = ${left}. Tiếp tục gọi nhánh thứ hai: fib(${val - 2}).`
+        });
+        const right = sim(val - 2);
+        const total = left + right;
+        f.type = `returning`;
+        f.status = `return ${left} + ${right} = ${total}`;
+        steps.push({
+          line: 3,
+          phase: `Pha Pop (Cộng kết quả)`,
+          stack: stack.map(function (x) { return Object.assign({}, x); }),
+          maxDepth: maxDepth,
+          output: `${total}`,
+          msg: `fib(${val}) tổng hợp ${left} + ${right} = ${total} và giải phóng Frame.`
+        });
+        stack.pop();
+        return total;
+      }
+
+      const finalFib = sim(n);
+      steps.push({
+        line: 0,
+        phase: `Hoàn tất`,
+        stack: [],
+        maxDepth: maxDepth,
+        output: `${finalFib}`,
+        msg: `Hoàn tất tính fib(${n}) = ${finalFib}. Độ sâu ngăn xếp tối đa là ${maxDepth} tầng.`
+      });
+
+      return {
+        title: `int fib(int n)`,
+        code: `int fib(int n) {\n    if (n <= 1) return n;\n    return fib(n - 1) + fib(n - 2);\n}`,
+        steps: steps
+      };
+    }
+
+    let currentRecTrace = null;
+
+    function initRecSim() {
+      stopRecPlay();
+      const algoEl = document.getElementById(`rec-algo-select`);
+      const nEl = document.getElementById(`rec-n-input`);
+      if (!algoEl || !nEl) return;
+
+      const algo = algoEl.value;
+      let n = parseInt(nEl.value, 10);
+      if (isNaN(n) || n < 1) n = 1;
+      const maxN = algo === `fib` ? 5 : 6;
+      if (n > maxN) {
+        n = maxN;
+        nEl.value = String(maxN);
+      }
+
+      if (algo === `fact`) currentRecTrace = buildFactorialTrace(n);
+      else if (algo === `print`) currentRecTrace = buildPrintNumbersTrace(n);
+      else currentRecTrace = buildFibTrace(n);
+
+      recSteps = currentRecTrace.steps;
+      recStepIdx = 0;
+      renderRecSim();
+    }
+
+    function renderRecSim() {
+      if (!currentRecTrace || !recSteps.length) return;
+      const step = recSteps[recStepIdx];
+      const titleEl = document.getElementById(`rec-code-title`);
+      const phaseEl = document.getElementById(`rec-phase-tag`);
+      const stepStat = document.getElementById(`rec-stat-step`);
+      const depthStat = document.getElementById(`rec-stat-depth`);
+      const maxStat = document.getElementById(`rec-stat-max`);
+      const outStat = document.getElementById(`rec-stat-output`);
+      const msgEl = document.getElementById(`rec-step-msg`);
+      const chamber = document.getElementById(`rec-stack-chamber`);
+      const prevBtn = document.getElementById(`rec-prev-btn`);
+      const nextBtn = document.getElementById(`rec-next-btn`);
+
+      if (titleEl) titleEl.textContent = currentRecTrace.title;
+      if (phaseEl) phaseEl.textContent = step.phase;
+      if (stepStat) stepStat.textContent = `${recStepIdx + 1} / ${recSteps.length}`;
+      if (depthStat) depthStat.textContent = String(step.stack.length);
+      if (maxStat) maxStat.textContent = String(step.maxDepth);
+      if (outStat) outStat.textContent = step.output;
+      if (msgEl) msgEl.textContent = step.msg;
+
+      renderCodeBlock(`rec-sim-code`, currentRecTrace.code, { activeLine: step.line });
+
+      if (chamber) {
+        if (step.stack.length === 0) {
+          chamber.innerHTML = `<div class="stack-empty">Ngăn xếp trống — tất cả các Stack Frame đã hoàn tất và được giải phóng.</div>`;
+        } else {
+          chamber.innerHTML = step.stack.map(function (frame, idx) {
+            let cls = ``;
+            if (frame.type === `base`) cls = ` stack-frame--base`;
+            else if (frame.type === `returning`) cls = ` stack-frame--returning`;
+            return `
+              <div class="stack-frame${cls}">
+                <div>
+                  <div class="mono" style="font-weight: 600; font-size: 0.9375rem;">[Tầng ${idx + 1}] ${escapeHtml(frame.label)}</div>
+                  <div class="mono" style="font-size: 0.78rem; color: var(--on-surface-variant);">${escapeHtml(frame.param)}</div>
+                </div>
+                <span class="tag ${frame.type === `base` ? `tag--positive` : `tag--neutral`}">${escapeHtml(frame.status)}</span>
+              </div>
+            `;
+          }).join(``);
+        }
+      }
+
+      if (prevBtn) prevBtn.disabled = recStepIdx === 0;
+      if (nextBtn) nextBtn.disabled = recStepIdx >= recSteps.length - 1;
+    }
+
+    function nextRecStep() {
+      if (recStepIdx < recSteps.length - 1) {
+        recStepIdx++;
+        renderRecSim();
+      } else {
+        stopRecPlay();
+      }
+    }
+
+    function prevRecStep() {
+      stopRecPlay();
+      if (recStepIdx > 0) {
+        recStepIdx--;
+        renderRecSim();
+      }
+    }
+
+    function stopRecPlay() {
+      if (recPlayTimer !== null) {
+        clearInterval(recPlayTimer);
+        recPlayTimer = null;
+      }
+      const btn = document.getElementById(`rec-play-btn`);
+      if (btn) btn.textContent = `Tự chạy`;
+    }
+
+    function toggleRecPlay() {
+      if (recPlayTimer !== null) {
+        stopRecPlay();
+        return;
+      }
+      if (recStepIdx >= recSteps.length - 1) {
+        recStepIdx = 0;
+        renderRecSim();
+      }
+      const btn = document.getElementById(`rec-play-btn`);
+      if (btn) btn.textContent = `Tạm dừng`;
+      recPlayTimer = setInterval(function () {
+        if (recStepIdx < recSteps.length - 1) {
+          recStepIdx++;
+          renderRecSim();
+        } else {
+          stopRecPlay();
+        }
+      }, 950);
+    }
+
+    /* =========================================================================
+       3. SECTION 2: PRACTICE EXERCISES (4-STEP STANDARD)
+       ========================================================================= */
+    const PRACTICE_EXERCISES = [
+      {
+        id: `prac-1`,
+        codeTag: `Bài thực hành 01 · Tham biến`,
+        title: `Hoán đổi hai số nguyên và sắp xếp 3 số tăng dần`,
+        prompt: `Viết hàm hoanDoi(int &a, int &b) sử dụng tham biến để tráo đổi giá trị hai biến. Sau đó viết hàm sapXepTang(int &x, int &y, int &z) gọi lại hàm hoanDoi() để sắp xếp 3 số nguyên nhập từ bàn phím theo thứ tự không giảm.`,
+        step1: `Để hàm hoanDoi() làm thay đổi được giá trị gốc của hai biến bên ngoài, ta bắt buộc phải truyền tham biến (int &a, int &b). Việc sắp xếp 3 số x, y, z thực hiện bằng 3 phép so sánh cặp: (x, y), (x, z) và (y, z); nếu phần tử đứng trước lớn hơn phần tử đứng sau thì hoán đổi.`,
+        step2: [
+          { role: `Input`, name: `x, y, z`, type: `int`, desc: `Ba số nguyên bất kỳ nhập từ bàn phím.` },
+          { role: `Biến trung gian`, name: `temp`, type: `int`, desc: `Lưu tạm giá trị của biến a trước khi ghi đè trong hàm hoanDoi.` },
+          { role: `Output`, name: `x, y, z`, type: `int`, desc: `Ba số đã được sắp xếp theo thứ tự x <= y <= z.` }
+        ],
+        step3: [
+          `Bước 1: Xây dựng hàm hoanDoi(int &a, int &b): gán temp = a; a = b; b = temp.`,
+          `Bước 2: Xây dựng hàm sapXepTang(int &x, int &y, int &z):`,
+          `   - Nếu x > y thì gọi hoanDoi(x, y).`,
+          `   - Nếu x > z thì gọi hoanDoi(x, z) (đảm bảo x nhỏ nhất).`,
+          `   - Nếu y > z thì gọi hoanDoi(y, z) (đảm bảo y <= z).`,
+          `Bước 3: Trong main(), nhập x, y, z; gọi sapXepTang(x, y, z); in kết quả.`
+        ],
+        cppCode: `#include <iostream>\nusing namespace std;\n\nvoid hoanDoi(int &a, int &b) {\n    int temp = a;\n    a = b;\n    b = temp;\n}\n\nvoid sapXepTang(int &x, int &y, int &z) {\n    if (x > y) hoanDoi(x, y);\n    if (x > z) hoanDoi(x, z);\n    if (y > z) hoanDoi(y, z);\n}\n\nint main() {\n    int x, y, z;\n    cout << "Nhap 3 so nguyen: ";\n    cin >> x >> y >> z;\n    sapXepTang(x, y, z);\n    cout << "Thu tu tang dan: " << x << " " << y << " " << z << endl;\n    return 0;\n}`
+      },
+      {
+        id: `prac-2`,
+        codeTag: `Bài thực hành 02 · Hàm & Tái sử dụng`,
+        title: `Kiểm tra số nguyên tố và tính tổng các số nguyên tố từ 1 đến N`,
+        prompt: `Viết hàm bool laSoNguyenTo(int n) trả về true nếu n là số nguyên tố, ngược lại trả về false. Tiếp theo viết hàm long long tongNguyenTo(int N) sử dụng hàm laSoNguyenTo() để tính tổng các số nguyên tố trong đoạn [1, N].`,
+        step1: `Số nguyên tố là số nguyên dương lớn hơn 1 và chỉ chia hết cho 1 và chính nó. Để kiểm tra n có phải số nguyên tố hay không, chỉ cần kiểm tra các ước từ 2 đến phần nguyên căn bậc hai của n (i * i <= n). Nếu tìm thấy một ước chia hết, trả về false ngay lập tức.`,
+        step2: [
+          { role: `Input`, name: `N`, type: `int`, desc: `Giới hạn trên của đoạn số nguyên cần xét (N >= 1).` },
+          { role: `Biến đếm`, name: `i`, type: `int`, desc: `Biến chạy trong vòng lặp kiểm tra ước và duyệt từ 2 đến N.` },
+          { role: `Output`, name: `tong`, type: `long long`, desc: `Tổng tất cả các số nguyên tố trong đoạn [1, N].` }
+        ],
+        step3: [
+          `Bước 1: Hàm laSoNguyenTo(int n): nếu n < 2 trả về false. Lặp i từ 2 trong khi i * i <= n: nếu n % i == 0 trả về false. Kết thúc vòng lặp trả về true.`,
+          `Bước 2: Hàm tongNguyenTo(int N): khởi tạo tong = 0. Lặp i từ 2 đến N: nếu laSoNguyenTo(i) đúng thì cộng dồn i vào tong.`,
+          `Bước 3: Trả về giá trị tong và in kết quả trong main().`
+        ],
+        cppCode: `#include <iostream>\nusing namespace std;\n\nbool laSoNguyenTo(int n) {\n    if (n < 2) return false;\n    for (int i = 2; i * i <= n; i++) {\n        if (n % i == 0) return false;\n    }\n    return true;\n}\n\nlong long tongNguyenTo(int N) {\n    long long tong = 0;\n    for (int i = 2; i <= N; i++) {\n        if (laSoNguyenTo(i)) {\n            tong += i;\n        }\n    }\n    return tong;\n}\n\nint main() {\n    int N;\n    cout << "Nhap N: ";\n    cin >> N;\n    cout << "Tong cac so nguyen to tu 1 den " << N << " la: " << tongNguyenTo(N) << endl;\n    return 0;\n}`
+      },
+      {
+        id: `prac-3`,
+        codeTag: `Bài thực hành 03 · Đệ quy phân nhánh`,
+        title: `Tính số Fibonacci thứ n bằng kỹ thuật Đệ quy`,
+        prompt: `Dãy Fibonacci được định nghĩa: F(0) = 0, F(1) = 1, và F(n) = F(n - 1) + F(n - 2) với n >= 2. Viết hàm đệ quy long long fibonacci(int n) để tìm số hạng thứ n và in ra dãy n số đầu tiên.`,
+        step1: `Bài toán có công thức truy hồi tự nhiên rất phù hợp với đệ quy. Phần neo gồm hai trường hợp cơ bản: n == 0 trả về 0 và n == 1 trả về 1. Phần đệ quy gọi hai bài toán con F(n - 1) và F(n - 2) rồi cộng tổng lại.`,
+        step2: [
+          { role: `Input`, name: `n`, type: `int`, desc: `Số lượng hoặc chỉ số của số hạng Fibonacci cần tìm (n >= 0).` },
+          { role: `Biến đếm`, name: `i`, type: `int`, desc: `Chỉ số chạy từ 0 đến n - 1 để in từng số hạng trong hàm main().` },
+          { role: `Output`, name: `fibonacci(i)`, type: `long long`, desc: `Giá trị các số Fibonacci từ F(0) đến F(n - 1).` }
+        ],
+        step3: [
+          `Bước 1: Xác định Phần neo: nếu n <= 0 trả về 0; nếu n == 1 trả về 1.`,
+          `Bước 2: Xác định Phần đệ quy: trả về fibonacci(n - 1) + fibonacci(n - 2).`,
+          `Bước 3: Trong main(), nhập n; dùng vòng lặp for (int i = 0; i < n; i++) để gọi và in fibonacci(i).`
+        ],
+        cppCode: `#include <iostream>\nusing namespace std;\n\nlong long fibonacci(int n) {\n    // Phan neo (Anchor)\n    if (n <= 0) return 0;\n    if (n == 1) return 1;\n    // Phan de quy\n    return fibonacci(n - 1) + fibonacci(n - 2);\n}\n\nint main() {\n    int n;\n    cout << "Nhap so phan tu n: ";\n    cin >> n;\n    cout << "Day Fibonacci: ";\n    for (int i = 0; i < n; i++) {\n        cout << fibonacci(i) << " ";\n    }\n    cout << endl;\n    return 0;\n}`
+      },
+      {
+        id: `prac-4`,
+        codeTag: `Bài thực hành 04 · Đệ quy Euclid`,
+        title: `Tìm Ước chung lớn nhất (UCLN) bằng thuật toán Euclid đệ quy`,
+        prompt: `Áp dụng tính chất toán học UCLN(a, b) = UCLN(b, a % b) và UCLN(a, 0) = a để viết hàm đệ quy int ucln(int a, int b) tìm ước chung lớn nhất của hai số nguyên dương a và b.`,
+        step1: `Theo thuật toán Euclid, nếu b == 0 thì ước chung lớn nhất chính là a (đây là Phần neo). Khi b != 0, ta giảm bài toán về cặp số nhỏ hơn là (b, a % b) cho đến khi phần dư bằng 0. Để an toàn với số âm, có thể lấy trị tuyệt đối abs() trước khi gọi.`,
+        step2: [
+          { role: `Input`, name: `a, b`, type: `int`, desc: `Hai số nguyên cần tìm ước chung lớn nhất.` },
+          { role: `Biến tham số`, name: `a % b`, type: `int`, desc: `Phần dư phép chia a cho b truyền vào lời gọi đệ quy kế tiếp.` },
+          { role: `Output`, name: `kq`, type: `int`, desc: `Giá trị ước chung lớn nhất của a và b.` }
+        ],
+        step3: [
+          `Bước 1: Xác định Phần neo: nếu b == 0 thì trả về a.`,
+          `Bước 2: Xác định Phần đệ quy: trả về ucln(b, a % b).`,
+          `Bước 3: Trong main(), nhập hai số a, b; xử lý trị tuyệt đối nếu âm; gọi ucln(a, b) và in kết quả.`
+        ],
+        cppCode: `#include <iostream>\n#include <cmath>\nusing namespace std;\n\nint ucln(int a, int b) {\n    // Phan neo: khi so chia bang 0\n    if (b == 0) return a;\n    // Phan de quy: giam cap so theo phep chia lay du\n    return ucln(b, a % b);\n}\n\nint main() {\n    int a, b;\n    cout << "Nhap hai so nguyen a va b: ";\n    cin >> a >> b;\n    int kq = ucln(abs(a), abs(b));\n    cout << "UCLN(" << a << ", " << b << ") = " << kq << endl;\n    return 0;\n}`
+      }
+    ];
+
+    function renderPracticeExercises() {
+      const container = document.getElementById(`practice-list`);
+      if (!container) return;
+
+      container.innerHTML = PRACTICE_EXERCISES.map(function (ex) {
+        const tableRows = ex.step2.map(function (row) {
+          return `
+            <tr>
+              <td><span class="tag tag--neutral">${escapeHtml(row.role)}</span></td>
+              <td class="mono"><strong>${escapeHtml(row.name)}</strong></td>
+              <td class="mono">${escapeHtml(row.type)}</td>
+              <td>${escapeHtml(row.desc)}</td>
+            </tr>
+          `;
+        }).join(``);
+
+        const algoItems = ex.step3.map(function (s) {
+          return `<div class="mono" style="font-size: 0.9rem;">${escapeHtml(s)}</div>`;
+        }).join(``);
+
+        return `
+          <article class="exercise-card" id="${ex.id}">
+            <div class="exercise-head">
+              <div>
+                <span class="label">${escapeHtml(ex.codeTag)}</span>
+                <h3 class="exercise-title">${escapeHtml(ex.title)}</h3>
+              </div>
+              <button type="button" class="btn btn--secondary btn--compact" id="btn-${ex.id}" onclick="toggleSolution('${ex.id}')">
+                Giáo viên: Hiện lời giải chi tiết
+              </button>
+            </div>
+
+            <div class="prose">
+              <p>${escapeHtml(ex.prompt)}</p>
+            </div>
+
+            <div class="solution-drawer" id="sol-${ex.id}">
+              <div class="step-block">
+                <span class="step-badge">Bước 1 · Phân tích bài toán</span>
+                <div class="prose"><p>${escapeHtml(ex.step1)}</p></div>
+              </div>
+
+              <div class="step-block">
+                <span class="step-badge">Bước 2 · Bảng dữ liệu (Input, Output, Biến)</span>
+                <div class="data-table-wrap">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Phân loại</th>
+                        <th>Tên biến</th>
+                        <th>Kiểu dữ liệu</th>
+                        <th>Ý nghĩa</th>
+                      </tr>
+                    </thead>
+                    <tbody>${tableRows}</tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="step-block">
+                <span class="step-badge">Bước 3 · Thuật giải (Mã giả / Các bước)</span>
+                <div class="layer" style="display: grid; gap: var(--space-xs);">${algoItems}</div>
+              </div>
+
+              <div class="step-block">
+                <span class="step-badge">Bước 4 · Mã hóa trên C++</span>
+                <div class="code-panel">
+                  <div class="code-panel-bar">
+                    <span class="code-panel-title">${escapeHtml(ex.id)}.cpp</span>
+                    <button type="button" class="code-copy-btn" onclick="copyCodeFromTarget('code-${ex.id}', this)">Sao chép mã C++</button>
+                  </div>
+                  <div class="code-lines" id="code-${ex.id}"></div>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join(``);
+
+      PRACTICE_EXERCISES.forEach(function (ex) {
+        renderCodeBlock(`code-${ex.id}`, ex.cppCode);
+      });
+    }
+
+    function toggleSolution(exId) {
+      const drawer = document.getElementById(`sol-${exId}`);
+      const btn = document.getElementById(`btn-${exId}`);
+      if (!drawer || !btn) return;
+      const isOpen = drawer.classList.toggle(`is-open`);
+      btn.textContent = isOpen ? `Ẩn lời giải chi tiết` : `Giáo viên: Hiện lời giải chi tiết`;
+      btn.classList.toggle(`btn--secondary`, !isOpen);
+    }
+
+    function toggleAllSolutions(openState) {
+      PRACTICE_EXERCISES.forEach(function (ex) {
+        const drawer = document.getElementById(`sol-${ex.id}`);
+        const btn = document.getElementById(`btn-${ex.id}`);
+        if (!drawer || !btn) return;
+        drawer.classList.toggle(`is-open`, openState);
+        btn.textContent = openState ? `Ẩn lời giải chi tiết` : `Giáo viên: Hiện lời giải chi tiết`;
+        btn.classList.toggle(`btn--secondary`, !openState);
+      });
+    }
+
+    /* =========================================================================
+       4. SECTION 3: QUIZ, ESSAY, STUDENT GATE, TEACHER PASSWORD & PERSISTENCE
+       ========================================================================= */
+    const MC_QUESTIONS = [
+      {
+        q: `Câu 1: Nếu một hàm trong C++ chỉ thực hiện in thông báo ra màn hình và không trả về bất kỳ giá trị nào, kiểu trả về phải khai báo là gì?`,
+        options: [`int`, `void`, `null`, `empty`],
+        correct: 1,
+        explain: `Trong C++, từ khóa void dùng để chỉ định hàm không trả về bất kỳ giá trị nào.`
+      },
+      {
+        q: `Câu 2: Điều gì xảy ra với biến gốc bên ngoài khi truyền vào hàm theo cơ chế Tham trị (Pass by Value)?`,
+        options: [
+          `Biến gốc bị thay đổi theo mọi phép gán bên trong hàm`,
+          `Biến gốc tự động bị xóa sau khi hàm kết thúc`,
+          `Biến gốc giữ nguyên giá trị vì hàm chỉ thao tác trên một bản sao độc lập`,
+          `Trình biên dịch báo lỗi nếu không dùng dấu &`
+        ],
+        correct: 2,
+        explain: `Tham trị tạo một bản sao của giá trị gốc trong khung ngăn xếp của hàm được gọi, nên mọi thay đổi trên tham số không ảnh hưởng đến biến gốc.`
+      },
+      {
+        q: `Câu 3: Cho hàm void capNhat(int &a, int b) { a += 5; b += 5; }. Nếu x = 10, y = 10 và gọi capNhat(x, y); thì sau lệnh gọi giá trị của x và y lần lượt là bao nhiêu?`,
+        options: [`x = 10, y = 10`, `x = 15, y = 15`, `x = 15, y = 10`, `x = 10, y = 15`],
+        correct: 2,
+        explain: `Tham số a được truyền theo tham biến (&a) nên x tăng lên 15; tham số b truyền theo tham trị nên y giữ nguyên là 10.`
+      },
+      {
+        q: `Câu 4: Khi một hàm khai báo biến cục bộ trùng tên với một biến toàn cục đã có trước đó, điều gì xảy ra bên trong hàm đó?`,
+        options: [
+          `Biến toàn cục được ưu tiên sử dụng`,
+          `Biến cục bộ che khuất (shadow) biến toàn cục trong phạm vi hàm đó`,
+          `Cả hai biến cộng dồn giá trị với nhau`,
+          `Chương trình không thể biên dịch`
+        ],
+        correct: 1,
+        explain: `Trong phạm vi hàm có biến cục bộ trùng tên, trình biên dịch ưu tiên sử dụng biến cục bộ, dẫn đến hiện tượng che khuất biến toàn cục.`
+      },
+      {
+        q: `Câu 5: Ưu điểm chính của từ khóa inline trong C++ so với chỉ thị macro #define là gì?`,
+        options: [
+          `inline chỉ chạy được với hàm đệ quy sâu`,
+          `inline kiểm tra kiểu dữ liệu an toàn và không bị lỗi ưu tiên toán tử khi truyền biểu thức`,
+          `inline bắt buộc hàm phải trả về kiểu void`,
+          `#define nhanh hơn vì không cần biên dịch`
+        ],
+        correct: 1,
+        explain: `#define thay thế văn bản thô dễ gây lỗi ưu tiên toán tử (như 2+3*2+3), còn inline được trình biên dịch xử lý an toàn kiểu dữ liệu.`
+      },
+      {
+        q: `Câu 6: Trong cấu trúc một hàm đệ quy, "Phần neo" (Anchor / Base case) có vai trò gì?`,
+        options: [
+          `Tăng tốc độ vòng lặp for`,
+          `Quyết định điểm dừng hữu hạn để hàm không tự gọi lại mãi mãi`,
+          `Cấp phát thêm bộ nhớ Heap`,
+          `Thay thế toàn bộ tham số truyền vào`
+        ],
+        correct: 1,
+        explain: `Phần neo xử lý trường hợp đơn giản nhất có thể giải ngay lập tức, quyết định tính hữu hạn (điểm dừng) của lời giải đệ quy.`
+      },
+      {
+        q: `Câu 7: Nếu lập trình viên viết hàm đệ quy nhưng quên mất Phần neo (hoặc điều kiện dừng không bao giờ đạt tới), lỗi nào thường xảy ra khi chạy chương trình?`,
+        options: [
+          `Chia cho 0 (Division by zero)`,
+          `Tràn bộ nhớ ngăn xếp (Stack Overflow)`,
+          `Lỗi thiếu dấu chấm phẩy`,
+          `Chương trình trả về 0 ngay lập tức`
+        ],
+        correct: 1,
+        explain: `Hàm gọi lại chính nó liên tục đẩy các Stack Frame mới cho đến khi hết vùng nhớ ngăn xếp được cấp phát, gây ra lỗi Stack Overflow.`
+      },
+      {
+        q: `Câu 8: Cho hàm int f(int n) { if (n <= 1) return 1; return n * f(n - 1); }. Giá trị trả về của f(4) là bao nhiêu?`,
+        options: [`4`, `10`, `24`, `120`],
+        correct: 2,
+        explain: `f(4) = 4 * f(3) = 4 * 3 * f(2) = 4 * 3 * 2 * f(1) = 4 * 3 * 2 * 1 = 24.`
+      },
+      {
+        q: `Câu 9: Cho hàm void in(int n) { if (n > 0) { in(n - 1); cout << n << " "; } }. Khi gọi in(3); kết quả in ra màn hình là gì?`,
+        options: [`3 2 1`, `1 2 3`, `3 2 1 0`, `0 1 2 3`],
+        correct: 1,
+        explain: `Vì lời gọi đệ quy in(n - 1) nằm TRƯỚC lệnh cout, các lệnh in chỉ được thực thi theo thứ tự quay lui (Pop từ Stack): in 1, rồi 2, rồi 3.`
+      },
+      {
+        q: `Câu 10: Cơ chế hoạt động của các khung ngăn xếp (Stack Frame) khi gọi hàm đệ quy tuân theo nguyên tắc nào?`,
+        options: [
+          `FIFO — Vào trước ra trước`,
+          `LIFO — Vào sau ra trước (Last In, First Out)`,
+          `Truy cập ngẫu nhiên không theo thứ tự`,
+          `Sắp xếp theo kích thước tham số`
+        ],
+        correct: 1,
+        explain: `Ngăn xếp Call Stack hoạt động theo nguyên tắc LIFO: hàm con được gọi sau cùng (chạm phần neo) sẽ hoàn tất và được giải phóng trước tiên.`
+      }
+    ];
+
+    const ESSAY_QUESTIONS = [
+      {
+        id: `essay-1`,
+        title: `Bài tự luận 1: Xây dựng hàm đệ quy tính tổng dãy số`,
+        prompt: `Viết hàm đệ quy hoàn chỉnh bằng ngôn ngữ C++ có tên tongDay(int n) để tính tổng S(n) = 1 + 2 + 3 + ... + n (với n >= 1). Trong phần chú thích, hãy chỉ rõ đâu là Phần neo và đâu là Phần đệ quy.`,
+        placeholder: `// Nhập mã nguồn C++ của bạn tại đây...\nint tongDay(int n) {\n    \n}`,
+        sampleAnswer: `int tongDay(int n) {\n    // Phần neo: bài toán nhỏ nhất khi n <= 1\n    if (n <= 1) return 1;\n    // Phần đệ quy: S(n) = n + S(n - 1)\n    return n + tongDay(n - 1);\n}`,
+        sampleExplain: `Phần neo dừng tại n <= 1 (trả về 1). Phần đệ quy cộng n với kết quả của tongDay(n - 1). Độ phức tạp không gian Stack là O(n).`
+      },
+      {
+        id: `essay-2`,
+        title: `Bài tự luận 2: Đọc hiểu & Truy vết bộ nhớ (Tham trị, Tham biến, Toàn cục)`,
+        prompt: `Cho đoạn mã C++ sau:\nint g = 5;\nvoid test(int a, int &b) { a += 2; b += g; int g = 100; }\nint main() { int x = 3, y = 4; test(x, y); cout << x << " " << y << " " << g; }\nHãy cho biết kết quả in ra màn hình và giải thích chi tiết lý do từng giá trị.`,
+        placeholder: `Kết quả in ra: ...\nGiải thích:\n- Giá trị x: ...\n- Giá trị y: ...\n- Giá trị g: ...`,
+        sampleAnswer: `Kết quả in ra màn hình: 3 9 5`,
+        sampleExplain: `1) x = 3: tham số a là tham trị nên a += 2 chỉ sửa bản sao, x giữ nguyên 3.\n2) y = 9: tham số b là tham biến (&b) trỏ trực tiếp tới y, khi đó biến g toàn cục đang là 5 nên b += g làm y tăng thành 4 + 5 = 9.\n3) g = 5: lệnh int g = 100; bên trong hàm test() chỉ tạo ra biến cục bộ che khuất tạm thời biến toàn cục và tự hủy khi thoát hàm, nên biến toàn cục g vẫn là 5.`
+      }
+    ];
+
+    let appState = {
+      studentId: ``,
+      studentName: ``,
+      mcAnswers: {},
+      mcSubmitted: false,
+      essays: {},
+      teacherUnlocked: false,
+      teacherShowAnswers: false,
+      elapsedSeconds: 0
+    };
+
+    let quizTimerInterval = null;
+
+    function formatTimer(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      const mm = m < 10 ? `0${m}` : `${m}`;
+      const ss = s < 10 ? `0${s}` : `${s}`;
+      return `${mm}:${ss}`;
+    }
+
+    function startQuizTimer() {
+      stopQuizTimer();
+      const timerTag = document.getElementById(`quiz-timer-tag`);
+      if (timerTag) timerTag.textContent = formatTimer(appState.elapsedSeconds);
+      quizTimerInterval = setInterval(function () {
+        if (!appState.studentId) return;
+        appState.elapsedSeconds += 1;
+        const t = document.getElementById(`quiz-timer-tag`);
+        if (t) t.textContent = formatTimer(appState.elapsedSeconds);
+      }, 1000);
+    }
+
+    function stopQuizTimer() {
+      if (quizTimerInterval !== null) {
+        clearInterval(quizTimerInterval);
+        quizTimerInterval = null;
+      }
+    }
+
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (err) {
+        // Ignore non-fatal storage errors in preview
+      }
+    }
+
+    function unlockQuizSession(event) {
+      if (event) event.preventDefault();
+      const idInput = document.getElementById(`student-id-input`);
+      const nameInput = document.getElementById(`student-name-input`);
+      const errEl = document.getElementById(`student-gate-error`);
+      if (!idInput || !errEl) return false;
+
+      const rawId = idInput.value.trim();
+      const rawName = nameInput ? nameInput.value.trim() : ``;
+
+      if (rawId.length < 4) {
+        idInput.classList.add(`is-error`);
+        errEl.textContent = `Mã Sinh Viên không hợp lệ. Vui lòng nhập ít nhất 4 ký tự (ví dụ: B2412345).`;
+        return false;
+      }
+
+      idInput.classList.remove(`is-error`);
+      errEl.textContent = ``;
+
+      appState.studentId = rawId.toUpperCase();
+      appState.studentName = rawName;
+      applySessionUI();
+      startQuizTimer();
+      persistState();
+      return false;
+    }
+
+    function resetStudentSession(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Nhấn lần nữa để xác nhận`;
+        setTimeout(function () {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Đổi MSSV / Làm lại`;
+          }
+        }, 3500);
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `Đổi MSSV / Làm lại`;
+      }
+      stopQuizTimer();
+      appState.studentId = ``;
+      appState.studentName = ``;
+      appState.mcAnswers = {};
+      appState.mcSubmitted = false;
+      appState.essays = {};
+      appState.elapsedSeconds = 0;
+
+      const idInput = document.getElementById(`student-id-input`);
+      const nameInput = document.getElementById(`student-name-input`);
+      if (idInput) idInput.value = ``;
+      if (nameInput) nameInput.value = ``;
+
+      applySessionUI();
+      persistState();
+    }
+
+    function applySessionUI() {
+      const gate = document.getElementById(`student-gate`);
+      const ws = document.getElementById(`quiz-workspace`);
+      const headerBadge = document.getElementById(`header-mssv-badge`);
+      const activeIdEl = document.getElementById(`active-mssv-display`);
+      const activeNameEl = document.getElementById(`active-name-display`);
+
+      const unlocked = Boolean(appState.studentId);
+      if (gate) gate.style.display = unlocked ? `none` : `grid`;
+      if (ws) ws.classList.toggle(`is-unlocked`, unlocked);
+
+      if (headerBadge) {
+        headerBadge.textContent = unlocked ? `MSSV: ${appState.studentId}` : `Chưa đăng nhập MSSV`;
+        headerBadge.classList.toggle(`tag--positive`, unlocked);
+        headerBadge.classList.toggle(`tag--neutral`, !unlocked);
+      }
+
+      if (activeIdEl) activeIdEl.textContent = appState.studentId;
+      if (activeNameEl) activeNameEl.textContent = appState.studentName ? ` · ${appState.studentName}` : ``;
+
+      renderMultipleChoice();
+      renderEssayQuestions();
+      applyTeacherUI();
+    }
+
+    function renderMultipleChoice() {
+      const container = document.getElementById(`mc-questions-container`);
+      if (!container) return;
+
+      const letters = [`A`, `B`, `C`, `D`];
+      const showExplain = appState.teacherUnlocked && appState.teacherShowAnswers;
+
+      container.innerHTML = MC_QUESTIONS.map(function (qObj, qIdx) {
+        const chosen = appState.mcAnswers[qIdx];
+        let cardCls = ``;
+        let statusTag = ``;
+
+        if (appState.mcSubmitted) {
+          if (chosen === qObj.correct) {
+            cardCls = ` is-correct`;
+            statusTag = `<span class="tag tag--positive">Chính xác</span>`;
+          } else {
+            cardCls = ` is-wrong`;
+            statusTag = `<span class="tag tag--error">Chưa đúng</span>`;
+          }
+        }
+
+        const optionsHtml = qObj.options.map(function (optText, oIdx) {
+          const isSel = chosen === oIdx;
+          return `
+            <label class="option-item${isSel ? ` is-selected` : ``}">
+              <input type="radio" name="mc-q-${qIdx}" value="${oIdx}" ${isSel ? `checked` : ``} onchange="selectMcOption(${qIdx}, ${oIdx})">
+              <span><strong>${letters[oIdx]}.</strong> ${escapeHtml(optText)}</span>
+            </label>
+          `;
+        }).join(``);
+
+        return `
+          <div class="question-card${cardCls}">
+            <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--space-sm);">
+              <strong style="font-size: 1rem;">${escapeHtml(qObj.q)}</strong>
+              ${statusTag}
+            </div>
+            <div class="option-list">${optionsHtml}</div>
+            <div class="teacher-explanation${showExplain ? ` is-visible` : ``}">
+              <span class="label" style="color: var(--tertiary);">Đáp án Giáo viên: Chọn ${letters[qObj.correct]}</span>
+              <div>${escapeHtml(qObj.explain)}</div>
+            </div>
+          </div>
+        `;
+      }).join(``);
+
+      updateMcProgressSummary();
+    }
+
+    function selectMcOption(qIdx, oIdx) {
+      appState.mcAnswers[qIdx] = oIdx;
+      renderMultipleChoice();
+      persistState();
+    }
+
+    function updateMcProgressSummary() {
+      const count = Object.keys(appState.mcAnswers).length;
+      const progTag = document.getElementById(`quiz-progress-tag`);
+      if (progTag) progTag.textContent = `Đã chọn: ${count} / ${MC_QUESTIONS.length} câu`;
+
+      const scoreLabel = document.getElementById(`mc-score-label`);
+      const summaryEl = document.getElementById(`mc-result-summary`);
+      const subEl = document.getElementById(`mc-result-sub`);
+
+      if (appState.mcSubmitted) {
+        let correctCount = 0;
+        MC_QUESTIONS.forEach(function (q, idx) {
+          if (appState.mcAnswers[idx] === q.correct) correctCount++;
+        });
+        if (scoreLabel) scoreLabel.textContent = `Điểm Trắc nghiệm: ${correctCount} / ${MC_QUESTIONS.length}`;
+        if (summaryEl) summaryEl.textContent = `Kết quả sinh viên ${appState.studentId}: Đúng ${correctCount}/${MC_QUESTIONS.length} câu (${Math.round((correctCount / MC_QUESTIONS.length) * 100)}%).`;
+        if (subEl) subEl.textContent = `Bạn có thể rà soát lại các câu chưa đúng ở trên. Mật khẩu Giáo viên (GV2026) dùng để xem lời giải chi tiết.`;
+      } else {
+        if (scoreLabel) scoreLabel.textContent = `Chưa chấm điểm`;
+        if (summaryEl) summaryEl.textContent = `Hoàn thành các câu trắc nghiệm và nhấn nộp bài để kiểm tra kết quả.`;
+      }
+    }
+
+    function gradeMultipleChoice() {
+      appState.mcSubmitted = true;
+      renderMultipleChoice();
+      persistState();
+    }
+
+    function renderEssayQuestions() {
+      const container = document.getElementById(`essay-questions-container`);
+      if (!container) return;
+      const showExplain = appState.teacherUnlocked && appState.teacherShowAnswers;
+
+      container.innerHTML = ESSAY_QUESTIONS.map(function (eq, idx) {
+        const val = appState.essays[eq.id] || ``;
+        return `
+          <div class="question-card">
+            <span class="label">Tự luận 0${idx + 1}</span>
+            <strong style="font-size: 1.0625rem;">${escapeHtml(eq.title)}</strong>
+            <div class="prose" style="white-space: pre-line;">${escapeHtml(eq.prompt)}</div>
+            <div class="field-group">
+              <label class="field-label" for="input-${eq.id}">Bài làm của sinh viên (tự động lưu)</label>
+              <textarea id="input-${eq.id}" class="textarea" placeholder="${escapeHtml(eq.placeholder)}" oninput="updateEssayAnswer('${eq.id}', this.value)">${escapeHtml(val)}</textarea>
+            </div>
+            <div class="teacher-explanation${showExplain ? ` is-visible` : ``}">
+              <span class="label" style="color: var(--tertiary);">Đáp án mẫu &amp; Hướng dẫn chấm (Giáo viên)</span>
+              <div class="code-panel" style="margin-top: var(--space-xs);">
+                <div class="code-lines" id="essay-sample-${eq.id}"></div>
+              </div>
+              <div style="white-space: pre-line; margin-top: var(--space-xs);">${escapeHtml(eq.sampleExplain)}</div>
+            </div>
+          </div>
+        `;
+      }).join(``);
+
+      ESSAY_QUESTIONS.forEach(function (eq) {
+        renderCodeBlock(`essay-sample-${eq.id}`, eq.sampleAnswer);
+      });
+    }
+
+    function updateEssayAnswer(eqId, value) {
+      appState.essays[eqId] = value;
+      persistState();
+    }
+
+    /* --- Teacher Password Gate (GV2026) --- */
+    function unlockTeacherMode(event) {
+      if (event) event.preventDefault();
+      const pwInput = document.getElementById(`teacher-pw-input`);
+      const errEl = document.getElementById(`teacher-pw-error`);
+      if (!pwInput || !errEl) return false;
+
+      const entered = pwInput.value.trim();
+      if (entered !== `GV2026`) {
+        pwInput.classList.add(`is-error`);
+        errEl.textContent = `Mật khẩu Giáo viên không chính xác. Vui lòng nhập đúng mật khẩu (GV2026) để mở đáp án.`;
+        return false;
+      }
+
+      pwInput.classList.remove(`is-error`);
+      errEl.textContent = ``;
+      pwInput.value = ``;
+      appState.teacherUnlocked = true;
+      appState.teacherShowAnswers = true;
+      applyTeacherUI();
+      renderMultipleChoice();
+      renderEssayQuestions();
+      persistState();
+      return false;
+    }
+
+    function lockTeacherMode() {
+      appState.teacherUnlocked = false;
+      appState.teacherShowAnswers = false;
+      applyTeacherUI();
+      renderMultipleChoice();
+      renderEssayQuestions();
+      persistState();
+    }
+
+    function toggleTeacherAnswers() {
+      if (!appState.teacherUnlocked) return;
+      appState.teacherShowAnswers = !appState.teacherShowAnswers;
+      applyTeacherUI();
+      renderMultipleChoice();
+      renderEssayQuestions();
+      persistState();
+    }
+
+    function applyTeacherUI() {
+      const lockedBox = document.getElementById(`teacher-locked-controls`);
+      const unlockedBox = document.getElementById(`teacher-unlocked-controls`);
+      const statusTag = document.getElementById(`teacher-status-tag`);
+      const toggleBtn = document.getElementById(`teacher-toggle-ans-btn`);
+
+      if (lockedBox) lockedBox.style.display = appState.teacherUnlocked ? `none` : `flex`;
+      if (unlockedBox) unlockedBox.style.display = appState.teacherUnlocked ? `flex` : `none`;
+
+      if (statusTag) {
+        if (!appState.teacherUnlocked) {
+          statusTag.textContent = `Đang khóa đáp án`;
+          statusTag.className = `tag tag--neutral`;
+        } else if (appState.teacherShowAnswers) {
+          statusTag.textContent = `Giáo viên · Đang hiện đáp án`;
+          statusTag.className = `tag tag--positive`;
+        } else {
+          statusTag.textContent = `Giáo viên · Đang ẩn đáp án`;
+          statusTag.className = `tag`;
+        }
+      }
+
+      if (toggleBtn) {
+        toggleBtn.textContent = appState.teacherShowAnswers
+          ? `Ẩn đáp án chi tiết & Giải thích`
+          : `Hiện đáp án chi tiết & Giải thích`;
+      }
+    }
+
+    function exportSubmission() {
+      const letters = [`A`, `B`, `C`, `D`];
+      let correctCount = 0;
+      const mcLines = MC_QUESTIONS.map(function (q, idx) {
+        const ans = appState.mcAnswers[idx];
+        const letter = ans !== undefined ? letters[ans] : `Chưa chọn`;
+        if (ans === q.correct) correctCount++;
+        return `Câu ${idx + 1}: Chọn ${letter}`;
+      }).join(`\n`);
+
+      const essayLines = ESSAY_QUESTIONS.map(function (eq) {
+        const txt = appState.essays[eq.id] || `(Chưa làm)`;
+        return `--- ${eq.title} ---\n${txt}\n`;
+      }).join(`\n`);
+
+      const content = [
+        `PHIẾU BÀI LÀM CHƯƠNG 3: HÀM & KỸ THUẬT ĐỆ QUY (C++)`,
+        `==================================================`,
+        `Mã Sinh Viên: ${appState.studentId}`,
+        `Họ và Tên: ${appState.studentName || `(Không nhập)`}`,
+        `Thời gian làm bài: ${formatTimer(appState.elapsedSeconds)}`,
+        `Điểm Trắc nghiệm: ${appState.mcSubmitted ? `${correctCount} / ${MC_QUESTIONS.length}` : `Chưa nộp chấm điểm`}`,
+        ``,
+        `[PHẦN A: TRẮC NGHIỆM]`,
+        mcLines,
+        ``,
+        `[PHẦN B: TỰ LUẬN]`,
+        essayLines
+      ].join(`\n`);
+
+      const filename = `BaiLam_Chuong3_${appState.studentId || `SinhVien`}.txt`;
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: content,
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: filename
+        });
+      }
+    }
+
+    /* =========================================================================
+       5. INITIALIZATION & STATE RESTORE
+       ========================================================================= */
+    async function initArtifact() {
+      // Static & Theory sections
+      renderFuncExample();
+      renderMemSim();
+
+      renderCodeBlock(`scope-ex-code`, `#include <iostream>\nusing namespace std;\n\nint num = -25; // Bien toan cuc\n\nvoid soam() {\n    int num = 10; // BIEN CUC BO che khuat bien toan cuc!\n    cout << "Trong ham soam(), num = " << num << endl;\n}\n\nint main() {\n    soam(); // In ra 10 thay vi -25\n    cout << "Tai main(), bien toan cuc num = " << num << endl;\n    return 0;\n}`);
+
+      updateInlineDemo();
+
+      renderCodeBlock(`rec-concept-code`, `unsigned long long factorial(int n) {\n    // 1. Phan neo (Anchor / Diem dung)\n    if (n == 0 || n == 1) {\n        return 1;\n    }\n    // 2. Phan de quy (Thu nho bai toan)\n    return n * factorial(n - 1);\n}`);
+
+      initRecSim();
+      renderPracticeExercises();
+
+      // Restore persisted state from NotebookLM API shim
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = Object.assign(appState, saved);
+          }
+        }
+      } catch (err) {
+        // Safe fallback to initial state
+      }
+
+      applySessionUI();
+      if (appState.studentId) {
+        startQuizTimer();
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initArtifact);
+  </script>
+</body>
+</html>

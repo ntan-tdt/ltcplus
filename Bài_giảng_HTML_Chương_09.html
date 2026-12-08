@@ -1,0 +1,2873 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="carbon">
+  <title>Chương 9: Khuôn hình (Template) &amp; Xử lý Ngoại lệ (Exception Handling) — C++</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces — Carbon */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --primary-hover: #0353e9;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --tertiary-container: #defbe6;
+      --error: #da1e28;
+      --error-container: #fff1f1;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Code console tokens (Carbon Gray 100 high-contrast) */
+      --code-bg: #161616;
+      --code-surface: #262626;
+      --code-border: #393939;
+      --code-ink: #f4f4f4;
+      --code-kw: #78a9ff;
+      --code-type: #3ddbd9;
+      --code-str: #42be65;
+      --code-cmt: #a8a8a8;
+      --code-num: #ff7eb6;
+
+      /* Shared semantic tokens */
+      --positive: #198038;
+      --warning: #8e6a00;
+      --warning-container: #fcf4d6;
+      --focus: #0f62fe;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+      --callout-bar: 3px solid var(--primary);
+      --callout-success: 3px solid var(--tertiary);
+      --callout-error: 3px solid var(--error);
+      --callout-warning: 3px solid var(--warning);
+
+      /* Type scale — Narrative */
+      --display-size: clamp(2.15rem, 1.4rem + 2.8vw, 3.35rem);
+      --headline-size: clamp(1.55rem, 1.15rem + 1.4vw, 2.2rem);
+      --subhead-size: clamp(1.15rem, 1.05rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.09375rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      display: inline-block;
+    }
+
+    .display-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      line-height: 1.15;
+      letter-spacing: 0;
+      margin: var(--space-sm) 0 var(--space-md) 0;
+      color: var(--on-surface);
+    }
+    .display-title strong { font-weight: 600; }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 300;
+      line-height: 1.2;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+    .section-title strong { font-weight: 600; }
+
+    .subhead {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.3;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+
+    .lede {
+      font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+      color: var(--on-surface-variant);
+      max-width: 68ch;
+      margin: 0 0 var(--space-lg) 0;
+      line-height: 1.5;
+    }
+
+    .prose {
+      max-width: 68ch;
+      color: var(--on-surface);
+    }
+    .prose p { margin: 0 0 var(--space-md) 0; }
+    .prose ul, .prose ol {
+      margin: 0 0 var(--space-md) 0;
+      padding-left: var(--space-lg);
+    }
+    .prose li { margin-bottom: var(--space-xs); }
+
+    code.inline {
+      font-family: var(--font-label);
+      font-size: 0.9em;
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+      padding: 0.1em 0.35em;
+      border-radius: var(--rounded);
+    }
+
+    /* Masthead & Navigation */
+    .masthead {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-lg);
+    }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--rule);
+      margin-bottom: var(--space-lg);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      height: 24px;
+      padding: 0 var(--space-sm);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded-full);
+      font-family: var(--font-body);
+      font-size: var(--label-size);
+      font-weight: 500;
+    }
+    .tag--success {
+      background-color: var(--tertiary-container);
+      color: var(--tertiary);
+    }
+    .tag--neutral {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    /* Jump navigation */
+    .jump-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-lg);
+      border-bottom: var(--rule);
+      margin-top: var(--space-lg);
+    }
+    .jump-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: var(--space-sm) 0;
+      min-height: 44px;
+      text-decoration: none;
+      color: var(--on-surface-variant);
+      font-weight: 400;
+      font-size: 0.9375rem;
+      border-bottom: 2px solid transparent;
+      transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .jump-link:hover {
+      color: var(--primary);
+    }
+    .jump-link.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    /* Metric Strip */
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-lg);
+    }
+    .metric-tile {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .metric-tile.key-tile {
+      border-bottom: var(--indicator);
+    }
+    .key-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 1.875rem;
+      line-height: 1.1;
+      color: var(--on-surface);
+    }
+    .metric-desc {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Carbon Layers */
+    .layer {
+      background-color: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-lg);
+    }
+    .layer .layer {
+      background-color: var(--surface-container-high);
+      padding: var(--space-md);
+    }
+
+    .section-head {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-md);
+      margin-bottom: var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+
+    /* Theory layout: asymmetric 2-col for index + content on wide screens */
+    .theory-layout {
+      display: grid;
+      grid-template-columns: minmax(220px, 260px) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .side-index {
+      position: sticky;
+      top: var(--space-lg);
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+    }
+    .side-index-list {
+      list-style: none;
+      margin: var(--space-sm) 0 0 0;
+      padding: 0;
+    }
+    .side-index-list li + li {
+      border-top: var(--rule);
+    }
+    .side-index-link {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-sm);
+      text-decoration: none;
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+      border-left: 2px solid transparent;
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .side-index-link:hover {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .side-index-link.is-active {
+      border-left: var(--indicator);
+      color: var(--on-surface);
+      font-weight: 600;
+      background-color: var(--background);
+    }
+    .side-index-num {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .theory-stream {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2xl);
+    }
+    .topic-block {
+      border-top: var(--rule);
+      padding-top: var(--space-lg);
+    }
+    .topic-block:first-child {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    /* Asymmetric split inside topic blocks */
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-lg);
+      align-items: start;
+      margin-top: var(--space-md);
+    }
+    .card-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-md);
+      margin: var(--space-md) 0;
+    }
+
+    /* Code blocks */
+    .code-panel {
+      background-color: var(--code-bg);
+      color: var(--code-ink);
+      margin: var(--space-md) 0;
+      border-left: 3px solid var(--primary);
+    }
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding: var(--space-xs) var(--space-md);
+      background-color: var(--code-surface);
+      border-bottom: 1px solid var(--code-border);
+    }
+    .code-lang {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--code-cmt);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .code-pre {
+      margin: 0;
+      padding: var(--space-md);
+      overflow-x: auto;
+      font-family: var(--font-label);
+      font-size: 0.84375rem;
+      line-height: 1.55;
+      tab-size: 4;
+    }
+    .tok-kw { color: var(--code-kw); font-weight: 500; }
+    .tok-type { color: var(--code-type); }
+    .tok-str { color: var(--code-str); }
+    .tok-cmt { color: var(--code-cmt); font-style: italic; }
+    .tok-num { color: var(--code-num); }
+
+    /* Notifications / Callouts */
+    .callout {
+      background-color: var(--surface-container);
+      border-left: var(--callout-bar);
+      padding: var(--space-md);
+      margin: var(--space-md) 0;
+      display: flex;
+      gap: var(--space-md);
+      align-items: flex-start;
+    }
+    .callout--success {
+      border-left: var(--callout-success);
+      background-color: var(--tertiary-container);
+    }
+    .callout--error {
+      border-left: var(--callout-error);
+      background-color: var(--error-container);
+    }
+    .callout--warning {
+      border-left: var(--callout-warning);
+      background-color: var(--warning-container);
+    }
+    .callout-icon {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: var(--primary);
+    }
+    .callout--success .callout-icon { color: var(--tertiary); }
+    .callout--error .callout-icon { color: var(--error); }
+    .callout--warning .callout-icon { color: var(--warning); }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: var(--space-md) 0;
+    }
+    table.carbon-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+      text-align: left;
+    }
+    table.carbon-table thead th {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+    }
+    table.carbon-table tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      vertical-align: top;
+    }
+    table.carbon-table tbody tr:nth-child(even) {
+      background-color: var(--surface-container);
+    }
+    .mono-cell {
+      font-family: var(--font-label);
+      font-size: 0.84375rem;
+    }
+
+    /* Buttons — Carbon square corners, left-aligned */
+    .btn {
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      font-weight: 400;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-xl) var(--space-sm) var(--space-md);
+      border-radius: 0;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: var(--space-sm);
+      text-decoration: none;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn--compact {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-lg) var(--space-xs) var(--space-md);
+    }
+    .btn--code {
+      min-height: 32px;
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      background-color: transparent;
+      color: var(--code-ink);
+      border: 1px solid var(--code-border);
+    }
+    .btn--code:hover {
+      background-color: var(--code-border);
+    }
+    .btn--primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn--primary:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+    .btn--secondary {
+      background-color: transparent;
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn--secondary:hover:not(:disabled) {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn--ghost {
+      background-color: transparent;
+      color: var(--primary);
+      padding-right: var(--space-md);
+    }
+    .btn--ghost:hover:not(:disabled) {
+      background-color: var(--surface-container-high);
+    }
+    .btn--danger {
+      background-color: var(--error);
+      color: var(--on-error);
+    }
+    .btn--danger:hover:not(:disabled) {
+      background-color: var(--on-surface);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    /* Inputs — Carbon 40px, gray 10, bottom underline */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+    }
+    .field-input, .field-select {
+      font-family: inherit;
+      font-size: 0.9375rem;
+      height: 44px;
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: 0;
+      padding: 0 var(--space-md);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .field-select {
+      padding-right: var(--space-xl);
+    }
+    .field-input.is-error {
+      border-bottom: 2px solid var(--error);
+    }
+    .field-textarea {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      line-height: 1.5;
+      min-height: 140px;
+      width: 100%;
+      background-color: var(--surface-container);
+      color: var(--on-surface);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: 0;
+      padding: var(--space-md);
+      resize: vertical;
+    }
+    .field-input:disabled, .field-textarea:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .field-helper {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+    .field-helper.is-error {
+      color: var(--error);
+      font-weight: 500;
+    }
+    .field-helper.is-success {
+      color: var(--tertiary);
+      font-weight: 500;
+    }
+
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .input-row .field-group {
+      flex: 1 1 220px;
+    }
+
+    /* Interactive Labs */
+    .lab-panel {
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+      border-top: var(--indicator);
+      margin-top: var(--space-md);
+    }
+    .stack-frames {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      margin-top: var(--space-md);
+    }
+    .stack-frame {
+      background-color: var(--background);
+      border-left: 3px solid var(--outline);
+      padding: var(--space-sm) var(--space-md);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out), opacity var(--dur-short) var(--ease-out);
+    }
+    .stack-frame.is-active {
+      border-left-color: var(--primary);
+      background-color: var(--primary-container);
+    }
+    .stack-frame.is-unwound {
+      border-left-color: var(--error);
+      background-color: var(--error-container);
+      opacity: 0.72;
+      text-decoration: line-through;
+    }
+    .stack-frame.is-caught {
+      border-left-color: var(--tertiary);
+      background-color: var(--tertiary-container);
+    }
+
+    /* SVG Hierarchy Diagram */
+    .diagram-box {
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+      margin: var(--space-md) 0;
+      overflow-x: auto;
+    }
+
+    /* Practice 4-step section */
+    .practice-card {
+      background-color: var(--background);
+      border: var(--rule);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-xl);
+    }
+    .practice-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    .teacher-bar {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      border-left: var(--indicator);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+    }
+    .solution-drawer {
+      margin-top: var(--space-lg);
+      border-top: 2px solid var(--primary);
+      padding-top: var(--space-lg);
+      display: none;
+    }
+    .solution-drawer.is-open {
+      display: block;
+    }
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px var(--space-sm);
+      background-color: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      margin-bottom: var(--space-xs);
+    }
+    .step-block {
+      margin-bottom: var(--space-lg);
+    }
+    .inline-auth-box {
+      background-color: var(--surface-container-high);
+      padding: var(--space-md);
+      margin-top: var(--space-md);
+      display: none;
+    }
+    .inline-auth-box.is-open {
+      display: block;
+    }
+
+    /* Assessment Section */
+    .assessment-gate {
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+      border-left: var(--indicator);
+      margin-bottom: var(--space-lg);
+    }
+    .teacher-unlock-panel {
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+      border-left: 3px solid var(--data-2);
+      margin-bottom: var(--space-lg);
+    }
+    .quiz-locked {
+      opacity: 0.55;
+      pointer-events: none;
+      user-select: none;
+    }
+    .quiz-item {
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+      margin-bottom: var(--space-md);
+      border-left: 2px solid transparent;
+    }
+    .quiz-item.is-correct {
+      border-left-color: var(--tertiary);
+    }
+    .quiz-item.is-wrong {
+      border-left-color: var(--error);
+    }
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      margin-top: var(--space-md);
+    }
+    .quiz-option {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background-color: var(--background);
+      border: 1px solid var(--outline-variant);
+      cursor: pointer;
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .quiz-option:hover {
+      background-color: var(--surface-container-high);
+    }
+    .quiz-option.is-selected {
+      background-color: var(--primary-container);
+      border-color: var(--primary);
+    }
+    .quiz-option.is-answer-key {
+      background-color: var(--tertiary-container);
+      border-color: var(--tertiary);
+      font-weight: 500;
+    }
+    .quiz-option input[type="radio"] {
+      margin-top: 4px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+    .answer-reveal {
+      margin-top: var(--space-md);
+      padding: var(--space-md);
+      background-color: var(--tertiary-container);
+      border-left: 3px solid var(--tertiary);
+      display: none;
+    }
+    .answer-reveal.is-visible {
+      display: block;
+    }
+
+    .score-banner {
+      background-color: var(--surface-container);
+      padding: var(--space-lg);
+      border-left: var(--indicator);
+      margin: var(--space-lg) 0;
+      display: none;
+    }
+    .score-banner.is-visible {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+
+    /* Footer */
+    .page-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-lg);
+      padding-bottom: var(--space-2xl);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .theory-layout {
+        grid-template-columns: 1fr;
+      }
+      .side-index {
+        position: static;
+      }
+      .split-grid {
+        grid-template-columns: 1fr;
+      }
+      .metric-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .metric-grid {
+        grid-template-columns: 1fr;
+      }
+      .layer, .practice-card, .quiz-item, .lab-panel {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- MASTHEAD -->
+    <header class="masthead">
+      <div class="meta-bar">
+        <span class="label">Giáo trình C++ Hiện đại · Chương 09</span>
+        <div class="btn-row">
+          <span class="tag" id="global-role-badge">Chế độ: Sinh viên</span>
+          <span class="tag tag--neutral" id="global-student-badge">Chưa định danh MSSV</span>
+        </div>
+      </div>
+
+      <h1 class="display-title">
+        Khuôn hình (Template) &amp; <strong>Xử lý Ngoại lệ (Exception Handling)</strong>
+      </h1>
+      <p class="lede">
+        Xây dựng mã nguồn tổng quát độc lập kiểu dữ liệu với Function/Class Templates, ràng buộc kiểu bằng C++20 Concepts, và kiểm soát lỗi thời gian chạy an toàn qua cơ chế <code class="inline">try-catch-throw</code>, <code class="inline">std::exception</code> và RAII.
+      </p>
+
+      <nav class="jump-nav" aria-label="Điều hướng ba phần bài giảng">
+        <a href="#phan-1" class="jump-link is-active" onclick="setActiveJumpLink(this)">
+          <span class="label">01</span> Lý thuyết chi tiết (8 chuyên đề)
+        </a>
+        <a href="#phan-2" class="jump-link" onclick="setActiveJumpLink(this)">
+          <span class="label">02</span> Thực hành chuẩn 4 bước
+        </a>
+        <a href="#phan-3" class="jump-link" onclick="setActiveJumpLink(this)">
+          <span class="label">03</span> Kiểm tra Trắc nghiệm &amp; Tự luận
+        </a>
+      </nav>
+
+      <div class="metric-grid">
+        <div class="metric-tile key-tile">
+          <span class="label">Chuyên đề cốt lõi</span>
+          <span class="key-value">08</span>
+          <span class="metric-desc">Từ Template cơ bản đến C++20 Concepts &amp; RAII</span>
+        </div>
+        <div class="metric-tile">
+          <span class="label">Quy trình thực hành</span>
+          <span class="key-value">04</span>
+          <span class="metric-desc">Phân tích, Bảng dữ liệu, Thuật giải, Mã hóa C++</span>
+        </div>
+        <div class="metric-tile">
+          <span class="label">Bài tập kiểm tra</span>
+          <span class="key-value">10</span>
+          <span class="metric-desc">8 câu Trắc nghiệm khách quan + 2 câu Tự luận</span>
+        </div>
+        <div class="metric-tile">
+          <span class="label">Chuẩn ngôn ngữ</span>
+          <span class="key-value">C++20</span>
+          <span class="metric-desc">Compile-time Constraints &amp; Exception Safety</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- =================================================================== -->
+    <!-- PHẦN 1: LÝ THUYẾT CHI TIẾT                                          -->
+    <!-- =================================================================== -->
+    <section id="phan-1" aria-labelledby="heading-phan-1">
+      <div class="section-head">
+        <div>
+          <span class="label">Phần 01 / Lý thuyết trọng tâm</span>
+          <h2 id="heading-phan-1" class="section-title">Kiến thức nền tảng về <strong>Khuôn hình &amp; Ngoại lệ</strong></h2>
+        </div>
+        <span class="label">Thời lượng gợi ý: 90 phút</span>
+      </div>
+
+      <div class="theory-layout">
+        <!-- Sticky Left Index -->
+        <aside class="side-index" aria-label="Mục lục chuyên đề">
+          <span class="label">Danh mục chuyên đề</span>
+          <ul class="side-index-list">
+            <li><a href="#ly-thuyet-1" class="side-index-link is-active" onclick="setActiveSideLink(this)"><span class="side-index-num">1.1</span> Khuôn hình hàm</a></li>
+            <li><a href="#ly-thuyet-2" class="side-index-link" onclick="setActiveSideLink(this)"><span class="side-index-num">1.2</span> Khuôn hình lớp</a></li>
+            <li><a href="#ly-thuyet-3" class="side-index-link" onclick="setActiveSideLink(this)"><span class="side-index-num">1.3</span> Non-type parameters</a></li>
+            <li><a href="#ly-thuyet-4" class="side-index-link" onclick="setActiveSideLink(this)"><span class="side-index-num">1.4</span> Cơ chế try-catch-throw</a></li>
+            <li><a href="#ly-thuyet-5" class="side-index-link" onclick="setActiveSideLink(this)"><span class="side-index-num">1.5</span> Chuẩn std::exception</a></li>
+            <li><a href="#ly-thuyet-6" class="side-index-link" onclick="setActiveSideLink(this)"><span class="side-index-num">1.6</span> Custom Exceptions</a></li>
+            <li><a href="#ly-thuyet-7" class="side-index-link" onclick="setActiveSideLink(this)"><span class="side-index-num">1.7</span> Kỹ thuật RAII</a></li>
+            <li><a href="#ly-thuyet-8" class="side-index-link" onclick="setActiveSideLink(this)"><span class="side-index-num">1.8</span> C++20 Concepts</a></li>
+          </ul>
+        </aside>
+
+        <!-- Theory Content Stream -->
+        <div class="theory-stream">
+
+          <!-- 1.1 Function Templates -->
+          <article id="ly-thuyet-1" class="topic-block">
+            <span class="label">Chuyên đề 1.1</span>
+            <h3 class="subhead">Khuôn hình hàm (Function Template)</h3>
+            <div class="prose">
+              <p>
+                <strong>Lập trình tổng quát (Generic Programming)</strong> cho phép viết một hàm duy nhất hoạt động trên nhiều kiểu dữ liệu khác nhau mà không phải sao chép mã nguồn. Từ khóa <code class="inline">template &lt;typename T&gt;</code> khai báo <code class="inline">T</code> là một tham số kiểu đại diện.
+              </p>
+              <p>
+                Tại thời điểm biên dịch (compile-time), trình biên dịch thực hiện <strong>Template Instantiation</strong> — tự động suy diễn kiểu dữ liệu từ đối số truyền vào và sinh ra phiên bản hàm cụ thể (ví dụ <code class="inline">findMax&lt;int&gt;</code>, <code class="inline">findMax&lt;double&gt;</code>). Khuôn hình cũng hỗ trợ nhiều tham số kiểu kết hợp với kiểu trả về suy diễn <code class="inline">auto ... -&gt; decltype(...)</code>.
+              </p>
+            </div>
+
+            <div class="code-panel">
+              <div class="code-header">
+                <span class="code-lang">C++ · Function Template (1 tham số &amp; nhiều tham số)</span>
+                <button type="button" class="btn btn--code" onclick="copyCodeBlock(this, 'code-1-1')">Sao chép</button>
+              </div>
+              <pre class="code-pre" id="code-1-1"><span class="tok-kw">#include</span> <span class="tok-str">&lt;iostream&gt;</span>
+<span class="tok-kw">#include</span> <span class="tok-str">&lt;string&gt;</span>
+
+<span class="tok-cmt">// 1. Khuôn hình hàm 1 tham số kiểu: tìm phần tử lớn nhất</span>
+<span class="tok-kw">template</span> &lt;<span class="tok-kw">typename</span> <span class="tok-type">T</span>&gt;
+<span class="tok-type">T</span> findMax(<span class="tok-kw">const</span> <span class="tok-type">T</span> arr[], <span class="tok-type">int</span> size) {
+    <span class="tok-type">T</span> maxVal = arr[<span class="tok-num">0</span>];
+    <span class="tok-kw">for</span> (<span class="tok-type">int</span> i = <span class="tok-num">1</span>; i &lt; size; ++i) {
+        <span class="tok-kw">if</span> (arr[i] &gt; maxVal) maxVal = arr[i];
+    }
+    <span class="tok-kw">return</span> maxVal;
+}
+
+<span class="tok-cmt">// 2. Khuôn hình hàm hoán đổi giá trị</span>
+<span class="tok-kw">template</span> &lt;<span class="tok-kw">typename</span> <span class="tok-type">T</span>&gt;
+<span class="tok-type">void</span> swapValues(<span class="tok-type">T</span>&amp; a, <span class="tok-type">T</span>&amp; b) {
+    <span class="tok-type">T</span> temp = a;
+    a = b;
+    b = temp;
+}
+
+<span class="tok-cmt">// 3. Khuôn hình nhiều tham số kiểu khác nhau (C++11 trailing return type)</span>
+<span class="tok-kw">template</span> &lt;<span class="tok-kw">typename</span> <span class="tok-type">T1</span>, <span class="tok-kw">typename</span> <span class="tok-type">T2</span>&gt;
+<span class="tok-kw">auto</span> sum(<span class="tok-kw">const</span> <span class="tok-type">T1</span>&amp; a, <span class="tok-kw">const</span> <span class="tok-type">T2</span>&amp; b) -&gt; <span class="tok-kw">decltype</span>(a + b) {
+    <span class="tok-kw">return</span> a + b;
+}
+
+<span class="tok-type">int</span> main() {
+    <span class="tok-type">int</span> intArr[] = {<span class="tok-num">1</span>, <span class="tok-num">5</span>, <span class="tok-num">2</span>, <span class="tok-num">8</span>, <span class="tok-num">3</span>};
+    std::cout &lt;&lt; findMax(intArr, <span class="tok-num">5</span>) &lt;&lt; <span class="tok-str">"\n"</span>;     <span class="tok-cmt">// T suy diễn là int -&gt; 8</span>
+    std::cout &lt;&lt; sum(<span class="tok-num">5</span>, <span class="tok-num">2.5</span>) &lt;&lt; <span class="tok-str">"\n"</span>;             <span class="tok-cmt">// T1=int, T2=double -&gt; 7.5</span>
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</pre>
+            </div>
+
+            <!-- Interactive Lab 1: Template Instantiation Inspector -->
+            <div class="lab-panel" aria-label="Mô phỏng Template Instantiation">
+              <span class="label">Phòng thí nghiệm tương tác 1 · Compile-time Instantiation</span>
+              <h4 class="subhead" style="margin-top: var(--space-xs);">Quan sát mã C++ trình biên dịch tự sinh từ <code class="inline">sum(a, b)</code></h4>
+              <div class="input-row">
+                <div class="field-group">
+                  <label class="field-label" for="tpl-type-select">Chọn cặp kiểu dữ liệu (T1, T2)</label>
+                  <select id="tpl-type-select" class="field-select" onchange="updateTemplateLab()">
+                    <option value="int_int">T1 = int, T2 = int</option>
+                    <option value="int_double" selected>T1 = int, T2 = double</option>
+                    <option value="string_string">T1 = std::string, T2 = std::string</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="tpl-val-a">Giá trị a</label>
+                  <input id="tpl-val-a" class="field-input" type="text" value="5" oninput="updateTemplateLab()">
+                </div>
+                <div class="field-group">
+                  <label class="field-label" for="tpl-val-b">Giá trị b</label>
+                  <input id="tpl-val-b" class="field-input" type="text" value="2.5" oninput="updateTemplateLab()">
+                </div>
+              </div>
+              <div class="code-panel" style="margin-bottom: var(--space-sm);">
+                <div class="code-header">
+                  <span class="code-lang">Phiên bản hàm trình biên dịch sinh ra (Instantiated Code)</span>
+                </div>
+                <pre class="code-pre" id="tpl-lab-output"></pre>
+              </div>
+              <div class="callout callout--success" id="tpl-lab-result-box">
+                <i data-lucide="cpu" class="callout-icon" aria-hidden="true"></i>
+                <div id="tpl-lab-result"></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 1.2 Class Templates -->
+          <article id="ly-thuyet-2" class="topic-block">
+            <span class="label">Chuyên đề 1.2</span>
+            <h3 class="subhead">Khuôn hình lớp (Class Template)</h3>
+            <div class="prose">
+              <p>
+                <strong>Khuôn hình lớp</strong> cho phép thiết kế các cấu trúc dữ liệu tổng quát như Ngăn xếp (<code class="inline">Stack&lt;T&gt;</code>), Cặp giá trị (<code class="inline">Pair&lt;T1, T2&gt;</code>), Mảng động (<code class="inline">DynamicArray&lt;T&gt;</code>) hay Danh sách liên kết (<code class="inline">LinkedList&lt;T&gt;</code>) dùng chung một bản thiết kế cho mọi kiểu phần tử.
+              </p>
+              <p>
+                Khác với khuôn hình hàm, khi khai báo đối tượng từ khuôn hình lớp (trước C++17 CTAD), lập trình viên phải chỉ rõ kiểu trong cặp dấu ngoặc nhọn <code class="inline">&lt;...&gt;</code>, ví dụ <code class="inline">Stack&lt;int&gt;</code> hoặc <code class="inline">Pair&lt;int, std::string&gt;</code>. Toàn bộ phần khai báo và cài đặt phương thức của khuôn hình lớp nên đặt trong cùng một file tiêu đề (<code class="inline">.h</code> / <code class="inline">.hpp</code>) để trình biên dịch thấy được định nghĩa khi khởi tạo kiểu.
+              </p>
+            </div>
+
+            <div class="code-panel">
+              <div class="code-header">
+                <span class="code-lang">C++ · Class Template Stack&lt;T&gt; &amp; Pair&lt;T1, T2&gt;</span>
+                <button type="button" class="btn btn--code" onclick="copyCodeBlock(this, 'code-1-2')">Sao chép</button>
+              </div>
+              <pre class="code-pre" id="code-1-2"><span class="tok-kw">#include</span> <span class="tok-str">&lt;iostream&gt;</span>
+<span class="tok-kw">#include</span> <span class="tok-str">&lt;vector&gt;</span>
+<span class="tok-kw">#include</span> <span class="tok-str">&lt;stdexcept&gt;</span>
+
+<span class="tok-kw">template</span> &lt;<span class="tok-kw">typename</span> <span class="tok-type">T</span>&gt;
+<span class="tok-kw">class</span> <span class="tok-type">Stack</span> {
+<span class="tok-kw">private</span>:
+    std::vector&lt;<span class="tok-type">T</span>&gt; data;
+    <span class="tok-type">int</span> capacity;
+<span class="tok-kw">public</span>:
+    <span class="tok-kw">explicit</span> Stack(<span class="tok-type">int</span> cap) : capacity(cap) {}
+
+    <span class="tok-type">void</span> push(<span class="tok-kw">const</span> <span class="tok-type">T</span>&amp; element) {
+        <span class="tok-kw">if</span> (<span class="tok-kw">static_cast</span>&lt;<span class="tok-type">int</span>&gt;(data.size()) &lt; capacity) {
+            data.push_back(element);
+        } <span class="tok-kw">else</span> {
+            <span class="tok-kw">throw</span> std::runtime_error(<span class="tok-str">"Stack is full"</span>);
+        }
+    }
+
+    <span class="tok-type">T</span> pop() {
+        <span class="tok-kw">if</span> (!isEmpty()) {
+            <span class="tok-type">T</span> topElement = data.back();
+            data.pop_back();
+            <span class="tok-kw">return</span> topElement;
+        }
+        <span class="tok-kw">throw</span> std::runtime_error(<span class="tok-str">"Stack is empty"</span>);
+    }
+
+    <span class="tok-type">bool</span> isEmpty() <span class="tok-kw">const</span> { <span class="tok-kw">return</span> data.empty(); }
+    <span class="tok-type">bool</span> isFull() <span class="tok-kw">const</span> { <span class="tok-kw">return</span> <span class="tok-kw">static_cast</span>&lt;<span class="tok-type">int</span>&gt;(data.size()) == capacity; }
+};
+
+<span class="tok-kw">template</span> &lt;<span class="tok-kw">typename</span> <span class="tok-type">T1</span>, <span class="tok-kw">typename</span> <span class="tok-type">T2</span>&gt;
+<span class="tok-kw">class</span> <span class="tok-type">Pair</span> {
+<span class="tok-kw">public</span>:
+    <span class="tok-type">T1</span> first;
+    <span class="tok-type">T2</span> second;
+    Pair(<span class="tok-kw">const</span> <span class="tok-type">T1</span>&amp; f, <span class="tok-kw">const</span> <span class="tok-type">T2</span>&amp; s) : first(f), second(s) {}
+};</pre>
+            </div>
+
+            <div class="table-wrap">
+              <table class="carbon-table">
+                <thead>
+                  <tr>
+                    <th>Tiêu chí so sánh</th>
+                    <th>Function Template</th>
+                    <th>Class Template</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Mục đích chính</td>
+                    <td>Tổng quát hóa thuật toán / hàm xử lý</td>
+                    <td>Tổng quát hóa cấu trúc dữ liệu / lớp đối tượng</td>
+                  </tr>
+                  <tr>
+                    <td>Suy diễn kiểu (Type Deduction)</td>
+                    <td>Tự động suy diễn từ tham số lời gọi</td>
+                    <td>Chỉ rõ <code class="inline">Lop&lt;Kieu&gt;</code> (C++17 trở lên hỗ trợ CTAD qua constructor)</td>
+                  </tr>
+                  <tr>
+                    <td>Nạp chồng (Overloading)</td>
+                    <td>Hỗ trợ nạp chồng nhiều phiên bản template hoặc hàm thường</td>
+                    <td>Không nạp chồng tên lớp; hỗ trợ <em>Template Specialization</em></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <!-- 1.3 Non-type Template Parameters -->
+          <article id="ly-thuyet-3" class="topic-block">
+            <span class="label">Chuyên đề 1.3</span>
+            <h3 class="subhead">Tham số không phải kiểu dữ liệu (Non-type Template Parameters)</h3>
+            <div class="prose">
+              <p>
+                Ngoài tham số kiểu (<code class="inline">typename T</code>), khuôn hình cho phép nhận trực tiếp một <strong>giá trị hằng xác định tại thời điểm biên dịch (compile-time constant)</strong> như số nguyên (<code class="inline">int</code>, <code class="inline">size_t</code>), con trỏ hoặc giá trị enum. Đây là nền tảng của <code class="inline">std::array&lt;T, N&gt;</code> trong thư viện chuẩn STL.
+              </p>
+              <p>
+                Ưu điểm lớn nhất là vùng nhớ mảng <code class="inline">T data[SIZE]</code> được cấp phát trực tiếp trên <strong>Stack</strong> với chi phí cấp phát bằng 0, không bị rò rỉ bộ nhớ heap và có kích thước gắn chặt vào kiểu dữ liệu (ví dụ <code class="inline">StaticArray&lt;int, 5&gt;</code> là kiểu hoàn toàn khác với <code class="inline">StaticArray&lt;int, 10&gt;</code>).
+              </p>
+            </div>
+
+            <div class="split-grid">
+              <div class="code-panel" style="margin: 0;">
+                <div class="code-header">
+                  <span class="code-lang">C++ · StaticArray&lt;T, SIZE&gt;</span>
+                  <button type="button" class="btn btn--code" onclick="copyCodeBlock(this, 'code-1-3')">Sao chép</button>
+                </div>
+                <pre class="code-pre" id="code-1-3"><span class="tok-kw">template</span> &lt;<span class="tok-kw">typename</span> <span class="tok-type">T</span>, <span class="tok-type">int</span> SIZE&gt;
+<span class="tok-kw">class</span> <span class="tok-type">StaticArray</span> {
+<span class="tok-kw">private</span>:
+    <span class="tok-type">T</span> data[SIZE]; <span class="tok-cmt">// SIZE phải là hằng số lúc biên dịch</span>
+<span class="tok-kw">public</span>:
+    <span class="tok-type">T</span>&amp; operator[](<span class="tok-type">int</span> index) {
+        <span class="tok-kw">if</span> (index &gt;= <span class="tok-num">0</span> &amp;&amp; index &lt; SIZE) <span class="tok-kw">return</span> data[index];
+        <span class="tok-kw">throw</span> std::out_of_range(<span class="tok-str">"Index out of bounds"</span>);
+    }
+    <span class="tok-type">int</span> getSize() <span class="tok-kw">const</span> { <span class="tok-kw">return</span> SIZE; }
+};
+
+<span class="tok-cmt">// Cách sử dụng hợp lệ &amp; không hợp lệ:</span>
+<span class="tok-cmt">// StaticArray&lt;int, 5&gt; arr1;      // Hợp lệ (5 là hằng compile-time)</span>
+<span class="tok-cmt">// constexpr int N = 10;</span>
+<span class="tok-cmt">// StaticArray&lt;double, N&gt; arr2;   // Hợp lệ (constexpr)</span>
+<span class="tok-cmt">// int n; std::cin &gt;&gt; n;</span>
+<span class="tok-cmt">// StaticArray&lt;int, n&gt; arr3;      // LỖI BIÊN DỊCH: n không phải hằng</span></pre>
+              </div>
+              <div class="layer">
+                <span class="label">Lưu ý kỹ thuật</span>
+                <h4 class="subhead" style="margin-top: var(--space-xs);">Điều kiện đối số Non-type</h4>
+                <ul class="prose" style="margin-bottom: 0; font-size: 0.9375rem;">
+                  <li>Phải tính được ngay lúc biên dịch: số nguyên trực tiếp (<code class="inline">5</code>), hằng <code class="inline">constexpr</code> hoặc <code class="inline">const int</code> đã khởi tạo sẵn.</li>
+                  <li>Không được truyền biến nhập từ <code class="inline">std::cin</code> lúc chương trình đang chạy (run-time).</li>
+                  <li>Mỗi giá trị <code class="inline">SIZE</code> khác nhau sẽ sinh ra một lớp hoàn toàn độc lập trong mã máy.</li>
+                </ul>
+              </div>
+            </div>
+          </article>
+
+          <!-- 1.4 Exception Handling try-catch-throw -->
+          <article id="ly-thuyet-4" class="topic-block">
+            <span class="label">Chuyên đề 1.4</span>
+            <h3 class="subhead">Cơ chế Xử lý Ngoại lệ (<code class="inline">try - catch - throw</code>)</h3>
+            <div class="prose">
+              <p>
+                <strong>Ngoại lệ (Exception)</strong> là sự cố bất thường xảy ra tại thời điểm chạy (như chia cho 0, truy cập ngoài biên mảng, không mở được tệp). Thay vì trả về mã lỗi dễ bị bỏ qua hoặc làm sập chương trình, C++ tách riêng luồng xử lý lỗi qua 3 từ khóa:
+              </p>
+              <ul>
+                <li><code class="inline">throw</code>: Phát tín hiệu lỗi bằng cách ném ra một đối tượng ngoại lệ tại điểm phát sinh sự cố.</li>
+                <li><code class="inline">try</code>: Bao bọc khối lệnh có khả năng ném ngoại lệ để giám sát.</li>
+                <li><code class="inline">catch</code>: Đón bắt và xử lý ngoại lệ khớp kiểu. Có thể có nhiều khối <code class="inline">catch</code> liên tiếp (xếp từ kiểu cụ thể nhất đến tổng quát nhất), kết thúc bằng <code class="inline">catch (...)</code> để bắt mọi loại ngoại lệ còn lại.</li>
+              </ul>
+              <p>
+                Khi <code class="inline">throw</code> thực thi, C++ thực hiện <strong>Stack Unwinding (Tháo gỡ ngăn xếp)</strong>: dừng hàm hiện tại, lần ngược theo chuỗi lời gọi hàm để tìm khối <code class="inline">catch</code> tương ứng, đồng thời <em>tự động gọi hàm hủy (destructor)</em> của mọi đối tượng cục bộ đã được tạo trên stack.
+              </p>
+            </div>
+
+            <div class="code-panel">
+              <div class="code-header">
+                <span class="code-lang">C++ · Phép chia an toàn &amp; Truy cập vector.at()</span>
+                <button type="button" class="btn btn--code" onclick="copyCodeBlock(this, 'code-1-4')">Sao chép</button>
+              </div>
+              <pre class="code-pre" id="code-1-4"><span class="tok-kw">#include</span> <span class="tok-str">&lt;iostream&gt;</span>
+<span class="tok-kw">#include</span> <span class="tok-str">&lt;stdexcept&gt;</span>
+<span class="tok-kw">#include</span> <span class="tok-str">&lt;vector&gt;</span>
+
+<span class="tok-type">double</span> divide(<span class="tok-type">double</span> numerator, <span class="tok-type">double</span> denominator) {
+    <span class="tok-kw">if</span> (denominator == <span class="tok-num">0</span>) {
+        <span class="tok-kw">throw</span> std::runtime_error(<span class="tok-str">"Loi: Chia cho khong!"</span>);
+    }
+    <span class="tok-kw">return</span> numerator / denominator;
+}
+
+<span class="tok-type">int</span> main() {
+    std::vector&lt;<span class="tok-type">int</span>&gt; numbers = {<span class="tok-num">10</span>, <span class="tok-num">20</span>, <span class="tok-num">30</span>};
+    <span class="tok-kw">try</span> {
+        std::cout &lt;&lt; divide(<span class="tok-num">10</span>, <span class="tok-num">0</span>) &lt;&lt; <span class="tok-str">"\n"</span>;
+        std::cout &lt;&lt; numbers.at(<span class="tok-num">5</span>) &lt;&lt; <span class="tok-str">"\n"</span>; <span class="tok-cmt">// at() tự ném std::out_of_range</span>
+    } <span class="tok-kw">catch</span> (<span class="tok-kw">const</span> std::out_of_range&amp; e) {
+        std::cerr &lt;&lt; <span class="tok-str">"Loi pham vi: "</span> &lt;&lt; e.what() &lt;&lt; <span class="tok-str">"\n"</span>;
+    } <span class="tok-kw">catch</span> (<span class="tok-kw">const</span> std::runtime_error&amp; e) {
+        std::cerr &lt;&lt; <span class="tok-str">"Loi thuc thi: "</span> &lt;&lt; e.what() &lt;&lt; <span class="tok-str">"\n"</span>;
+    } <span class="tok-kw">catch</span> (...) {
+        std::cerr &lt;&lt; <span class="tok-str">"Ngoai le khong xac dinh!\n"</span>;
+    }
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</pre>
+            </div>
+
+            <!-- Interactive Lab 2: Exception & Stack Unwinding Simulator -->
+            <div class="lab-panel" aria-label="Mô phỏng Stack Unwinding">
+              <span class="label">Phòng thí nghiệm tương tác 2 · Stack Unwinding &amp; try-catch</span>
+              <h4 class="subhead" style="margin-top: var(--space-xs);">Mô phỏng luồng thực thi khi ném ngoại lệ qua nhiều tầng hàm</h4>
+              <div class="input-row">
+                <div class="field-group">
+                  <label class="field-label" for="exc-scenario">Chọn kịch bản đầu vào</label>
+                  <select id="exc-scenario" class="field-select" onchange="resetExceptionSim()">
+                    <option value="div_zero">Chia cho 0: divide(15, 0) -&gt; ném std::runtime_error</option>
+                    <option value="out_range">Ngoài phạm vi: vec.at(8) -&gt; ném std::out_of_range</option>
+                    <option value="normal">Bình thường: divide(15, 3) &amp; vec.at(1) -&gt; không có lỗi</option>
+                  </select>
+                </div>
+                <div class="btn-row">
+                  <button type="button" class="btn btn--primary btn--compact" onclick="nextExceptionStep()">Bước tiếp theo</button>
+                  <button type="button" class="btn btn--secondary btn--compact" onclick="resetExceptionSim()">Đặt lại</button>
+                </div>
+              </div>
+              <div class="stack-frames" id="exc-stack-frames"></div>
+              <div class="callout" id="exc-step-log" style="margin-top: var(--space-md);">
+                <i data-lucide="terminal" class="callout-icon" aria-hidden="true"></i>
+                <div id="exc-step-text">Nhấn "Bước tiếp theo" để theo dõi từng giai đoạn gọi hàm, phát sinh throw và Stack Unwinding.</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- 1.5 Standard Exception Hierarchy -->
+          <article id="ly-thuyet-5" class="topic-block">
+            <span class="label">Chuyên đề 1.5</span>
+            <h3 class="subhead">Phân cấp Ngoại lệ Chuẩn (<code class="inline">std::exception</code>)</h3>
+            <div class="prose">
+              <p>
+                Thư viện chuẩn <code class="inline">&lt;stdexcept&gt;</code> tổ chức các lớp ngoại lệ theo cây kế thừa bắt nguồn từ <code class="inline">std::exception</code>. Mọi lớp con đều ghi đè phương thức ảo <code class="inline">const char* what() const noexcept</code> trả về thông điệp mô tả lỗi.
+              </p>
+              <p>
+                <strong>Quy tắc vàng khi bắt ngoại lệ:</strong> Luôn bắt theo <strong>tham chiếu hằng</strong> (<code class="inline">catch (const std::exception&amp; e)</code>) để tránh hiện tượng cắt cụt đối tượng (<em>Object Slicing</em>) và bảo toàn thông tin đa hình của lớp con, đồng thời xếp lớp con cụ thể đứng trước lớp cha.
+              </p>
+            </div>
+
+            <div class="diagram-box">
+              <span class="label" style="margin-bottom: var(--space-sm);">Sơ đồ phân cấp cây kế thừa std::exception (&lt;exception&gt;, &lt;stdexcept&gt;)</span>
+              <svg viewBox="0 0 820 270" width="100%" style="max-width: 820px; display: block;" role="img" aria-label="Sơ đồ phân cấp lớp ngoại lệ chuẩn std::exception">
+                <!-- Connector lines -->
+                <path d="M410 52 L410 82 M140 82 L680 82 M140 82 L140 108 M410 82 L410 108 M680 82 L680 108" stroke="var(--outline)" stroke-width="1.5" fill="none" />
+                <path d="M140 152 L140 182 M410 152 L410 182 M680 152 L680 182" stroke="var(--outline)" stroke-width="1.5" fill="none" />
+
+                <!-- Root: std::exception -->
+                <rect x="305" y="10" width="210" height="42" fill="var(--primary)" />
+                <text x="410" y="31" text-anchor="middle" fill="var(--on-primary)" font-family="var(--font-label)" font-size="13" font-weight="600">std::exception</text>
+                <text x="410" y="45" text-anchor="middle" fill="var(--primary-container)" font-family="var(--font-label)" font-size="10">virtual what() const noexcept</text>
+
+                <!-- Level 1: logic_error -->
+                <rect x="35" y="108" width="210" height="44" fill="var(--background)" stroke="var(--primary)" stroke-width="1.5" />
+                <text x="140" y="128" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-label)" font-size="12" font-weight="600">std::logic_error</text>
+                <text x="140" y="143" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-body)" font-size="11">Lỗi logic có thể phát hiện trước</text>
+
+                <!-- Level 1: runtime_error -->
+                <rect x="305" y="108" width="210" height="44" fill="var(--background)" stroke="var(--data-2)" stroke-width="1.5" />
+                <text x="410" y="128" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-label)" font-size="12" font-weight="600">std::runtime_error</text>
+                <text x="410" y="143" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-body)" font-size="11">Lỗi chỉ phát sinh lúc chạy</text>
+
+                <!-- Level 1: bad_alloc / bad_cast -->
+                <rect x="575" y="108" width="210" height="44" fill="var(--background)" stroke="var(--error)" stroke-width="1.5" />
+                <text x="680" y="128" text-anchor="middle" fill="var(--on-surface)" font-family="var(--font-label)" font-size="12" font-weight="600">std::bad_alloc / bad_cast</text>
+                <text x="680" y="143" text-anchor="middle" fill="var(--on-surface-variant)" font-family="var(--font-body)" font-size="11">Lỗi cấp phát heap &amp; ép kiểu</text>
+
+                <!-- Level 2 children -->
+                <rect x="20" y="182" width="240" height="76" fill="var(--surface-container-high)" />
+                <text x="34" y="202" fill="var(--on-surface)" font-family="var(--font-label)" font-size="11">• std::invalid_argument</text>
+                <text x="34" y="218" fill="var(--on-surface)" font-family="var(--font-label)" font-size="11">• std::domain_error</text>
+                <text x="34" y="234" fill="var(--on-surface)" font-family="var(--font-label)" font-size="11">• std::length_error</text>
+                <text x="34" y="250" fill="var(--on-surface)" font-family="var(--font-label)" font-size="11">• std::out_of_range</text>
+
+                <rect x="290" y="182" width="240" height="76" fill="var(--surface-container-high)" />
+                <text x="304" y="205" fill="var(--on-surface)" font-family="var(--font-label)" font-size="11">• std::range_error</text>
+                <text x="304" y="224" fill="var(--on-surface)" font-family="var(--font-label)" font-size="11">• std::overflow_error</text>
+                <text x="304" y="243" fill="var(--on-surface)" font-family="var(--font-label)" font-size="11">• std::underflow_error</text>
+
+                <rect x="560" y="182" width="240" height="76" fill="var(--surface-container-high)" />
+                <text x="574" y="205" fill="var(--on-surface)" font-family="var(--font-label)" font-size="11">• new hết RAM -&gt; bad_alloc</text>
+                <text x="574" y="224" fill="var(--on-surface)" font-family="var(--font-label)" font-size="11">• dynamic_cast tham chiếu</text>
+                <text x="574" y="243" fill="var(--on-surface)" font-family="var(--font-label)" font-size="11">• std::filesystem_error</text>
+              </svg>
+            </div>
+          </article>
+
+          <!-- 1.6 Custom Exceptions -->
+          <article id="ly-thuyet-6" class="topic-block">
+            <span class="label">Chuyên đề 1.6</span>
+            <h3 class="subhead">Ngoại lệ Tùy chỉnh (Custom Exceptions)</h3>
+            <div class="prose">
+              <p>
+                Trong các hệ thống nghiệp vụ thực tế (ngân hàng, quản lý sinh viên, xử lý tệp), ta thường tự định nghĩa lớp ngoại lệ kế thừa từ <code class="inline">std::runtime_error</code> hoặc <code class="inline">std::exception</code> để gắn thêm dữ liệu ngữ cảnh (như mã lỗi, giá trị nhập sai) giúp việc ghi nhật ký và khôi phục lỗi chính xác hơn.
+              </p>
+            </div>
+
+            <div class="code-panel">
+              <div class="code-header">
+                <span class="code-lang">C++ · Custom Exception kế thừa std::runtime_error</span>
+                <button type="button" class="btn btn--code" onclick="copyCodeBlock(this, 'code-1-6')">Sao chép</button>
+              </div>
+              <pre class="code-pre" id="code-1-6"><span class="tok-kw">#include</span> <span class="tok-str">&lt;iostream&gt;</span>
+<span class="tok-kw">#include</span> <span class="tok-str">&lt;stdexcept&gt;</span>
+<span class="tok-kw">#include</span> <span class="tok-str">&lt;string&gt;</span>
+
+<span class="tok-kw">class</span> <span class="tok-type">InvalidScoreException</span> : <span class="tok-kw">public</span> std::runtime_error {
+<span class="tok-kw">private</span>:
+    <span class="tok-type">double</span> invalidScore;
+<span class="tok-kw">public</span>:
+    InvalidScoreException(<span class="tok-type">double</span> score, <span class="tok-kw">const</span> std::string&amp; msg)
+        : std::runtime_error(msg), invalidScore(score) {}
+
+    <span class="tok-type">double</span> getScore() <span class="tok-kw">const</span> <span class="tok-kw">noexcept</span> { <span class="tok-kw">return</span> invalidScore; }
+};
+
+<span class="tok-type">void</span> setStudentGPA(<span class="tok-type">double</span> gpa) {
+    <span class="tok-kw">if</span> (gpa &lt; <span class="tok-num">0.0</span> || gpa &gt; <span class="tok-num">10.0</span>) {
+        <span class="tok-kw">throw</span> InvalidScoreException(gpa, <span class="tok-str">"Diem phai nam trong doan [0, 10]"</span>);
+    }
+}</pre>
+            </div>
+          </article>
+
+          <!-- 1.7 RAII -->
+          <article id="ly-thuyet-7" class="topic-block">
+            <span class="label">Chuyên đề 1.7</span>
+            <h3 class="subhead">Kỹ thuật RAII (Resource Acquisition Is Initialization)</h3>
+            <div class="prose">
+              <p>
+                <strong>RAII</strong> là nguyên lý thiết kế cốt lõi bảo đảm an toàn ngoại lệ (Exception Safety) trong C++: <em>việc sở hữu tài nguyên (bộ nhớ heap, tệp tin, kết nối mạng) gắn chặt với vòng đời của một đối tượng cục bộ trên Stack</em>. Tài nguyên được cấp phát trong <strong>Constructor</strong> và chắc chắn được giải phóng trong <strong>Destructor</strong>.
+              </p>
+              <p>
+                Nhờ cơ chế <em>Stack Unwinding</em>, khi ngoại lệ xảy ra giữa chừng, Destructor của đối tượng RAII vẫn tự động chạy — loại bỏ hoàn toàn lỗi rò rỉ bộ nhớ (<code class="inline">new</code>/<code class="inline">delete</code> bị bỏ qua) hay quên đóng tệp tin (<code class="inline">std::ifstream</code>, <code class="inline">std::unique_ptr</code>).
+              </p>
+            </div>
+
+            <div class="card-grid-2">
+              <div class="code-panel" style="margin: 0; border-left-color: var(--error);">
+                <div class="code-header">
+                  <span class="code-lang">Kém an toàn · Con trỏ thô (Dễ rò rỉ)</span>
+                </div>
+                <pre class="code-pre"><span class="tok-type">void</span> processUnsafe() {
+    <span class="tok-type">int</span>* buf = <span class="tok-kw">new</span> <span class="tok-type">int</span>[<span class="tok-num">100</span>];
+    <span class="tok-kw">if</span> (errorDetected()) {
+        <span class="tok-kw">throw</span> std::runtime_error(<span class="tok-str">"Loi!"</span>);
+        <span class="tok-cmt">// RÒ RỈ RAM: delete[] không chạy!</span>
+    }
+    <span class="tok-kw">delete</span>[] buf;
+}</pre>
+              </div>
+              <div class="code-panel" style="margin: 0; border-left-color: var(--tertiary);">
+                <div class="code-header">
+                  <span class="code-lang">Chuẩn RAII · std::unique_ptr / ifstream</span>
+                </div>
+                <pre class="code-pre"><span class="tok-kw">#include</span> <span class="tok-str">&lt;memory&gt;</span>
+<span class="tok-type">void</span> processSafe() {
+    <span class="tok-kw">auto</span> buf = std::make_unique&lt;<span class="tok-type">int</span>[]&gt;(<span class="tok-num">100</span>);
+    <span class="tok-kw">if</span> (errorDetected()) {
+        <span class="tok-kw">throw</span> std::runtime_error(<span class="tok-str">"Loi!"</span>);
+        <span class="tok-cmt">// AN TOÀN: unique_ptr tự giải phóng!</span>
+    }
+}</pre>
+              </div>
+            </div>
+          </article>
+
+          <!-- 1.8 C++20 Concepts -->
+          <article id="ly-thuyet-8" class="topic-block">
+            <span class="label">Chuyên đề 1.8 · C++20 Modern</span>
+            <h3 class="subhead">Giới thiệu C++20 Concepts (Ràng buộc Khuôn hình)</h3>
+            <div class="prose">
+              <p>
+                Trước C++20, khuôn hình chấp nhận mọi kiểu dữ liệu rồi mới kiểm tra phép toán bên trong thân hàm, khiến thông báo lỗi khi truyền sai kiểu dài hàng chục dòng và rất khó đọc. <strong>C++20 Concepts</strong> (<code class="inline">&lt;concepts&gt;</code>) giải quyết triệt để vấn đề này bằng cách khai báo ràng buộc rõ ràng ngay tại giao diện khuôn hình với từ khóa <code class="inline">concept</code> và <code class="inline">requires</code>.
+              </p>
+            </div>
+
+            <div class="code-panel">
+              <div class="code-header">
+                <span class="code-lang">C++20 · Định nghĩa Concept &amp; Mệnh đề requires</span>
+                <button type="button" class="btn btn--code" onclick="copyCodeBlock(this, 'code-1-8')">Sao chép</button>
+              </div>
+              <pre class="code-pre" id="code-1-8"><span class="tok-kw">#include</span> <span class="tok-str">&lt;iostream&gt;</span>
+<span class="tok-kw">#include</span> <span class="tok-str">&lt;concepts&gt;</span>
+
+<span class="tok-cmt">// Định nghĩa Concept: kiểu T phải là số nguyên hoặc số thực</span>
+<span class="tok-kw">template</span> &lt;<span class="tok-kw">typename</span> <span class="tok-type">T</span>&gt;
+<span class="tok-kw">concept</span> Numeric = std::integral&lt;<span class="tok-type">T</span>&gt; || std::floating_point&lt;<span class="tok-type">T</span>&gt;;
+
+<span class="tok-cmt">// Định nghĩa Concept bằng requires: kiểu T hỗ trợ toán tử &gt;</span>
+<span class="tok-kw">template</span> &lt;<span class="tok-kw">typename</span> <span class="tok-type">T</span>&gt;
+<span class="tok-kw">concept</span> Comparable = <span class="tok-kw">requires</span>(<span class="tok-type">T</span> a, <span class="tok-type">T</span> b) {
+    { a &gt; b } -&gt; std::convertible_to&lt;<span class="tok-type">bool</span>&gt;;
+};
+
+<span class="tok-kw">template</span> &lt;Numeric <span class="tok-type">T</span>&gt;
+<span class="tok-type">T</span> safeAverage(<span class="tok-type">T</span> a, <span class="tok-type">T</span> b) {
+    <span class="tok-kw">return</span> (a + b) / <span class="tok-num">2</span>;
+}
+
+<span class="tok-type">int</span> main() {
+    std::cout &lt;&lt; safeAverage(<span class="tok-num">8.0</span>, <span class="tok-num">9.5</span>) &lt;&lt; <span class="tok-str">"\n"</span>; <span class="tok-cmt">// Hợp lệ: double thỏa Numeric</span>
+    <span class="tok-cmt">// safeAverage("A", "B"); // Lỗi ngay tại điểm gọi: constraint Numeric not satisfied!</span>
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</pre>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PHẦN 2: THỰC HÀNH CHUẨN 4 BƯỚC                                      -->
+    <!-- =================================================================== -->
+    <section id="phan-2" aria-labelledby="heading-phan-2">
+      <div class="section-head">
+        <div>
+          <span class="label">Phần 02 / Thực hành lập trình</span>
+          <h2 id="heading-phan-2" class="section-title">Thực hành <strong>Chuẩn 4 Bước</strong> (Dành cho Giáo viên &amp; Sinh viên)</h2>
+        </div>
+        <span class="label">Phân tích · Bảng dữ liệu · Thuật giải · Mã hóa C++</span>
+      </div>
+
+      <div class="callout" style="margin-bottom: var(--space-lg);">
+        <i data-lucide="layers" class="callout-icon" aria-hidden="true"></i>
+        <div>
+          <strong>Quy trình thực hành chuẩn 4 bước:</strong> Sinh viên đọc đề bài và tự hoàn thành đủ 4 bước trước khi kiểm tra. Nút <strong>Ẩn/Hiện lời giải</strong> yêu cầu xác thực mật khẩu Giáo viên để bảo đảm tính chủ động khi giảng dạy trên lớp.
+        </div>
+      </div>
+
+      <!-- Bài thực hành 1 -->
+      <article class="practice-card">
+        <div class="practice-header">
+          <div>
+            <span class="label">Bài thực hành 01 · Non-type Template &amp; Exception</span>
+            <h3 class="subhead" style="margin-top: var(--space-xs);">Xây dựng Khuôn hình lớp <code class="inline">SafeStaticArray&lt;T, SIZE&gt;</code></h3>
+          </div>
+          <span class="tag">Mức độ: Trung bình · Khá</span>
+        </div>
+
+        <div class="prose">
+          <p>
+            <strong>Đề bài:</strong> Thiết kế khuôn hình lớp <code class="inline">SafeStaticArray&lt;T, SIZE&gt;</code> với <code class="inline">T</code> là kiểu phần tử và <code class="inline">SIZE</code> là hằng số kích thước nguyên dương. Lớp cần hỗ trợ gán giá trị, truy cập phần tử an toàn qua <code class="inline">at(int index)</code> (ném <code class="inline">std::out_of_range</code> nếu chỉ số nằm ngoài <code class="inline">[0, SIZE - 1]</code>), và phương thức <code class="inline">findMax()</code> trả về giá trị lớn nhất (ném <code class="inline">std::logic_error</code> nếu <code class="inline">SIZE &lt;= 0</code>). Viết hàm <code class="inline">main()</code> kiểm thử cả hai kiểu <code class="inline">int</code> và <code class="inline">double</code> kèm khối <code class="inline">try-catch</code>.
+          </p>
+        </div>
+
+        <!-- Teacher Toggle Bar for Practice 1 -->
+        <div class="teacher-bar">
+          <div>
+            <span class="label">Bảng điều khiển Giáo viên · Bài 01</span>
+            <div style="font-size: 0.875rem; color: var(--on-surface-variant);" id="prac-status-1">
+              Lời giải chuẩn 4 bước đang được ẩn. Yêu cầu xác thực mật khẩu Giáo viên để mở.
+            </div>
+          </div>
+          <button type="button" class="btn btn--primary btn--compact" id="prac-btn-1" onclick="togglePracticeSolution(1)">
+            <i data-lucide="lock" width="16" height="16" aria-hidden="true"></i>
+            <span>Hiện lời giải (Giáo viên)</span>
+          </button>
+        </div>
+
+        <!-- Inline Teacher Auth Prompt for Practice 1 -->
+        <div class="inline-auth-box" id="prac-auth-1">
+          <div class="input-row">
+            <div class="field-group">
+              <label class="field-label" for="prac-pass-1">Nhập mật khẩu Giáo viên để mở lời giải chuẩn 4 bước</label>
+              <input type="password" id="prac-pass-1" class="field-input" placeholder="Nhập mật khẩu Giáo viên...">
+            </div>
+            <button type="button" class="btn btn--primary btn--compact" onclick="verifyTeacherFromPractice(1)">Xác thực &amp; Mở lời giải</button>
+          </div>
+          <div class="field-helper" id="prac-auth-msg-1" style="margin-top: var(--space-xs);">Chỉ cần xác thực một lần để mở quyền Giáo viên toàn trang.</div>
+        </div>
+
+        <!-- 4-Step Solution Drawer 1 -->
+        <div class="solution-drawer" id="prac-sol-1">
+          <div class="step-block">
+            <span class="step-badge">BƯỚC 1 · PHÂN TÍCH BÀI TOÁN</span>
+            <div class="prose">
+              <ul>
+                <li><strong>Bài toán:</strong> Cần một mảng kích thước cố định trên Stack có khả năng dùng chung cho nhiều kiểu dữ liệu (<code class="inline">int</code>, <code class="inline">double</code>, <code class="inline">std::string</code>...) và tự kiểm soát lỗi truy cập sai chỉ số thay vì gây lỗi bộ nhớ âm thầm như mảng C truyền thống.</li>
+                <li><strong>Input:</strong> Kiểu dữ liệu <code class="inline">T</code>, hằng biên dịch <code class="inline">SIZE</code>, vị trí <code class="inline">index</code> và giá trị phần tử cần ghi/đọc.</li>
+                <li><strong>Output:</strong> Giá trị tại chỉ số <code class="inline">index</code>, giá trị lớn nhất trong mảng, hoặc thông báo ngoại lệ rõ ràng qua <code class="inline">e.what()</code>.</li>
+                <li><strong>Trường hợp biên (Edge Cases):</strong> <code class="inline">index &lt; 0</code> hoặc <code class="inline">index &gt;= SIZE</code>; mảng rỗng (<code class="inline">SIZE &lt;= 0</code>) khi gọi <code class="inline">findMax()</code>.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="step-block">
+            <span class="step-badge">BƯỚC 2 · BẢNG DỮ LIỆU</span>
+            <div class="table-wrap">
+              <table class="carbon-table">
+                <thead>
+                  <tr>
+                    <th>Thành phần / Biến</th>
+                    <th>Kiểu dữ liệu</th>
+                    <th>Phạm vi / Vai trò</th>
+                    <th>Ràng buộc &amp; Ngoại lệ</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="mono-cell">T</td>
+                    <td class="mono-cell">typename (Template)</td>
+                    <td>Kiểu phần tử mảng</td>
+                    <td>Hỗ trợ phép gán và so sánh <code class="inline">&gt;</code></td>
+                  </tr>
+                  <tr>
+                    <td class="mono-cell">SIZE</td>
+                    <td class="mono-cell">int (Non-type)</td>
+                    <td>Số phần tử tối đa của mảng</td>
+                    <td>Hằng compile-time, <code class="inline">SIZE &gt; 0</code></td>
+                  </tr>
+                  <tr>
+                    <td class="mono-cell">data[SIZE]</td>
+                    <td class="mono-cell">T[] (private)</td>
+                    <td>Vùng nhớ lưu trữ trên Stack</td>
+                    <td>Khởi tạo mặc định <code class="inline">{}</code></td>
+                  </tr>
+                  <tr>
+                    <td class="mono-cell">index</td>
+                    <td class="mono-cell">int (tham số)</td>
+                    <td>Chỉ số truy cập trong <code class="inline">at()</code></td>
+                    <td>Ném <code class="inline">std::out_of_range</code> nếu ngoài <code class="inline">[0, SIZE-1]</code></td>
+                  </tr>
+                  <tr>
+                    <td class="mono-cell">maxVal</td>
+                    <td class="mono-cell">T (cục bộ)</td>
+                    <td>Lưu phần tử lớn nhất</td>
+                    <td>Ném <code class="inline">std::logic_error</code> nếu <code class="inline">SIZE &lt;= 0</code></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="step-block">
+            <span class="step-badge">BƯỚC 3 · THUẬT GIẢI</span>
+            <div class="prose">
+              <ol>
+                <li>Khai báo khuôn hình <code class="inline">template &lt;typename T, int SIZE&gt; class SafeStaticArray</code> với thuộc tính <code class="inline">T data[SIZE]{};</code>.</li>
+                <li><strong>Phương thức <code class="inline">at(int index)</code>:</strong> Kiểm tra <code class="inline">if (index &lt; 0 || index &gt;= SIZE)</code> thì <code class="inline">throw std::out_of_range("Chi so ngoai pham vi!")</code>; ngược lại trả về tham chiếu <code class="inline">data[index]</code>.</li>
+                <li><strong>Phương thức <code class="inline">findMax()</code>:</strong> Kiểm tra <code class="inline">if (SIZE &lt;= 0)</code> thì <code class="inline">throw std::logic_error("Mang rong!")</code>. Gán <code class="inline">maxVal = data[0]</code>, duyệt <code class="inline">i</code> từ <code class="inline">1</code> đến <code class="inline">SIZE - 1</code>, cập nhật nếu <code class="inline">data[i] &gt; maxVal</code>, trả về <code class="inline">maxVal</code>.</li>
+                <li><strong>Trong <code class="inline">main()</code>:</strong> Khởi tạo <code class="inline">SafeStaticArray&lt;int, 4&gt;</code> và <code class="inline">SafeStaticArray&lt;double, 3&gt;</code> trong khối <code class="inline">try</code>, cố tình gọi <code class="inline">at(10)</code> để kiểm chứng khối <code class="inline">catch (const std::exception&amp; e)</code>.</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="step-block" style="margin-bottom: 0;">
+            <span class="step-badge">BƯỚC 4 · MÃ HÓA C++</span>
+            <div class="code-panel" style="margin-bottom: 0;">
+              <div class="code-header">
+                <span class="code-lang">C++ · Lời giải hoàn chỉnh Bài 01</span>
+                <button type="button" class="btn btn--code" onclick="copyCodeBlock(this, 'sol-code-1')">Sao chép</button>
+              </div>
+              <pre class="code-pre" id="sol-code-1"><span class="tok-kw">#include</span> <span class="tok-str">&lt;iostream&gt;</span>
+<span class="tok-kw">#include</span> <span class="tok-str">&lt;stdexcept&gt;</span>
+<span class="tok-kw">#include</span> <span class="tok-str">&lt;string&gt;</span>
+
+<span class="tok-kw">template</span> &lt;<span class="tok-kw">typename</span> <span class="tok-type">T</span>, <span class="tok-type">int</span> SIZE&gt;
+<span class="tok-kw">class</span> <span class="tok-type">SafeStaticArray</span> {
+<span class="tok-kw">private</span>:
+    <span class="tok-type">T</span> data[SIZE > <span class="tok-num">0</span> ? SIZE : <span class="tok-num">1</span>]{};
+<span class="tok-kw">public</span>:
+    <span class="tok-type">T</span>&amp; at(<span class="tok-type">int</span> index) {
+        <span class="tok-kw">if</span> (index &lt; <span class="tok-num">0</span> || index &gt;= SIZE) {
+            <span class="tok-kw">throw</span> std::out_of_range(
+                <span class="tok-str">"Loi truy cap: index = "</span> + std::to_string(index) +
+                <span class="tok-str">" nam ngoai [0, "</span> + std::to_string(SIZE - <span class="tok-num">1</span>) + <span class="tok-str">"]"</span>
+            );
+        }
+        <span class="tok-kw">return</span> data[index];
+    }
+
+    <span class="tok-type">T</span> findMax() <span class="tok-kw">const</span> {
+        <span class="tok-kw">if</span> (SIZE &lt;= <span class="tok-num">0</span>) {
+            <span class="tok-kw">throw</span> std::logic_error(<span class="tok-str">"Loi: Khong the tim max tren mang rong."</span>);
+        }
+        <span class="tok-type">T</span> maxVal = data[<span class="tok-num">0</span>];
+        <span class="tok-kw">for</span> (<span class="tok-type">int</span> i = <span class="tok-num">1</span>; i &lt; SIZE; ++i) {
+            <span class="tok-kw">if</span> (data[i] &gt; maxVal) maxVal = data[i];
+        }
+        <span class="tok-kw">return</span> maxVal;
+    }
+
+    <span class="tok-type">int</span> getSize() <span class="tok-kw">const</span> { <span class="tok-kw">return</span> SIZE; }
+};
+
+<span class="tok-type">int</span> main() {
+    <span class="tok-kw">try</span> {
+        SafeStaticArray&lt;<span class="tok-type">int</span>, <span class="tok-num">4</span>&gt; arrInt;
+        arrInt.at(<span class="tok-num">0</span>) = <span class="tok-num">12</span>; arrInt.at(<span class="tok-num">1</span>) = <span class="tok-num">45</span>; arrInt.at(<span class="tok-num">2</span>) = <span class="tok-num">9</span>; arrInt.at(<span class="tok-num">3</span>) = <span class="tok-num">30</span>;
+        std::cout &lt;&lt; <span class="tok-str">"Max int: "</span> &lt;&lt; arrInt.findMax() &lt;&lt; <span class="tok-str">"\n"</span>;
+
+        SafeStaticArray&lt;<span class="tok-type">double</span>, <span class="tok-num">3</span>&gt; arrDouble;
+        arrDouble.at(<span class="tok-num">0</span>) = <span class="tok-num">7.5</span>; arrDouble.at(<span class="tok-num">1</span>) = <span class="tok-num">9.25</span>; arrDouble.at(<span class="tok-num">2</span>) = <span class="tok-num">8.4</span>;
+        std::cout &lt;&lt; <span class="tok-str">"Max double: "</span> &lt;&lt; arrDouble.findMax() &lt;&lt; <span class="tok-str">"\n"</span>;
+
+        <span class="tok-cmt">// Cố tình truy cập ngoài phạm vi để kiểm thử ngoại lệ</span>
+        std::cout &lt;&lt; arrInt.at(<span class="tok-num">10</span>) &lt;&lt; <span class="tok-str">"\n"</span>;
+    } <span class="tok-kw">catch</span> (<span class="tok-kw">const</span> std::out_of_range&amp; e) {
+        std::cerr &lt;&lt; <span class="tok-str">"[OutOfRange] "</span> &lt;&lt; e.what() &lt;&lt; <span class="tok-str">"\n"</span>;
+    } <span class="tok-kw">catch</span> (<span class="tok-kw">const</span> std::exception&amp; e) {
+        std::cerr &lt;&lt; <span class="tok-str">"[Exception] "</span> &lt;&lt; e.what() &lt;&lt; <span class="tok-str">"\n"</span>;
+    }
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</pre>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Bài thực hành 2 -->
+      <article class="practice-card">
+        <div class="practice-header">
+          <div>
+            <span class="label">Bài thực hành 02 · File I/O + Custom Exception + RAII + C++20 Concept</span>
+            <h3 class="subhead" style="margin-top: var(--space-xs);">Hệ thống Đọc điểm từ Tệp văn bản &amp; Tính trung bình An toàn</h3>
+          </div>
+          <span class="tag">Mức độ: Nâng cao</span>
+        </div>
+
+        <div class="prose">
+          <p>
+            <strong>Đề bài:</strong> Viết chương trình đọc danh sách điểm số từ tệp văn bản <code class="inline">scores.txt</code> vào <code class="inline">std::vector&lt;double&gt;</code> theo nguyên lý RAII. Định nghĩa ngoại lệ tùy chỉnh <code class="inline">InvalidScoreException</code> (kế thừa <code class="inline">std::runtime_error</code>) để ném ra khi gặp điểm nằm ngoài đoạn <code class="inline">[0.0, 10.0]</code> hoặc khi định dạng dữ liệu trong tệp bị lỗi. Sau đó, viết khuôn hình hàm <code class="inline">calcAverage</code> (có ràng buộc C++20 Concept <code class="inline">Numeric</code>) để tính điểm trung bình và xử lý đầy đủ ngoại lệ nếu tệp không tồn tại hoặc danh sách điểm rỗng.
+          </p>
+        </div>
+
+        <!-- Teacher Toggle Bar for Practice 2 -->
+        <div class="teacher-bar">
+          <div>
+            <span class="label">Bảng điều khiển Giáo viên · Bài 02</span>
+            <div style="font-size: 0.875rem; color: var(--on-surface-variant);" id="prac-status-2">
+              Lời giải chuẩn 4 bước đang được ẩn. Yêu cầu xác thực mật khẩu Giáo viên để mở.
+            </div>
+          </div>
+          <button type="button" class="btn btn--primary btn--compact" id="prac-btn-2" onclick="togglePracticeSolution(2)">
+            <i data-lucide="lock" width="16" height="16" aria-hidden="true"></i>
+            <span>Hiện lời giải (Giáo viên)</span>
+          </button>
+        </div>
+
+        <!-- Inline Teacher Auth Prompt for Practice 2 -->
+        <div class="inline-auth-box" id="prac-auth-2">
+          <div class="input-row">
+            <div class="field-group">
+              <label class="field-label" for="prac-pass-2">Nhập mật khẩu Giáo viên để mở lời giải chuẩn 4 bước</label>
+              <input type="password" id="prac-pass-2" class="field-input" placeholder="Nhập mật khẩu Giáo viên...">
+            </div>
+            <button type="button" class="btn btn--primary btn--compact" onclick="verifyTeacherFromPractice(2)">Xác thực &amp; Mở lời giải</button>
+          </div>
+          <div class="field-helper" id="prac-auth-msg-2" style="margin-top: var(--space-xs);">Chỉ cần xác thực một lần để mở quyền Giáo viên toàn trang.</div>
+        </div>
+
+        <!-- 4-Step Solution Drawer 2 -->
+        <div class="solution-drawer" id="prac-sol-2">
+          <div class="step-block">
+            <span class="step-badge">BƯỚC 1 · PHÂN TÍCH BÀI TOÁN</span>
+            <div class="prose">
+              <ul>
+                <li><strong>Bài toán:</strong> Kết hợp đọc tệp văn bản (chứa chuỗi ký tự dễ sai định dạng) với kiểm tra miền giá trị điểm số, bảo đảm không rò rỉ tài nguyên tệp khi xảy ra ngoại lệ (RAII), và tổng quát hóa hàm tính trung bình bằng C++20 Concept.</li>
+                <li><strong>Input:</strong> Tên tệp <code class="inline">filename</code> (kiểu <code class="inline">std::string</code>), các giá trị số thực trong tệp.</li>
+                <li><strong>Output:</strong> Điểm trung bình (kiểu <code class="inline">double</code>) hoặc thông báo lỗi phân loại rõ ràng (không mở được tệp, sai định dạng, điểm ngoài [0, 10], tệp rỗng).</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="step-block">
+            <span class="step-badge">BƯỚC 2 · BẢNG DỮ LIỆU</span>
+            <div class="table-wrap">
+              <table class="carbon-table">
+                <thead>
+                  <tr>
+                    <th>Thành phần / Biến</th>
+                    <th>Kiểu dữ liệu</th>
+                    <th>Vai trò</th>
+                    <th>Ràng buộc &amp; Ngoại lệ</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="mono-cell">InvalidScoreException</td>
+                    <td class="mono-cell">class : std::runtime_error</td>
+                    <td>Ngoại lệ tùy chỉnh cho điểm sai</td>
+                    <td>Lưu kèm <code class="inline">double score</code> vi phạm</td>
+                  </tr>
+                  <tr>
+                    <td class="mono-cell">file</td>
+                    <td class="mono-cell">std::ifstream</td>
+                    <td>Luồng đọc tệp (RAII tự đóng)</td>
+                    <td>Ném <code class="inline">std::runtime_error</code> nếu <code class="inline">!file.is_open()</code></td>
+                  </tr>
+                  <tr>
+                    <td class="mono-cell">scores</td>
+                    <td class="mono-cell">std::vector&lt;double&gt;</td>
+                    <td>Lưu danh sách điểm hợp lệ</td>
+                    <td>Ném <code class="inline">std::logic_error</code> nếu rỗng khi tính TB</td>
+                  </tr>
+                  <tr>
+                    <td class="mono-cell">Numeric</td>
+                    <td class="mono-cell">concept (C++20)</td>
+                    <td>Ràng buộc kiểu số cho <code class="inline">calcAverage</code></td>
+                    <td><code class="inline">std::integral&lt;T&gt; || std::floating_point&lt;T&gt;</code></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="step-block">
+            <span class="step-badge">BƯỚC 3 · THUẬT GIẢI</span>
+            <div class="prose">
+              <ol>
+                <li>Định nghĩa <code class="inline">InvalidScoreException</code> kế thừa <code class="inline">std::runtime_error</code>.</li>
+                <li>Định nghĩa Concept <code class="inline">Numeric</code> và khuôn hình <code class="inline">calcAverage(const std::vector&lt;T&gt;&amp; list)</code>: kiểm tra <code class="inline">list.empty()</code> thì ném <code class="inline">std::logic_error</code>, ngược lại cộng dồn và chia cho <code class="inline">list.size()</code>.</li>
+                <li>Viết hàm <code class="inline">readScoresFromFile(const std::string&amp; filename)</code>: mở tệp bằng <code class="inline">std::ifstream</code>; nếu thất bại thì ném <code class="inline">std::runtime_error</code>. Đọc từng dòng bằng <code class="inline">std::getline</code> và phân tích bằng <code class="inline">std::stringstream</code>.</li>
+                <li>Nếu <code class="inline">ss.fail() &amp;&amp; !ss.eof()</code>, ném <code class="inline">std::runtime_error</code> (sai định dạng). Nếu điểm đọc được <code class="inline">&lt; 0 || &gt; 10</code>, ném <code class="inline">InvalidScoreException</code>. Nhờ RAII, <code class="inline">std::ifstream</code> tự đóng khi thoát hàm dù có ném ngoại lệ.</li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="step-block" style="margin-bottom: 0;">
+            <span class="step-badge">BƯỚC 4 · MÃ HÓA C++</span>
+            <div class="code-panel" style="margin-bottom: 0;">
+              <div class="code-header">
+                <span class="code-lang">C++20 · Lời giải hoàn chỉnh Bài 02</span>
+                <button type="button" class="btn btn--code" onclick="copyCodeBlock(this, 'sol-code-2')">Sao chép</button>
+              </div>
+              <pre class="code-pre" id="sol-code-2"><span class="tok-kw">#include</span> <span class="tok-str">&lt;iostream&gt;</span>
+<span class="tok-kw">#include</span> <span class="tok-str">&lt;fstream&gt;</span>
+<span class="tok-kw">#include</span> <span class="tok-str">&lt;sstream&gt;</span>
+<span class="tok-kw">#include</span> <span class="tok-str">&lt;vector&gt;</span>
+<span class="tok-kw">#include</span> <span class="tok-str">&lt;string&gt;</span>
+<span class="tok-kw">#include</span> <span class="tok-str">&lt;stdexcept&gt;</span>
+<span class="tok-kw">#include</span> <span class="tok-str">&lt;concepts&gt;</span>
+
+<span class="tok-kw">class</span> <span class="tok-type">InvalidScoreException</span> : <span class="tok-kw">public</span> std::runtime_error {
+<span class="tok-kw">private</span>:
+    <span class="tok-type">double</span> badValue;
+<span class="tok-kw">public</span>:
+    InvalidScoreException(<span class="tok-type">double</span> val, <span class="tok-kw">const</span> std::string&amp; msg)
+        : std::runtime_error(msg), badValue(val) {}
+    <span class="tok-type">double</span> getBadValue() <span class="tok-kw">const</span> <span class="tok-kw">noexcept</span> { <span class="tok-kw">return</span> badValue; }
+};
+
+<span class="tok-kw">template</span> &lt;<span class="tok-kw">typename</span> <span class="tok-type">T</span>&gt;
+<span class="tok-kw">concept</span> Numeric = std::integral&lt;<span class="tok-type">T</span>&gt; || std::floating_point&lt;<span class="tok-type">T</span>&gt;;
+
+<span class="tok-kw">template</span> &lt;Numeric <span class="tok-type">T</span>&gt;
+<span class="tok-type">double</span> calcAverage(<span class="tok-kw">const</span> std::vector&lt;<span class="tok-type">T</span>&gt;&amp; items) {
+    <span class="tok-kw">if</span> (items.empty()) {
+        <span class="tok-kw">throw</span> std::logic_error(<span class="tok-str">"Danh sach rong, khong the tinh trung binh!"</span>);
+    }
+    <span class="tok-type">double</span> total = <span class="tok-num">0.0</span>;
+    <span class="tok-kw">for</span> (<span class="tok-kw">const</span> <span class="tok-type">T</span>&amp; x : items) total += <span class="tok-kw">static_cast</span>&lt;<span class="tok-type">double</span>&gt;(x);
+    <span class="tok-kw">return</span> total / items.size();
+}
+
+std::vector&lt;<span class="tok-type">double</span>&gt; readScoresFromFile(<span class="tok-kw">const</span> std::string&amp; filename) {
+    std::ifstream file(filename); <span class="tok-cmt">// RAII: tự động đóng khi ra khỏi scope</span>
+    <span class="tok-kw">if</span> (!file.is_open()) {
+        <span class="tok-kw">throw</span> std::runtime_error(<span class="tok-str">"Khong the mo tep: "</span> + filename);
+    }
+    std::vector&lt;<span class="tok-type">double</span>&gt; scores;
+    std::string line;
+    <span class="tok-kw">while</span> (std::getline(file, line)) {
+        std::stringstream ss(line);
+        <span class="tok-type">double</span> val;
+        <span class="tok-kw">while</span> (ss &gt;&gt; val) {
+            <span class="tok-kw">if</span> (val &lt; <span class="tok-num">0.0</span> || val &gt; <span class="tok-num">10.0</span>) {
+                <span class="tok-kw">throw</span> InvalidScoreException(val, <span class="tok-str">"Diem nam ngoai [0, 10]!"</span>);
+            }
+            scores.push_back(val);
+        }
+        <span class="tok-kw">if</span> (ss.fail() &amp;&amp; !ss.eof()) {
+            <span class="tok-kw">throw</span> std::runtime_error(<span class="tok-str">"Dinh dang du lieu trong tep khong hop le!"</span>);
+        }
+    }
+    <span class="tok-kw">return</span> scores;
+}
+
+<span class="tok-type">int</span> main() {
+    <span class="tok-kw">try</span> {
+        <span class="tok-kw">auto</span> scores = readScoresFromFile(<span class="tok-str">"scores.txt"</span>);
+        std::cout &lt;&lt; <span class="tok-str">"Diem trung binh: "</span> &lt;&lt; calcAverage(scores) &lt;&lt; <span class="tok-str">"\n"</span>;
+    } <span class="tok-kw">catch</span> (<span class="tok-kw">const</span> InvalidScoreException&amp; e) {
+        std::cerr &lt;&lt; <span class="tok-str">"[Loi nghiep vu] "</span> &lt;&lt; e.what()
+                  &lt;&lt; <span class="tok-str">" (Gia tri = "</span> &lt;&lt; e.getBadValue() &lt;&lt; <span class="tok-str">")\n"</span>;
+    } <span class="tok-kw">catch</span> (<span class="tok-kw">const</span> std::exception&amp; e) {
+        std::cerr &lt;&lt; <span class="tok-str">"[Loi he thong] "</span> &lt;&lt; e.what() &lt;&lt; <span class="tok-str">"\n"</span>;
+    }
+    <span class="tok-kw">return</span> <span class="tok-num">0</span>;
+}</pre>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- PHẦN 3: KIỂM TRA TRẮC NGHIỆM & TỰ LUẬN                              -->
+    <!-- =================================================================== -->
+    <section id="phan-3" aria-labelledby="heading-phan-3">
+      <div class="section-head">
+        <div>
+          <span class="label">Phần 03 / Đánh giá năng lực</span>
+          <h2 id="heading-phan-3" class="section-title">Kiểm tra <strong>Trắc nghiệm &amp; Tự luận</strong></h2>
+        </div>
+        <span class="label">Bắt buộc nhập MSSV trước khi làm bài</span>
+      </div>
+
+      <!-- 3.1 Student Identification Gate & Teacher Unlock Panel -->
+      <div class="card-grid-2">
+        <!-- Student Gate -->
+        <div class="assessment-gate">
+          <span class="label">Bước 1 · Định danh Sinh viên (Bắt buộc)</span>
+          <h3 class="subhead" style="margin-top: var(--space-xs);">Mở khóa bài kiểm tra</h3>
+          <div class="input-row" style="margin-top: var(--space-md);">
+            <div class="field-group">
+              <label class="field-label" for="student-id-input">Mã sinh viên (MSSV)</label>
+              <input type="text" id="student-id-input" class="field-input" placeholder="Ví dụ: B2212345">
+            </div>
+            <button type="button" class="btn btn--primary btn--compact" id="student-unlock-btn" onclick="unlockStudentQuiz()">
+              Xác nhận MSSV
+            </button>
+          </div>
+          <div class="field-helper" id="student-id-msg" style="margin-top: var(--space-xs);">Nhập tối thiểu 4 ký tự để mở khóa câu hỏi trắc nghiệm và tự luận.</div>
+        </div>
+
+        <!-- Teacher Password Gate -->
+        <div class="teacher-unlock-panel">
+          <span class="label">Bước 2 · Xác thực Giáo viên</span>
+          <h3 class="subhead" style="margin-top: var(--space-xs);">Mở khóa đáp án chi tiết &amp; lời giải 4 bước</h3>
+          <div class="input-row" style="margin-top: var(--space-md);">
+            <div class="field-group">
+              <label class="field-label" for="teacher-pass-input">Mật khẩu Giáo viên</label>
+              <input type="password" id="teacher-pass-input" class="field-input" placeholder="Nhập mật khẩu Giáo viên...">
+            </div>
+            <button type="button" class="btn btn--secondary btn--compact" id="teacher-auth-btn" onclick="verifyTeacherPassword()">
+              Mở đáp án
+            </button>
+          </div>
+          <div class="field-helper" id="teacher-auth-msg" style="margin-top: var(--space-xs);">Dành riêng cho Giáo viên để hiển thị đáp án trắc nghiệm &amp; biểu điểm tự luận.</div>
+        </div>
+      </div>
+
+      <!-- Locked Notice -->
+      <div class="callout callout--warning" id="quiz-locked-banner">
+        <i data-lucide="shield-alert" class="callout-icon" aria-hidden="true"></i>
+        <div>
+          <strong>Bài kiểm tra đang bị khóa:</strong> Vui lòng nhập <strong>Mã sinh viên</strong> ở ô bên trên và nhấn <em>Xác nhận MSSV</em> để bắt đầu làm 8 câu trắc nghiệm và 2 câu tự luận.
+        </div>
+      </div>
+
+      <!-- Score Summary Banner -->
+      <div class="score-banner" id="quiz-score-banner">
+        <div>
+          <span class="label">Kết quả phần Trắc nghiệm</span>
+          <div class="key-value" id="quiz-score-value">0 / 8</div>
+          <div class="field-helper" id="quiz-score-detail"></div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn--secondary btn--compact" onclick="exportStudentReport()">
+            <i data-lucide="download" width="16" height="16" aria-hidden="true"></i>
+            <span>Xuất phiếu bài làm (.txt)</span>
+          </button>
+          <button type="button" class="btn btn--ghost btn--compact" id="reset-quiz-btn" onclick="resetStudentQuiz(this)">
+            Làm lại bài
+          </button>
+        </div>
+      </div>
+
+      <!-- Quiz & Essay Container -->
+      <div id="assessment-body" class="quiz-locked">
+
+        <!-- 3A. Multiple Choice Questions -->
+        <div style="margin-bottom: var(--space-xl);">
+          <span class="label">Phần 3A · 08 Câu hỏi Trắc nghiệm khách quan</span>
+          <h3 class="subhead" style="margin-top: var(--space-xs);">Chọn một đáp án đúng nhất cho mỗi câu hỏi</h3>
+          <div id="mcq-container"></div>
+
+          <div class="btn-row" style="margin-top: var(--space-md);">
+            <button type="button" class="btn btn--primary" id="submit-mcq-btn" onclick="submitMcqQuiz()">
+              Nộp bài Trắc nghiệm &amp; Chấm điểm
+            </button>
+          </div>
+        </div>
+
+        <!-- 3B. Essay Questions -->
+        <div style="border-top: var(--rule); padding-top: var(--space-xl);">
+          <span class="label">Phần 3B · 02 Câu hỏi Tự luận &amp; Viết mã</span>
+          <h3 class="subhead" style="margin-top: var(--space-xs);">Trả lời trực tiếp vào khung bên dưới (tự động lưu theo MSSV)</h3>
+
+          <!-- Essay 1 -->
+          <div class="quiz-item">
+            <span class="label">Câu tự luận 01 · Template &amp; Exception</span>
+            <p style="margin: var(--space-xs) 0 var(--space-md) 0; font-weight: 500;">
+              Viết khuôn hình hàm <code class="inline">findMinElement(const T arr[], int size)</code> nhận một mảng kiểu <code class="inline">T</code> có kích thước <code class="inline">size</code>. Nếu <code class="inline">size &lt;= 0</code>, hàm phải ném ngoại lệ <code class="inline">std::invalid_argument</code>. Giải thích ngắn gọn tại sao nên dùng C++20 Concept (ví dụ <code class="inline">Comparable</code>) cho khuôn hình này.
+            </p>
+            <div class="field-group">
+              <label class="field-label" for="essay-1-input">Bài làm của sinh viên (Câu 1)</label>
+              <textarea id="essay-1-input" class="field-textarea" placeholder="Nhập mã C++ và giải thích của bạn tại đây..." oninput="saveEssayInput(1, this.value)"></textarea>
+            </div>
+            <div class="answer-reveal" id="essay-ans-1">
+              <span class="label" style="color: var(--tertiary);">Đáp án chi tiết &amp; Biểu điểm (Giáo viên)</span>
+              <p style="margin: var(--space-xs) 0;"><strong>Biểu điểm (2.5 điểm):</strong> Khai báo đúng <code class="inline">template &lt;typename T&gt;</code> (0.5đ); kiểm tra <code class="inline">size &lt;= 0</code> và <code class="inline">throw std::invalid_argument(...)</code> (1.0đ); vòng lặp tìm phần tử nhỏ nhất chính xác (0.5đ); giải thích được C++20 Concept kiểm tra điều kiện toán tử <code class="inline">&lt;</code> ngay tại giao diện biên dịch giúp thông báo lỗi ngắn gọn, dễ hiểu (0.5đ).</p>
+              <div class="code-panel" style="margin-bottom: 0;">
+                <div class="code-header">
+                  <span class="code-lang">C++20 · Mã nguồn tham khảo Câu tự luận 01</span>
+                </div>
+                <pre class="code-pre"><span class="tok-kw">template</span> &lt;<span class="tok-kw">typename</span> <span class="tok-type">T</span>&gt;
+<span class="tok-kw">concept</span> LessComparable = <span class="tok-kw">requires</span>(<span class="tok-type">T</span> a, <span class="tok-type">T</span> b) { { a &lt; b } -&gt; std::convertible_to&lt;<span class="tok-type">bool</span>&gt;; };
+
+<span class="tok-kw">template</span> &lt;LessComparable <span class="tok-type">T</span>&gt;
+<span class="tok-type">T</span> findMinElement(<span class="tok-kw">const</span> <span class="tok-type">T</span> arr[], <span class="tok-type">int</span> size) {
+    <span class="tok-kw">if</span> (size &lt;= <span class="tok-num">0</span> || arr == <span class="tok-kw">nullptr</span>) {
+        <span class="tok-kw">throw</span> std::invalid_argument(<span class="tok-str">"Kich thuoc mang phai duong!"</span>);
+    }
+    <span class="tok-type">T</span> minVal = arr[<span class="tok-num">0</span>];
+    <span class="tok-kw">for</span> (<span class="tok-type">int</span> i = <span class="tok-num">1</span>; i &lt; size; ++i) {
+        <span class="tok-kw">if</span> (arr[i] &lt; minVal) minVal = arr[i];
+    }
+    <span class="tok-kw">return</span> minVal;
+}</pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- Essay 2 -->
+          <div class="quiz-item">
+            <span class="label">Câu tự luận 02 · RAII &amp; An toàn ngoại lệ</span>
+            <p style="margin: var(--space-xs) 0 var(--space-md) 0; font-weight: 500;">
+              Cho đoạn mã: <code class="inline">void runTask() { int* p = new int[50]; validateData(); delete[] p; }</code>. Nếu hàm <code class="inline">validateData()</code> ném ra ngoại lệ <code class="inline">std::runtime_error</code>, điều gì sẽ xảy ra với vùng nhớ <code class="inline">p</code>? Hãy viết lại hàm <code class="inline">runTask()</code> theo chuẩn RAII để khắc phục triệt để lỗi này.
+            </p>
+            <div class="field-group">
+              <label class="field-label" for="essay-2-input">Bài làm của sinh viên (Câu 2)</label>
+              <textarea id="essay-2-input" class="field-textarea" placeholder="Nhập phân tích và mã nguồn viết lại theo chuẩn RAII..." oninput="saveEssayInput(2, this.value)"></textarea>
+            </div>
+            <div class="answer-reveal" id="essay-ans-2">
+              <span class="label" style="color: var(--tertiary);">Đáp án chi tiết &amp; Biểu điểm (Giáo viên)</span>
+              <p style="margin: var(--space-xs) 0;"><strong>Biểu điểm (2.5 điểm):</strong> Chỉ ra được hiện tượng <strong>Memory Leak (Rò rỉ bộ nhớ)</strong> do quá trình <em>Stack Unwinding</em> bỏ qua dòng <code class="inline">delete[] p;</code> khi nhảy tới <code class="inline">catch</code> (1.0đ); viết lại đúng bằng <code class="inline">std::unique_ptr&lt;int[]&gt;</code> hoặc <code class="inline">std::vector&lt;int&gt;</code> (1.5đ).</p>
+              <div class="code-panel" style="margin-bottom: 0;">
+                <div class="code-header">
+                  <span class="code-lang">C++ · Mã nguồn tham khảo Câu tự luận 02 (RAII)</span>
+                </div>
+                <pre class="code-pre"><span class="tok-kw">#include</span> <span class="tok-str">&lt;memory&gt;</span>
+<span class="tok-type">void</span> runTask() {
+    <span class="tok-kw">auto</span> p = std::make_unique&lt;<span class="tok-type">int</span>[]&gt;(<span class="tok-num">50</span>); <span class="tok-cmt">// Hoặc std::vector&lt;int&gt; p(50);</span>
+    validateData();
+    <span class="tok-cmt">// Dù validateData() có throw ngoại lệ, Destructor của unique_ptr</span>
+    <span class="tok-cmt">// vẫn tự động giải phóng bộ nhớ trong quá trình Stack Unwinding.</span>
+}</pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="btn-row" style="margin-top: var(--space-md);">
+            <button type="button" class="btn btn--secondary" onclick="exportStudentReport()">
+              <i data-lucide="file-text" width="16" height="16" aria-hidden="true"></i>
+              <span>Tải xuống Phiếu bài làm tổng hợp (.txt)</span>
+            </button>
+          </div>
+          <div class="field-helper" id="export-status-msg" style="margin-top: var(--space-xs);"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="page-footer">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-md);">
+        <div>
+          <strong>Chương 9: Khuôn hình (Template) &amp; Xử lý Ngoại lệ (Exception Handling)</strong><br>
+          Tài liệu tham khảo tổng hợp từ Tập bài giảng Lập trình C++, Tài liệu Thực hành Lập trình C++, Bài tập Khuôn hình (Chương 6), Bài tập Xuất/Nhập và Xử lý lỗi (Chương 7), và giáo trình Beginning C++20 (Ivor Horton).
+        </div>
+        <div class="label" style="align-self: flex-end;">
+          C++20 · Generic Programming &amp; Exception Safety
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    /* =========================================================================
+       DATA DEFINITIONS (Using backtick literals per defensive JS guidelines)
+       ========================================================================= */
+    const TEACHER_PASSWORD = `GV2026`;
+
+    const MCQ_QUESTIONS = [
+      {
+        id: 1,
+        question: `Khi khai báo khuôn hình hàm template <typename T> T findMax(const T arr[], int size), trình biên dịch xử lý như thế nào khi gặp lời gọi findMax(intArr, 5)?`,
+        options: [
+          `Biên dịch một hàm đa năng duy nhất dùng con trỏ void* lúc chạy.`,
+          `Tự động suy diễn T là int và sinh mã nguồn cho phiên bản findMax<int> lúc biên dịch.`,
+          `Yêu cầu lập trình viên bắt buộc viết findMax<int>(intArr, 5) mới biên dịch được.`,
+          `Chuyển đổi toàn bộ mảng int sang kiểu double để tính toán.`
+        ],
+        correct: 1,
+        explanation: `Cơ chế Template Instantiation cho phép trình biên dịch tự suy diễn tham số kiểu T từ đối số truyền vào (intArr là mảng int) và sinh ra hàm cụ thể tại thời điểm biên dịch (compile-time).`
+      },
+      {
+        id: 2,
+        question: `Cho khuôn hình lớp template <typename T1, typename T2> class Pair. Cách khởi tạo đối tượng nào sau đây là ĐÚNG chuẩn C++?`,
+        options: [
+          `Pair p(1, "hello"); // luôn lỗi ở mọi chuẩn C++ kể cả C++20`,
+          `Pair<int, std::string> p(1, "hello");`,
+          `Pair<typename int, typename std::string> p(1, "hello");`,
+          `template Pair<int, std::string> p(1, "hello");`
+        ],
+        correct: 1,
+        explanation: `Khi khởi tạo đối tượng từ Class Template, ta đặt các kiểu dữ liệu cụ thể trong cặp dấu ngoặc nhọn sau tên lớp: Pair<int, std::string> p(1, "hello");.`
+      },
+      {
+        id: 3,
+        question: `Với khai báo template <typename T, int SIZE> class StaticArray, câu lệnh nào sau đây gây LỖI BIÊN DỊCH?`,
+        options: [
+          `StaticArray<int, 5> arr1;`,
+          `constexpr int N = 8; StaticArray<double, N> arr2;`,
+          `int n; std::cin >> n; StaticArray<int, n> arr3;`,
+          `StaticArray<std::string, 3> arr4;`
+        ],
+        correct: 2,
+        explanation: `Tham số không phải kiểu (Non-type template parameter) như int SIZE bắt buộc phải là hằng số xác định tại thời điểm biên dịch. Biến n nhập từ std::cin chỉ có giá trị lúc chạy (run-time) nên không thể dùng làm tham số template.`
+      },
+      {
+        id: 4,
+        question: `Trong cấu trúc try với nhiều khối catch, thứ tự sắp xếp các khối catch nào sau đây là hợp lý nhất để không bị che khuất ngoại lệ con?`,
+        options: [
+          `catch (...) đặt đầu tiên, sau đó đến catch (const std::exception&), cuối cùng là catch (const std::out_of_range&).`,
+          `catch (const std::exception&) đặt trước, catch (const std::out_of_range&) đặt sau.`,
+          `Lớp ngoại lệ cụ thể nhất (std::out_of_range) đặt trước, đến lớp cha (std::exception), và catch (...) đặt cuối cùng.`,
+          `Thứ tự các khối catch không ảnh hưởng đến việc bắt ngoại lệ.`
+        ],
+        correct: 2,
+        explanation: `Trình biên dịch kiểm tra các khối catch từ trên xuống dưới và chọn khối khớp đầu tiên. Nếu đặt lớp cha std::exception hoặc catch (...) lên trước, mọi ngoại lệ con sẽ bị bắt mất trước khi kịp tới khối catch chuyên biệt.`
+      },
+      {
+        id: 5,
+        question: `Tại sao nên bắt ngoại lệ chuẩn bằng tham chiếu hằng catch (const std::exception& e) thay vì bắt theo giá trị catch (std::exception e)?`,
+        options: [
+          `Để tránh sao chép không cần thiết và tránh hiện tượng cắt cụt đối tượng (Object Slicing), giữ nguyên hàm ảo what() của lớp con.`,
+          `Vì C++ cấm hoàn toàn việc bắt ngoại lệ theo giá trị.`,
+          `Để có thể thay đổi nội dung thông điệp lỗi bên trong đối tượng ngoại lệ e.`,
+          `Vì bắt theo tham chiếu hằng sẽ bỏ qua cơ chế Stack Unwinding.`
+        ],
+        correct: 0,
+        explanation: `Nếu bắt theo giá trị std::exception e, phần thông tin riêng của lớp dẫn xuất (như std::out_of_range hay Custom Exception) bị cắt cụt (Object Slicing) và mất tính đa hình khi gọi e.what().`
+      },
+      {
+        id: 6,
+        question: `Trong phân cấp ngoại lệ chuẩn <stdexcept>, ngoại lệ std::out_of_range (ném ra bởi vector::at()) kế thừa trực tiếp từ lớp nào?`,
+        options: [
+          `std::runtime_error`,
+          `std::logic_error`,
+          `std::bad_alloc`,
+          `std::overflow_error`
+        ],
+        correct: 1,
+        explanation: `std::out_of_range, std::invalid_argument, std::domain_error và std::length_error đều thuộc nhánh std::logic_error (các lỗi có thể kiểm tra và phòng tránh trước bằng logic lập trình).`
+      },
+      {
+        id: 7,
+        question: `Vai trò chính của kỹ thuật RAII (như dùng std::unique_ptr hoặc std::ifstream) kết hợp với cơ chế Stack Unwinding khi có ngoại lệ là gì?`,
+        options: [
+          `Ngăn không cho bất kỳ ngoại lệ nào được ném ra trong hàm.`,
+          `Tự động gọi Destructor của đối tượng cục bộ khi thoát khối đột ngột, giúp giải phóng RAM/tệp tin an toàn không bị rò rỉ.`,
+          `Tăng gấp đôi kích thước bộ nhớ Stack cho chương trình.`,
+          `Tự động bắt mọi ngoại lệ thay cho khối catch.`
+        ],
+        correct: 1,
+        explanation: `Khi ngoại lệ ném ra, Stack Unwinding tự động kích hoạt Destructor của các đối tượng RAII trên stack, bảo đảm tài nguyên (bộ nhớ heap, file handle) luôn được thu hồi đúng đắn.`
+      },
+      {
+        id: 8,
+        question: `C++20 Concepts (<concepts>) giúp cải thiện lập trình khuôn hình ở điểm quan trọng nhất nào dưới đây?`,
+        options: [
+          `Cho phép truyền biến nhập từ bàn phím vào Non-type template parameter.`,
+          `Thay thế hoàn toàn cơ chế try-catch-throw trong xử lý lỗi runtime.`,
+          `Đặt ràng buộc kiểu tường minh cho tham số template ngay tại giao diện, giúp phát hiện sai kiểu sớm với thông báo lỗi ngắn gọn, dễ hiểu.`,
+          `Biến mọi hàm template thành hàm ảo chạy ở thời điểm thực thi.`
+        ],
+        correct: 2,
+        explanation: `C++20 Concepts sử dụng concept và requires để kiểm tra điều kiện kiểu dữ liệu ngay tại điểm gọi template, thay thế hàng loạt lỗi biên dịch lồng nhau khó đọc trước đây.`
+      }
+    ];
+
+    /* =========================================================================
+       APPLICATION STATE (Persisted via window.notebookAppApi)
+       ========================================================================= */
+    let appState = {
+      studentId: ``,
+      isStudentUnlocked: false,
+      isTeacherUnlocked: false,
+      revealedPractice: { 1: false, 2: false },
+      mcqAnswers: {},
+      isMcqSubmitted: false,
+      essays: { 1: ``, 2: `` }
+    };
+
+    let excSimStep = 0;
+
+    /* =========================================================================
+       STATE PERSISTENCE HELPERS (gemini_notebook_shim_api)
+       ========================================================================= */
+    async function saveAppState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (err) {
+        // Silent fallback when outside host iframe
+      }
+    }
+
+    async function loadAndInitializeApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = {
+              studentId: typeof saved.studentId === `string` ? saved.studentId : ``,
+              isStudentUnlocked: Boolean(saved.isStudentUnlocked),
+              isTeacherUnlocked: Boolean(saved.isTeacherUnlocked),
+              revealedPractice: saved.revealedPractice && typeof saved.revealedPractice === `object`
+                ? { 1: Boolean(saved.revealedPractice[1]), 2: Boolean(saved.revealedPractice[2]) }
+                : { 1: false, 2: false },
+              mcqAnswers: saved.mcqAnswers && typeof saved.mcqAnswers === `object` ? saved.mcqAnswers : {},
+              isMcqSubmitted: Boolean(saved.isMcqSubmitted),
+              essays: saved.essays && typeof saved.essays === `object`
+                ? { 1: saved.essays[1] || ``, 2: saved.essays[2] || `` }
+                : { 1: ``, 2: `` }
+            };
+          }
+        }
+      } catch (err) {
+        // Proceed with default empty state
+      }
+
+      renderMcqQuestions();
+      updateTemplateLab();
+      resetExceptionSim();
+      syncAllUIFromState();
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    /* =========================================================================
+       NAVIGATION & CODE COPY
+       ========================================================================= */
+    function setActiveJumpLink(clickedEl) {
+      const links = document.querySelectorAll(`.jump-link`);
+      links.forEach(function (link) {
+        link.classList.remove(`is-active`);
+      });
+      if (clickedEl) clickedEl.classList.add(`is-active`);
+    }
+
+    function setActiveSideLink(clickedEl) {
+      const links = document.querySelectorAll(`.side-index-link`);
+      links.forEach(function (link) {
+        link.classList.remove(`is-active`);
+      });
+      if (clickedEl) clickedEl.classList.add(`is-active`);
+    }
+
+    function copyCodeBlock(btn, preId) {
+      const pre = document.getElementById(preId);
+      if (!pre || !btn) return;
+      const text = pre.textContent || ``;
+      const originalText = btn.textContent;
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === `function`) {
+        navigator.clipboard.writeText(text).then(function () {
+          btn.textContent = `Đã chép`;
+          setTimeout(function () { btn.textContent = originalText; }, 1600);
+        }).catch(function () {
+          btn.textContent = `Không thể chép`;
+          setTimeout(function () { btn.textContent = originalText; }, 1600);
+        });
+      } else {
+        btn.textContent = `Đã chọn`;
+        setTimeout(function () { btn.textContent = originalText; }, 1600);
+      }
+    }
+
+    /* =========================================================================
+       INTERACTIVE LAB 1: TEMPLATE INSTANTIATION INSPECTOR
+       ========================================================================= */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`);
+    }
+
+    function updateTemplateLab() {
+      const selectEl = document.getElementById(`tpl-type-select`);
+      const inputA = document.getElementById(`tpl-val-a`);
+      const inputB = document.getElementById(`tpl-val-b`);
+      const outPre = document.getElementById(`tpl-lab-output`);
+      const resDiv = document.getElementById(`tpl-lab-result`);
+      if (!selectEl || !inputA || !inputB || !outPre || !resDiv) return;
+
+      const mode = selectEl.value;
+      const rawA = inputA.value.trim();
+      const rawB = inputB.value.trim();
+
+      let t1 = `int`;
+      let t2 = `double`;
+      let retType = `double`;
+      let callArgs = ``;
+      let resultText = ``;
+
+      if (mode === `int_int`) {
+        t1 = `int`;
+        t2 = `int`;
+        retType = `int`;
+        const a = parseInt(rawA, 10) || 0;
+        const b = parseInt(rawB, 10) || 0;
+        callArgs = `${a}, ${b}`;
+        resultText = `Kết quả gọi sum(${a}, ${b}) = ${a + b} (Kiểu trả về suy diễn: int)`;
+      } else if (mode === `int_double`) {
+        t1 = `int`;
+        t2 = `double`;
+        retType = `double`;
+        const a = parseInt(rawA, 10) || 0;
+        const b = parseFloat(rawB) || 0.0;
+        callArgs = `${a}, ${b}`;
+        resultText = `Kết quả gọi sum(${a}, ${b}) = ${(a + b).toFixed(2).replace(/\.00$/, ``)} (Kiểu trả về suy diễn: double)`;
+      } else {
+        t1 = `std::string`;
+        t2 = `std::string`;
+        retType = `std::string`;
+        const a = rawA || `Hello `;
+        const b = rawB || `C++20`;
+        callArgs = `"${escapeHtml(a)}", "${escapeHtml(b)}"`;
+        resultText = `Kết quả gọi sum("${escapeHtml(a)}", "${escapeHtml(b)}") = "${escapeHtml(a + b)}" (Kiểu trả về suy diễn: std::string)`;
+      }
+
+      outPre.innerHTML =
+        `<span class="tok-cmt">// Trình biên dịch tự sinh phiên bản cụ thể lúc compile-time:</span>\n` +
+        `<span class="tok-type">${retType}</span> sum&lt;<span class="tok-type">${t1}</span>, <span class="tok-type">${t2}</span>&gt;(<span class="tok-kw">const</span> <span class="tok-type">${t1}</span>&amp; a, <span class="tok-kw">const</span> <span class="tok-type">${t2}</span>&amp; b) {\n` +
+        `    <span class="tok-kw">return</span> a + b;\n` +
+        `}\n` +
+        `<span class="tok-cmt">// Lời gọi thực tế: sum(${callArgs});</span>`;
+
+      resDiv.innerHTML = `<strong>Kết quả thực thi:</strong> ${resultText}`;
+    }
+
+    /* =========================================================================
+       INTERACTIVE LAB 2: EXCEPTION & STACK UNWINDING SIMULATOR
+       ========================================================================= */
+    function getExceptionSteps(scenario) {
+      if (scenario === `div_zero`) {
+        return [
+          {
+            frames: [
+              { name: `main() [khối try]`, state: `is-active`, note: `Đang gọi calculate()...` }
+            ],
+            type: ``,
+            msg: `Bước 1/4: Chương trình đi vào khối try{} trong main() và gọi hàm calculate().`
+          },
+          {
+            frames: [
+              { name: `main() [khối try]`, state: ``, note: `Đang chờ calculate()` },
+              { name: `calculate() [tạo biến cục bộ Logger log]`, state: `is-active`, note: `Gọi divide(15, 0)` }
+            ],
+            type: ``,
+            msg: `Bước 2/4: calculate() cấp phát đối tượng RAII Logger trên stack và gọi divide(15, 0).`
+          },
+          {
+            frames: [
+              { name: `main() [khối try]`, state: ``, note: `Đang chờ xử lý` },
+              { name: `calculate() [Logger bị hủy ~Logger()]`, state: `is-unwound`, note: `Stack Unwinding!` },
+              { name: `divide(15, 0) -> throw std::runtime_error`, state: `is-unwound`, note: `Phát sinh ngoại lệ!` }
+            ],
+            type: `callout--error`,
+            msg: `Bước 3/4 (Stack Unwinding): Mẫu số = 0 nên divide() thực hiện throw std::runtime_error. Stack tự động tháo gỡ và gọi ~Logger() trong calculate() trước khi nhảy về main().`
+          },
+          {
+            frames: [
+              { name: `main() -> catch (const std::runtime_error& e)`, state: `is-caught`, note: `Đã bắt thành công!` }
+            ],
+            type: `callout--success`,
+            msg: `Bước 4/4: Khối catch (const std::runtime_error& e) trong main() khớp kiểu, in ra e.what() ("Loi: Chia cho khong!") và chương trình kết thúc an toàn.`
+          }
+        ];
+      }
+      if (scenario === `out_range`) {
+        return [
+          {
+            frames: [
+              { name: `main() [khối try]`, state: `is-active`, note: `Khởi tạo vector 3 phần tử` }
+            ],
+            type: ``,
+            msg: `Bước 1/3: Tạo std::vector<int> vec = {10, 20, 30} và chuẩn bị gọi vec.at(8).`
+          },
+          {
+            frames: [
+              { name: `main() [khối try]`, state: ``, note: `Đang chờ vec.at(8)` },
+              { name: `vector::at(8) -> throw std::out_of_range`, state: `is-unwound`, note: `8 >= size(3)!` }
+            ],
+            type: `callout--error`,
+            msg: `Bước 2/3: Hàm thành viên at(8) kiểm tra biên thấy 8 >= 3 nên tự động ném std::out_of_range.`
+          },
+          {
+            frames: [
+              { name: `main() -> catch (const std::out_of_range& e)`, state: `is-caught`, note: `Khớp lớp cụ thể!` }
+            ],
+            type: `callout--success`,
+            msg: `Bước 3/3: Khối catch (const std::out_of_range& e) đứng trước std::exception bắt trúng ngoại lệ và báo lỗi phạm vi.`
+          }
+        ];
+      }
+      return [
+        {
+          frames: [
+            { name: `main() [khối try]`, state: `is-active`, note: `Gọi divide(15, 3)` }
+          ],
+          type: ``,
+          msg: `Bước 1/3: Khối try{} thực thi divide(15, 3).`
+        },
+        {
+          frames: [
+            { name: `main() [khối try]`, state: ``, note: `Nhận kết quả 5.0` },
+            { name: `divide(15, 3) -> return 5.0`, state: `is-caught`, note: `Hợp lệ (3 != 0)` }
+          ],
+          type: `callout--success`,
+          msg: `Bước 2/3: Không có ngoại lệ nào được ném ra; divide(15, 3) trả về 5.0 và vec.at(1) trả về 20.`
+        },
+        {
+          frames: [
+            { name: `main() [bỏ qua mọi khối catch]`, state: `is-caught`, note: `Hoàn tất bình thường` }
+          ],
+          type: `callout--success`,
+          msg: `Bước 3/3: Vì khối try{} hoàn tất không lỗi, toàn bộ các khối catch{} phía sau được bỏ qua.`
+        }
+      ];
+    }
+
+    function renderExceptionSim() {
+      const scenarioEl = document.getElementById(`exc-scenario`);
+      const framesEl = document.getElementById(`exc-stack-frames`);
+      const logBox = document.getElementById(`exc-step-log`);
+      const logText = document.getElementById(`exc-step-text`);
+      if (!scenarioEl || !framesEl || !logBox || !logText) return;
+
+      const steps = getExceptionSteps(scenarioEl.value);
+      const current = steps[Math.min(excSimStep, steps.length - 1)];
+
+      framesEl.innerHTML = current.frames.map(function (f) {
+        return `<div class="stack-frame ${f.state}">` +
+          `<span class="mono-cell"><strong>${escapeHtml(f.name)}</strong></span>` +
+          `<span class="label">${escapeHtml(f.note)}</span>` +
+          `</div>`;
+      }).join(``);
+
+      logBox.className = `callout` + (current.type ? ` ${current.type}` : ``);
+      logText.textContent = current.msg;
+    }
+
+    function nextExceptionStep() {
+      const scenarioEl = document.getElementById(`exc-scenario`);
+      if (!scenarioEl) return;
+      const steps = getExceptionSteps(scenarioEl.value);
+      if (excSimStep < steps.length - 1) {
+        excSimStep += 1;
+      } else {
+        excSimStep = 0;
+      }
+      renderExceptionSim();
+    }
+
+    function resetExceptionSim() {
+      excSimStep = 0;
+      renderExceptionSim();
+    }
+
+    /* =========================================================================
+       PART 2 & PART 3: TEACHER AUTHENTICATION ('GV2026')
+       ========================================================================= */
+    function togglePracticeSolution(num) {
+      const authBox = document.getElementById(`prac-auth-${num}`);
+      if (!appState.isTeacherUnlocked) {
+        if (authBox) {
+          authBox.classList.toggle(`is-open`);
+          const passInput = document.getElementById(`prac-pass-${num}`);
+          if (passInput && authBox.classList.contains(`is-open`)) passInput.focus();
+        }
+        return;
+      }
+      appState.revealedPractice[num] = !appState.revealedPractice[num];
+      saveAppState();
+      syncAllUIFromState();
+    }
+
+    function verifyTeacherFromPractice(num) {
+      const passInput = document.getElementById(`prac-pass-${num}`);
+      const msgEl = document.getElementById(`prac-auth-msg-${num}`);
+      if (!passInput || !msgEl) return;
+
+      const entered = passInput.value.trim();
+      if (entered === TEACHER_PASSWORD) {
+        appState.isTeacherUnlocked = true;
+        appState.revealedPractice[num] = true;
+        passInput.value = ``;
+        passInput.classList.remove(`is-error`);
+        msgEl.className = `field-helper is-success`;
+        msgEl.textContent = `Xác thực thành công! Quyền Giáo viên đã được mở.`;
+        saveAppState();
+        syncAllUIFromState();
+      } else {
+        passInput.classList.add(`is-error`);
+        msgEl.className = `field-helper is-error`;
+        msgEl.textContent = `Mật khẩu không đúng. Vui lòng nhập đúng mã Giáo viên để mở lời giải.`;
+      }
+    }
+
+    function verifyTeacherPassword() {
+      const passInput = document.getElementById(`teacher-pass-input`);
+      const msgEl = document.getElementById(`teacher-auth-msg`);
+      if (!passInput || !msgEl) return;
+
+      if (appState.isTeacherUnlocked) {
+        // Lock teacher mode again
+        appState.isTeacherUnlocked = false;
+        appState.revealedPractice = { 1: false, 2: false };
+        passInput.value = ``;
+        saveAppState();
+        syncAllUIFromState();
+        return;
+      }
+
+      const entered = passInput.value.trim();
+      if (entered === TEACHER_PASSWORD) {
+        appState.isTeacherUnlocked = true;
+        passInput.value = ``;
+        passInput.classList.remove(`is-error`);
+        saveAppState();
+        syncAllUIFromState();
+      } else {
+        passInput.classList.add(`is-error`);
+        msgEl.className = `field-helper is-error`;
+        msgEl.textContent = `Mật khẩu không chính xác. Vui lòng liên hệ giảng viên để được cấp quyền.`;
+      }
+    }
+
+    /* =========================================================================
+       PART 3: STUDENT GATE, MCQ QUIZ & ESSAYS
+       ========================================================================= */
+    function unlockStudentQuiz() {
+      const input = document.getElementById(`student-id-input`);
+      const msg = document.getElementById(`student-id-msg`);
+      if (!input || !msg) return;
+
+      const val = input.value.trim();
+      if (val.length < 4) {
+        input.classList.add(`is-error`);
+        msg.className = `field-helper is-error`;
+        msg.textContent = `Mã sinh viên không hợp lệ. Vui lòng nhập ít nhất 4 ký tự (ví dụ: B2212345).`;
+        return;
+      }
+
+      input.classList.remove(`is-error`);
+      appState.studentId = val;
+      appState.isStudentUnlocked = true;
+      saveAppState();
+      syncAllUIFromState();
+    }
+
+    function renderMcqQuestions() {
+      const container = document.getElementById(`mcq-container`);
+      if (!container) return;
+
+      container.innerHTML = MCQ_QUESTIONS.map(function (q, qIndex) {
+        const chosen = appState.mcqAnswers[q.id];
+        let itemClass = `quiz-item`;
+        if (appState.isMcqSubmitted) {
+          itemClass += (chosen === q.correct) ? ` is-correct` : ` is-wrong`;
+        }
+
+        const optionsHtml = q.options.map(function (optText, optIndex) {
+          const isSelected = chosen === optIndex;
+          const isAnswerKey = appState.isTeacherUnlocked && optIndex === q.correct;
+          let optClass = `quiz-option`;
+          if (isSelected) optClass += ` is-selected`;
+          if (isAnswerKey) optClass += ` is-answer-key`;
+          const letter = [`A`, `B`, `C`, `D`][optIndex];
+          return `<label class="${optClass}">` +
+            `<input type="radio" name="mcq_${q.id}" value="${optIndex}" ${isSelected ? `checked` : ``} ${appState.isMcqSubmitted ? `disabled` : ``} onchange="selectMcqOption(${q.id}, ${optIndex})">` +
+            `<span><strong>${letter}.</strong> ${escapeHtml(optText)}</span>` +
+            `</label>`;
+        }).join(``);
+
+        let statusBadge = ``;
+        if (appState.isMcqSubmitted) {
+          if (chosen === q.correct) {
+            statusBadge = `<span class="tag tag--success">Chính xác</span>`;
+          } else if (chosen === undefined) {
+            statusBadge = `<span class="tag tag--neutral">Chưa chọn</span>`;
+          } else {
+            statusBadge = `<span class="tag" style="background-color: var(--error-container); color: var(--error);">Chưa đúng</span>`;
+          }
+        }
+
+        const revealClass = appState.isTeacherUnlocked ? `answer-reveal is-visible` : `answer-reveal`;
+        const correctLetter = [`A`, `B`, `C`, `D`][q.correct];
+
+        return `<div class="${itemClass}" id="mcq-card-${q.id}">` +
+          `<div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">` +
+            `<span class="label">Câu 0${qIndex + 1}</span>` +
+            statusBadge +
+          `</div>` +
+          `<p style="margin: var(--space-xs) 0 0 0; font-weight: 500;">${escapeHtml(q.question)}</p>` +
+          `<div class="quiz-options">${optionsHtml}</div>` +
+          `<div class="${revealClass}">` +
+            `<span class="label" style="color: var(--tertiary);">Đáp án chuẩn (Giáo viên): Phương án ${correctLetter}</span>` +
+            `<p style="margin: var(--space-xs) 0 0 0; font-size: 0.9375rem;">${escapeHtml(q.explanation)}</p>` +
+          `</div>` +
+        `</div>`;
+      }).join(``);
+    }
+
+    function selectMcqOption(qId, optIndex) {
+      if (!appState.isStudentUnlocked || appState.isMcqSubmitted) return;
+      appState.mcqAnswers[qId] = optIndex;
+      saveAppState();
+      renderMcqQuestions();
+    }
+
+    function submitMcqQuiz() {
+      if (!appState.isStudentUnlocked) return;
+      appState.isMcqSubmitted = true;
+      saveAppState();
+      syncAllUIFromState();
+    }
+
+    function resetStudentQuiz(btn) {
+      if (!btn) return;
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Nhấn lần nữa để xác nhận làm lại`;
+        setTimeout(function () {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Làm lại bài`;
+          }
+        }, 3500);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Làm lại bài`;
+      appState.mcqAnswers = {};
+      appState.isMcqSubmitted = false;
+      saveAppState();
+      syncAllUIFromState();
+    }
+
+    function saveEssayInput(num, value) {
+      appState.essays[num] = value;
+      saveAppState();
+    }
+
+    function exportStudentReport() {
+      const msgEl = document.getElementById(`export-status-msg`);
+      if (!appState.isStudentUnlocked) {
+        if (msgEl) {
+          msgEl.className = `field-helper is-error`;
+          msgEl.textContent = `Vui lòng nhập Mã sinh viên trước khi xuất phiếu bài làm.`;
+        }
+        return;
+      }
+
+      let correctCount = 0;
+      const lines = [
+        `============================================================`,
+        `PHIEU BAI LAM CHUONG 9: TEMPLATE & EXCEPTION HANDLING (C++)`,
+        `Ma sinh vien: ${appState.studentId}`,
+        `Trang thai nop trac nghiem: ${appState.isMcqSubmitted ? `Da nop` : `Chua nop`}`,
+        `------------------------------------------------------------`,
+        `PHAN I. KET QUA TRAC NGHIEM:`
+      ];
+
+      MCQ_QUESTIONS.forEach(function (q, idx) {
+        const chosen = appState.mcqAnswers[q.id];
+        const letter = chosen !== undefined ? [`A`, `B`, `C`, `D`][chosen] : `Chua chon`;
+        const isOk = chosen === q.correct;
+        if (isOk) correctCount += 1;
+        lines.push(`Cau ${idx + 1}: Chon [${letter}]${appState.isMcqSubmitted ? (isOk ? ` -> DUNG` : ` -> SAI`) : ``}`);
+      });
+
+      lines.push(`Tong diem trac nghiem: ${correctCount}/${MCQ_QUESTIONS.length}`);
+      lines.push(`------------------------------------------------------------`);
+      lines.push(`PHAN II. BAI LAM TU LUAN:`);
+      lines.push(`[Cau tu luan 1]:\n${appState.essays[1] || `(Bo trong)`}`);
+      lines.push(``);
+      lines.push(`[Cau tu luan 2]:\n${appState.essays[2] || `(Bo trong)`}`);
+      lines.push(`============================================================`);
+
+      const content = lines.join(`\n`);
+      const filename = `BaiLam_Chuong9_${appState.studentId.replace(/[^a-zA-Z0-9_-]/g, `_`)}.txt`;
+
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+          window.notebookAppApi.triggerFileDownload({
+            content: content,
+            contentType: `text/plain`,
+            encoding: `UTF-8`,
+            filename: filename
+          });
+        } else {
+          const blob = new Blob([content], { type: `text/plain;charset=utf-8` });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement(`a`);
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }
+        if (msgEl) {
+          msgEl.className = `field-helper is-success`;
+          msgEl.textContent = `Đã xuất tệp ${filename} thành công.`;
+        }
+      } catch (err) {
+        if (msgEl) {
+          msgEl.className = `field-helper is-error`;
+          msgEl.textContent = `Không thể tạo tệp tải xuống trong môi trường hiện tại.`;
+        }
+      }
+    }
+
+    /* =========================================================================
+       MASTER UI SYNCHRONIZATION
+       ========================================================================= */
+    function syncAllUIFromState() {
+      // 1. Global badges
+      const roleBadge = document.getElementById(`global-role-badge`);
+      const stuBadge = document.getElementById(`global-student-badge`);
+      if (roleBadge) {
+        if (appState.isTeacherUnlocked) {
+          roleBadge.textContent = `Chế độ: Giáo viên (Đã mở khóa)`;
+          roleBadge.className = `tag tag--success`;
+        } else {
+          roleBadge.textContent = `Chế độ: Sinh viên`;
+          roleBadge.className = `tag`;
+        }
+      }
+      if (stuBadge) {
+        if (appState.isStudentUnlocked && appState.studentId) {
+          stuBadge.textContent = `MSSV: ${appState.studentId}`;
+          stuBadge.className = `tag tag--success`;
+        } else {
+          stuBadge.textContent = `Chưa định danh MSSV`;
+          stuBadge.className = `tag tag--neutral`;
+        }
+      }
+
+      // 2. Practice solutions (Part 2)
+      [1, 2].forEach(function (num) {
+        const solDrawer = document.getElementById(`prac-sol-${num}`);
+        const authBox = document.getElementById(`prac-auth-${num}`);
+        const statusEl = document.getElementById(`prac-status-${num}`);
+        const btnEl = document.getElementById(`prac-btn-${num}`);
+        if (!solDrawer || !statusEl || !btnEl) return;
+
+        const isOpen = appState.isTeacherUnlocked && appState.revealedPractice[num];
+        if (appState.isTeacherUnlocked && authBox) {
+          authBox.classList.remove(`is-open`);
+        }
+
+        if (isOpen) {
+          solDrawer.classList.add(`is-open`);
+          statusEl.textContent = `Đang hiển thị lời giải chuẩn 4 bước (Chế độ Giáo viên).`;
+          btnEl.innerHTML = `<i data-lucide="eye-off" width="16" height="16" aria-hidden="true"></i><span>Ẩn lời giải (Giáo viên)</span>`;
+        } else {
+          solDrawer.classList.remove(`is-open`);
+          statusEl.textContent = appState.isTeacherUnlocked
+            ? `Giáo viên đã xác thực. Nhấn nút bên phải để bật lời giải khi chữa bài.`
+            : `Lời giải chuẩn 4 bước đang được ẩn. Yêu cầu xác thực mật khẩu Giáo viên để mở.`;
+          const iconName = appState.isTeacherUnlocked ? `eye` : `lock`;
+          btnEl.innerHTML = `<i data-lucide="${iconName}" width="16" height="16" aria-hidden="true"></i><span>Hiện lời giải (Giáo viên)</span>`;
+        }
+      });
+
+      // 3. Student Gate (Part 3)
+      const stuInput = document.getElementById(`student-id-input`);
+      const stuMsg = document.getElementById(`student-id-msg`);
+      const stuBtn = document.getElementById(`student-unlock-btn`);
+      const lockedBanner = document.getElementById(`quiz-locked-banner`);
+      const assessmentBody = document.getElementById(`assessment-body`);
+      const essay1 = document.getElementById(`essay-1-input`);
+      const essay2 = document.getElementById(`essay-2-input`);
+
+      if (stuInput && appState.studentId && !stuInput.value) {
+        stuInput.value = appState.studentId;
+      }
+      if (stuMsg && stuBtn) {
+        if (appState.isStudentUnlocked) {
+          stuMsg.className = `field-helper is-success`;
+          stuMsg.textContent = `Đã xác nhận MSSV ${appState.studentId}. Bài làm được tự động lưu.`;
+          stuBtn.textContent = `Cập nhật MSSV`;
+        } else {
+          stuMsg.className = `field-helper`;
+          stuMsg.textContent = `Nhập tối thiểu 4 ký tự để mở khóa câu hỏi trắc nghiệm và tự luận.`;
+          stuBtn.textContent = `Xác nhận MSSV`;
+        }
+      }
+      if (lockedBanner) {
+        lockedBanner.style.display = appState.isStudentUnlocked ? `none` : `flex`;
+      }
+      if (assessmentBody) {
+        if (appState.isStudentUnlocked) {
+          assessmentBody.classList.remove(`quiz-locked`);
+        } else {
+          assessmentBody.classList.add(`quiz-locked`);
+        }
+      }
+      if (essay1) {
+        essay1.disabled = !appState.isStudentUnlocked;
+        if (essay1.value !== appState.essays[1]) essay1.value = appState.essays[1];
+      }
+      if (essay2) {
+        essay2.disabled = !appState.isStudentUnlocked;
+        if (essay2.value !== appState.essays[2]) essay2.value = appState.essays[2];
+      }
+
+      // 4. Teacher Gate (Part 3)
+      const tInput = document.getElementById(`teacher-pass-input`);
+      const tMsg = document.getElementById(`teacher-auth-msg`);
+      const tBtn = document.getElementById(`teacher-auth-btn`);
+      const essayAns1 = document.getElementById(`essay-ans-1`);
+      const essayAns2 = document.getElementById(`essay-ans-2`);
+
+      if (tInput && tMsg && tBtn) {
+        if (appState.isTeacherUnlocked) {
+          tInput.disabled = true;
+          tInput.placeholder = `Đã mở khóa quyền Giáo viên`;
+          tMsg.className = `field-helper is-success`;
+          tMsg.textContent = `Đã xác thực Giáo viên. Toàn bộ đáp án chi tiết và lời giải 4 bước đã mở.`;
+          tBtn.textContent = `Khóa đáp án`;
+        } else {
+          tInput.disabled = false;
+          tInput.placeholder = `Nhập mật khẩu Giáo viên...`;
+          tMsg.className = `field-helper`;
+          tMsg.textContent = `Dành riêng cho Giáo viên để hiển thị đáp án trắc nghiệm & biểu điểm tự luận.`;
+          tBtn.textContent = `Mở đáp án`;
+        }
+      }
+      if (essayAns1) {
+        essayAns1.classList.toggle(`is-visible`, appState.isTeacherUnlocked);
+      }
+      if (essayAns2) {
+        essayAns2.classList.toggle(`is-visible`, appState.isTeacherUnlocked);
+      }
+
+      // 5. MCQ Quiz & Score Banner
+      renderMcqQuestions();
+      const submitBtn = document.getElementById(`submit-mcq-btn`);
+      const scoreBanner = document.getElementById(`quiz-score-banner`);
+      const scoreVal = document.getElementById(`quiz-score-value`);
+      const scoreDetail = document.getElementById(`quiz-score-detail`);
+
+      if (submitBtn) {
+        submitBtn.disabled = !appState.isStudentUnlocked || appState.isMcqSubmitted;
+        submitBtn.textContent = appState.isMcqSubmitted ? `Đã nộp bài Trắc nghiệm` : `Nộp bài Trắc nghiệm & Chấm điểm`;
+      }
+      if (scoreBanner && scoreVal && scoreDetail) {
+        if (appState.isMcqSubmitted) {
+          let score = 0;
+          MCQ_QUESTIONS.forEach(function (q) {
+            if (appState.mcqAnswers[q.id] === q.correct) score += 1;
+          });
+          const pct = Math.round((score / MCQ_QUESTIONS.length) * 100);
+          scoreVal.textContent = `${score} / ${MCQ_QUESTIONS.length} (${pct}%)`;
+          scoreDetail.textContent = appState.isTeacherUnlocked
+            ? `MSSV: ${appState.studentId} · Đáp án chi tiết và giải thích đã mở bên dưới.`
+            : `MSSV: ${appState.studentId} · Đáp án đúng và giải thích chi tiết sẽ mở sau khi Giáo viên xác thực mật khẩu.`;
+          scoreBanner.classList.add(`is-visible`);
+        } else {
+          scoreBanner.classList.remove(`is-visible`);
+        }
+      }
+
+      if (window.lucide && typeof window.lucide.createIcons === `function`) {
+        window.lucide.createIcons();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, function () {
+      loadAndInitializeApp();
+    });
+  </script>
+</body>
+</html>

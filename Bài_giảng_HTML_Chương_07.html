@@ -1,0 +1,2988 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="carbon">
+  <title>Chương 7: Nạp chồng Toán tử &amp; Quá tải Hàm trong C++</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --primary-hover: #0353e9;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Semantic containers */
+      --positive: #198038;
+      --positive-container: #defbe6;
+      --warning: #8a5a00;
+      --warning-container: #fcf4d6;
+      --error-container: #fff1f1;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Syntax highlighting tokens on gray-10 / white */
+      --code-bg: #f4f4f4;
+      --code-header-bg: #e0e0e0;
+      --code-kw: #0f62fe;
+      --code-type: #6929c4;
+      --code-str: #198038;
+      --code-num: #9f1853;
+      --code-cmt: #6f6f6f;
+
+      /* Focus */
+      --focus: #0f62fe;
+
+      /* Fonts */
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Effects */
+      --shadow-1: 0 2px 6px rgba(0, 0, 0, 0.1);
+      --shadow-2: 0 4px 12px rgba(0, 0, 0, 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.125rem, 1.35rem + 2.6vw, 3.375rem);
+      --headline-size: clamp(1.5rem, 1.15rem + 1.4vw, 2.25rem);
+      --subhead-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+    button, input, select, textarea { font-family: inherit; }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1180px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Carbon Typography & Treatments */
+    .label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .headline-display {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      line-height: 1.15;
+      letter-spacing: 0;
+      margin: var(--space-sm) 0 var(--space-md) 0;
+    }
+    .headline-display strong { font-weight: 600; }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 300;
+      line-height: 1.2;
+      margin: var(--space-xs) 0 var(--space-sm) 0;
+    }
+    .section-title strong { font-weight: 600; }
+
+    .subhead {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.3;
+      margin: 0 0 var(--space-sm) 0;
+    }
+
+    .prose {
+      max-width: 68ch;
+      margin: 0 0 var(--space-md) 0;
+      color: var(--on-surface);
+    }
+    .prose-muted {
+      max-width: 68ch;
+      margin: 0 0 var(--space-md) 0;
+      color: var(--on-surface-variant);
+    }
+
+    .inline-code {
+      font-family: var(--font-label);
+      font-size: 0.88em;
+      background: var(--surface-container);
+      padding: 0.1rem 0.35rem;
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+    }
+
+    /* Layering */
+    .layer {
+      background: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-lg);
+    }
+    .layer .layer {
+      background: var(--surface-container-high);
+    }
+
+    .section-head {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    .section-block {
+      padding-top: var(--space-md);
+      border-top: var(--indicator);
+    }
+
+    /* Masthead & Navigation */
+    .masthead {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-lg);
+    }
+    .masthead-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--rule);
+      margin-bottom: var(--space-lg);
+    }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-radius: var(--rounded-full);
+      height: 24px;
+      padding: 0 var(--space-sm);
+      font-size: var(--label-size);
+      font-weight: 500;
+    }
+    .tag-neutral {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .tag-positive {
+      background: var(--positive-container);
+      color: var(--positive);
+    }
+    .tag-error {
+      background: var(--error-container);
+      color: var(--error);
+    }
+    .tag-warning {
+      background: var(--warning-container);
+      color: var(--warning);
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .key-tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-bottom: var(--indicator);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      text-decoration: none;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .key-tile:hover {
+      background: var(--surface-container-high);
+    }
+    .key-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 1.75rem;
+      line-height: 1.1;
+      color: var(--on-surface);
+    }
+
+    /* Quick Nav Links */
+    .quick-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      border-bottom: 2px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .nav-link:hover {
+      background: var(--surface-container-high);
+      border-bottom-color: var(--primary);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-md);
+      border-radius: 0;
+      border: 1px solid transparent;
+      font-size: 0.9375rem;
+      font-weight: 400;
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn-compact {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      font-size: 0.875rem;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-ghost {
+      background: transparent;
+      color: var(--primary);
+      padding-left: var(--space-sm);
+      padding-right: var(--space-sm);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+    .btn-danger {
+      background: var(--error);
+      color: var(--on-error);
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--error), var(--on-surface) 20%);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Inputs */
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+    }
+    .input-ctrl, .select-ctrl, .textarea-ctrl {
+      width: 100%;
+      background: var(--surface-container);
+      color: var(--on-surface);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      font-size: 0.9375rem;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .select-ctrl {
+      padding-right: var(--space-xl);
+    }
+    .textarea-ctrl {
+      min-height: 112px;
+      resize: vertical;
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+    .input-ctrl:focus-visible, .select-ctrl:focus-visible, .textarea-ctrl:focus-visible {
+      background: var(--surface-container-high);
+    }
+    .input-ctrl.is-error {
+      border-bottom: 2px solid var(--error);
+    }
+    .field-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: flex-end;
+    }
+
+    /* Notifications / Callout Strips */
+    .notice {
+      background: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-md);
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+    }
+    .notice-positive {
+      border-left-color: var(--positive);
+    }
+    .notice-error {
+      border-left-color: var(--error);
+    }
+    .notice-warning {
+      border-left-color: var(--warning);
+    }
+    .notice-icon {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* Code Blocks */
+    .code-wrap {
+      margin: var(--space-md) 0;
+      border: var(--rule);
+      background: var(--code-bg);
+    }
+    .code-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--code-header-bg);
+      padding: var(--space-xs) var(--space-md);
+      min-height: 36px;
+      gap: var(--space-sm);
+    }
+    .code-pre {
+      margin: 0;
+      padding: var(--space-md);
+      overflow-x: auto;
+      font-family: var(--font-label);
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: var(--on-surface);
+      tab-size: 4;
+    }
+    .tok-kw { color: var(--code-kw); font-weight: 600; }
+    .tok-type { color: var(--code-type); font-weight: 500; }
+    .tok-str { color: var(--code-str); }
+    .tok-num { color: var(--code-num); }
+    .tok-cmt { color: var(--code-cmt); font-style: italic; }
+
+    /* Tables */
+    .table-scroll {
+      overflow-x: auto;
+      margin: var(--space-md) 0;
+    }
+    .carbon-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+    .carbon-table thead th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+    }
+    .carbon-table tbody tr:nth-child(even) {
+      background: var(--surface-container);
+    }
+    .carbon-table tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      vertical-align: top;
+    }
+    .td-mono {
+      font-family: var(--font-label);
+      font-size: 0.85rem;
+    }
+
+    /* Theory Topic Blocks */
+    .theory-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .topic-block {
+      padding: var(--space-lg) 0;
+      border-bottom: var(--rule);
+    }
+    .topic-block:last-child {
+      border-bottom: 0;
+    }
+    .topic-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .topic-num {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    /* Interactive Compiler Dispatch & Simulators */
+    .interactive-panel {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      border-top: var(--indicator);
+    }
+    .seg-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .seg-btn {
+      background: transparent;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .seg-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .seg-btn.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom-color: var(--primary);
+      background: var(--background);
+    }
+
+    .console-out {
+      background: var(--on-surface);
+      color: var(--background);
+      font-family: var(--font-label);
+      font-size: 0.85rem;
+      padding: var(--space-md);
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+
+    /* 4-Step Lab Cards */
+    .lab-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xl);
+    }
+    .lab-card {
+      border: var(--rule);
+      background: var(--background);
+    }
+    .lab-card-head {
+      background: var(--surface-container);
+      padding: var(--space-md) var(--space-lg);
+      border-bottom: var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+    }
+    .lab-steps {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-md);
+      padding: var(--space-lg);
+    }
+    .step-box {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .step-box-full {
+      grid-column: 1 / -1;
+    }
+    .step-badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-xs);
+    }
+    .step-title {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+
+    /* Quiz & Essay */
+    .gate-banner {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      border-left: 3px solid var(--primary);
+      margin-bottom: var(--space-lg);
+    }
+    .quiz-item {
+      padding: var(--space-lg);
+      border: var(--rule);
+      margin-bottom: var(--space-md);
+      background: var(--background);
+    }
+    .quiz-item.is-locked {
+      opacity: 0.6;
+    }
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .quiz-opt {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      background: var(--surface-container);
+      border: 1px solid transparent;
+      cursor: pointer;
+      text-align: left;
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .quiz-opt:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+    .quiz-opt.is-selected {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+      font-weight: 500;
+    }
+    .quiz-opt.is-correct {
+      background: var(--positive-container);
+      border-color: var(--positive);
+    }
+    .quiz-opt.is-wrong {
+      background: var(--error-container);
+      border-color: var(--error);
+    }
+    .quiz-opt:disabled {
+      cursor: not-allowed;
+    }
+
+    .teacher-bar {
+      background: var(--surface-container);
+      padding: var(--space-md) var(--space-lg);
+      border-top: var(--indicator);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    .hidden { display: none !important; }
+
+    /* Responsive adjustments */
+    @media (max-width: 900px) {
+      .overview-grid, .theory-grid, .lab-steps {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-lg);
+      }
+      .kpi-grid, .quiz-options {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .layer {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- MASTHEAD / HEADER -->
+    <header class="masthead">
+      <div class="masthead-meta">
+        <div>
+          <span class="label">BÀI GIẢNG TƯƠNG TÁC C++ · LẬP TRÌNH HƯỚNG ĐỐI TƯỢNG</span>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center;">
+          <span id="hdr-student-badge" class="tag tag-neutral">Chưa đăng nhập MSSV</span>
+          <span id="hdr-teacher-badge" class="tag tag-neutral">Chế độ: Sinh viên</span>
+        </div>
+      </div>
+
+      <div class="overview-grid">
+        <div>
+          <span class="label">CHƯƠNG 7 · ĐA HÌNH TĨNH (COMPILE-TIME POLYMORPHISM)</span>
+          <h1 class="headline-display">Nạp chồng Toán tử &amp; <strong>Quá tải Hàm</strong> trong C++</h1>
+          <p class="prose">
+            Trong C++, quá tải hàm và nạp chồng toán tử cho phép các kiểu dữ liệu tự định nghĩa (như <code class="inline-code">PhanSo</code>, <code class="inline-code">Vector</code>, <code class="inline-code">Complex</code>, <code class="inline-code">MyArray</code>) hoạt động tự nhiên với các phép toán chuẩn như <code class="inline-code">+</code>, <code class="inline-code">*</code>, <code class="inline-code">++</code>, <code class="inline-code">[]</code>, <code class="inline-code">()</code> và luồng <code class="inline-code">&lt;&lt;</code>, <code class="inline-code">&gt;&gt;</code> tương tự kiểu nguyên thủy.
+          </p>
+
+          <nav class="quick-nav" aria-label="Điều hướng nội dung chương">
+            <a class="nav-link" href="#phan-1">
+              <i data-lucide="book-open" style="width:16px;height:16px;"></i>
+              <span>1. Lý thuyết chi tiết</span>
+            </a>
+            <a class="nav-link" href="#phan-2">
+              <i data-lucide="terminal" style="width:16px;height:16px;"></i>
+              <span>2. Thực hành 4 bước</span>
+            </a>
+            <a class="nav-link" href="#phan-3">
+              <i data-lucide="clipboard-check" style="width:16px;height:16px;"></i>
+              <span>3. Kiểm tra Trắc nghiệm &amp; Tự luận</span>
+            </a>
+          </nav>
+        </div>
+
+        <aside class="layer" aria-label="Tổng quan tiến độ học tập">
+          <span class="label">TỔNG QUAN CHƯƠNG HỌC</span>
+          <div style="margin-top: var(--space-sm); display: flex; flex-direction: column; gap: var(--space-sm);">
+            <div style="display: flex; justify-content: space-between; border-bottom: var(--rule); padding-bottom: var(--space-xs);">
+              <span style="color: var(--on-surface-variant); font-size: 0.875rem;">Chuyên đề lý thuyết</span>
+              <span class="td-mono" style="font-weight: 600;">8 mục + AI Review</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; border-bottom: var(--rule); padding-bottom: var(--space-xs);">
+              <span style="color: var(--on-surface-variant); font-size: 0.875rem;">Bài tập quy chuẩn 4 bước</span>
+              <span class="td-mono" style="font-weight: 600;"><span id="stat-labs-done">0</span> / 5 hoàn thành</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; border-bottom: var(--rule); padding-bottom: var(--space-xs);">
+              <span style="color: var(--on-surface-variant); font-size: 0.875rem;">Trắc nghiệm &amp; Tự luận</span>
+              <span class="td-mono" style="font-weight: 600;"><span id="stat-quiz-done">0</span> / 10 câu TN</span>
+            </div>
+            <div style="display: flex; justify-content: space-between;">
+              <span style="color: var(--on-surface-variant); font-size: 0.875rem;">Điểm trắc nghiệm</span>
+              <span class="td-mono" style="font-weight: 600;" id="stat-quiz-score">—</span>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="kpi-grid">
+        <a class="key-tile" href="#phan-1">
+          <span class="label">PHẦN 01 · LÝ THUYẾT</span>
+          <span class="key-value">08</span>
+          <span style="font-size: 0.875rem; color: var(--on-surface-variant);">Nguyên lý, 1 ngôi, 2 ngôi, friend, [], (), quá tải hàm &amp; AI Review</span>
+        </a>
+        <a class="key-tile" href="#phan-2">
+          <span class="label">PHẦN 02 · THỰC HÀNH</span>
+          <span class="key-value">05</span>
+          <span style="font-size: 0.875rem; color: var(--on-surface-variant);">Quy chuẩn 4 bước I-P-O &amp; Mã hóa C++ cho Giáo viên</span>
+        </a>
+        <a class="key-tile" href="#phan-3">
+          <span class="label">PHẦN 03 · KIỂM TRA</span>
+          <span class="key-value">10 + 2</span>
+          <span style="font-size: 0.875rem; color: var(--on-surface-variant);">Yêu cầu MSSV &amp; xác thực GV2026 mở đáp án chi tiết</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- =========================================================
+         PHẦN 1: LÝ THUYẾT CHI TIẾT
+         ========================================================= -->
+    <section id="phan-1" class="section-block" aria-labelledby="h-phan-1">
+      <div class="section-head">
+        <span class="label">PHẦN 1 · KIẾN THỨC NỀN TẢNG &amp; MÔ PHỎNG TƯƠNG TÁC</span>
+        <h2 id="h-phan-1" class="section-title">Lý thuyết Chi tiết: <strong>Nạp chồng Toán tử &amp; Quá tải Hàm</strong></h2>
+        <p class="prose-muted">
+          Nắm vững cơ chế ánh xạ toán tử của trình biên dịch C++, phân biệt hàm thành viên với hàm <code class="inline-code">friend</code>, thiết kế an toàn với <code class="inline-code">const</code> và tham chiếu, và kiểm thử mã trực tiếp qua công cụ AI Review.
+        </p>
+      </div>
+
+      <!-- 1.1 Nguyên lý Operator Overloading -->
+      <article class="topic-block">
+        <div class="topic-header">
+          <span class="topic-num">1.1</span>
+          <h3 class="subhead" style="margin:0;">Nguyên lý Nạp chồng Toán tử (Operator Overloading)</h3>
+        </div>
+
+        <div class="theory-grid">
+          <div>
+            <p class="prose">
+              <strong>Nạp chồng toán tử</strong> là cơ chế định nghĩa lại ý nghĩa của một toán tử có sẵn trong C++ (như <code class="inline-code">+</code>, <code class="inline-code">-</code>, <code class="inline-code">*</code>, <code class="inline-code">==</code>, <code class="inline-code">&lt;&lt;</code>) để chúng làm việc được với các kiểu dữ liệu do người dùng tự định nghĩa (<code class="inline-code">class</code> hoặc <code class="inline-code">struct</code>). Về bản chất, toán tử được nạp chồng chính là một <strong>hàm đặc biệt</strong> có tên bắt đầu bằng từ khóa <code class="inline-code">operator</code> theo sau là ký hiệu toán tử.
+            </p>
+            <p class="prose">
+              Khi trình biên dịch gặp biểu thức <code class="inline-code">v1 + v2</code> (trong đó <code class="inline-code">v1, v2</code> thuộc lớp <code class="inline-code">Vector</code>), nó tự động chuyển đổi thành một trong hai lời gọi hàm:
+            </p>
+            <ul class="prose" style="padding-left: var(--space-lg); display: flex; flex-direction: column; gap: var(--space-xs);">
+              <li><strong>Dạng hàm thành viên (Member function):</strong> <code class="inline-code">v1.operator+(v2)</code> — đối tượng bên trái <code class="inline-code">v1</code> truyền ngầm định qua con trỏ <code class="inline-code">this</code>.</li>
+              <li><strong>Dạng hàm tự do / bạn (Non-member / Friend):</strong> <code class="inline-code">operator+(v1, v2)</code> — cả hai toán hạng đều được truyền tường minh qua danh sách tham số.</li>
+            </ul>
+
+            <div class="notice">
+              <i data-lucide="info" class="notice-icon" style="width:18px;height:18px;color:var(--primary);"></i>
+              <div>
+                <strong>Quy tắc giới hạn của C++:</strong> Không thể tạo ký hiệu toán tử mới (như <code class="inline-code">**</code>), không thể thay đổi độ ưu tiên (precedence) hay số lượng toán hạng (arity) của toán tử. Các toán tử <strong>không thể nạp chồng</strong> gồm: <code class="inline-code">::</code> (phạm vi), <code class="inline-code">.</code> (truy cập thành viên), <code class="inline-code">.*</code> (con trỏ thành viên), <code class="inline-code">?:</code> (ba ngôi), <code class="inline-code">sizeof</code>, <code class="inline-code">typeid</code>.
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive Compiler Dispatch Explorer -->
+          <div class="interactive-panel">
+            <span class="label">MÔ PHỎNG ÁNH XẠ CỦA TRÌNH BIÊN DỊCH</span>
+            <p style="font-size: 0.875rem; color: var(--on-surface-variant); margin: var(--space-xs) 0 var(--space-md) 0;">
+              Chọn một biểu thức C++ để xem cách trình biên dịch phân giải thành lời gọi hàm và nguyên mẫu tương ứng:
+            </p>
+            <div class="seg-bar" role="tablist" aria-label="Chọn biểu thức C++">
+              <button type="button" class="seg-btn is-active" onclick="selectDispatch(0, this)">v1 + v2</button>
+              <button type="button" class="seg-btn" onclick="selectDispatch(1, this)">++f</button>
+              <button type="button" class="seg-btn" onclick="selectDispatch(2, this)">f++</button>
+              <button type="button" class="seg-btn" onclick="selectDispatch(3, this)">cout &lt;&lt; p</button>
+              <button type="button" class="seg-btn" onclick="selectDispatch(4, this)">arr[2]</button>
+              <button type="button" class="seg-btn" onclick="selectDispatch(5, this)">add(5, 3)</button>
+            </div>
+            <div id="dispatch-output">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 1.2 Toán tử một ngôi -->
+      <article class="topic-block">
+        <div class="topic-header">
+          <span class="topic-num">1.2</span>
+          <h3 class="subhead" style="margin:0;">Toán tử Một ngôi (Unary Operators): Tiền tố &amp; Hậu tố <code class="inline-code">++</code> / <code class="inline-code">--</code></h3>
+        </div>
+
+        <div class="theory-grid">
+          <div>
+            <p class="prose">
+              Toán tử một ngôi chỉ tác động lên một đối tượng duy nhất (chính là <code class="inline-code">*this</code> nếu là hàm thành viên). Với toán tử tăng <code class="inline-code">++</code> hoặc giảm <code class="inline-code">--</code>, C++ dùng một <strong>tham số giả kiểu <code class="inline-code">int</code></strong> (dummy parameter) để phân biệt giữa tiền tố và hậu tố:
+            </p>
+            <div class="table-scroll">
+              <table class="carbon-table">
+                <thead>
+                  <tr>
+                    <th>Loại toán tử</th>
+                    <th>Nguyên mẫu (Prototype)</th>
+                    <th>Kiểu trả về &amp; Ý nghĩa</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Tiền tố</strong> (<code class="inline-code">++f</code>)</td>
+                    <td class="td-mono">Fraction&amp; operator++()</td>
+                    <td>Tăng giá trị trước rồi trả về tham chiếu <code class="inline-code">*this</code>. Cho phép <code class="inline-code">++++f</code> và không tốn chi phí tạo bản sao.</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Hậu tố</strong> (<code class="inline-code">f++</code>)</td>
+                    <td class="td-mono">Fraction operator++(int)</td>
+                    <td>Lưu trạng thái cũ vào <code class="inline-code">temp</code>, tăng giá trị của <code class="inline-code">*this</code>, trả về bản sao <code class="inline-code">temp</code> (theo giá trị).</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div id="code-unary"></div>
+          </div>
+
+          <!-- Interactive Unary Simulator -->
+          <div class="interactive-panel">
+            <span class="label">MÔ PHỎNG TỪNG BƯỚC: TIỀN TỐ ++f VS HẬU TỐ f++</span>
+            <p style="font-size: 0.875rem; color: var(--on-surface-variant); margin: var(--space-xs) 0 var(--space-md) 0;">
+              Thử nghiệm tăng phân số <code class="inline-code">Fraction f(tu, mau)</code> thêm 1 đơn vị (<code class="inline-code">tu += mau</code>):
+            </p>
+            <div class="field-row" style="margin-bottom: var(--space-md);">
+              <div class="field-group" style="flex:1; min-width:90px;">
+                <label class="field-label" for="unary-tu">Tử số (numerator)</label>
+                <input type="number" id="unary-tu" class="input-ctrl" value="1">
+              </div>
+              <div class="field-group" style="flex:1; min-width:90px;">
+                <label class="field-label" for="unary-mau">Mẫu số (denominator)</label>
+                <input type="number" id="unary-mau" class="input-ctrl" value="2" min="1">
+              </div>
+            </div>
+            <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-bottom: var(--space-md);">
+              <button type="button" class="btn btn-primary btn-compact" onclick="runUnarySim('prefix')">Chạy ++f (Tiền tố)</button>
+              <button type="button" class="btn btn-secondary btn-compact" onclick="runUnarySim('postfix')">Chạy f++ (Hậu tố)</button>
+              <button type="button" class="btn btn-ghost btn-compact" onclick="resetUnarySim()">Đặt lại (1/2)</button>
+            </div>
+            <div id="unary-console" class="console-out">Trạng thái ban đầu: f = 1/2
+Nhấn "Chạy ++f" hoặc "Chạy f++" để quan sát giá trị trả về và trạng thái của f sau lệnh.</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 1.3 Toán tử hai ngôi & friend function -->
+      <article class="topic-block">
+        <div class="topic-header">
+          <span class="topic-num">1.3</span>
+          <h3 class="subhead" style="margin:0;">Toán tử Hai ngôi (<code class="inline-code">+</code>, <code class="inline-code">*</code>, <code class="inline-code">==</code>) &amp; Hàm bạn (<code class="inline-code">friend</code>)</h3>
+        </div>
+
+        <div class="theory-grid">
+          <div>
+            <p class="prose">
+              Toán tử hai ngôi nhận hai toán hạng. Khi viết dưới dạng <strong>hàm thành viên</strong>, toán hạng bên trái là <code class="inline-code">*this</code> và tham số truyền vào là toán hạng bên phải (nên dùng tham chiếu hằng <code class="inline-code">const T&amp;</code> để tránh sao chép đối tượng lớn). Đồng thời, gắn từ khóa <code class="inline-code">const</code> ở cuối phương thức để cam kết phép toán không làm thay đổi đối tượng gốc.
+            </p>
+            <p class="prose">
+              <strong>Vai trò của <code class="inline-code">friend function</code> (Hàm bạn):</strong> Nếu bạn muốn viết biểu thức giao hoán như <code class="inline-code">5 + v1</code> (toán hạng trái là <code class="inline-code">int</code>, không phải <code class="inline-code">Vector</code>), hàm thành viên sẽ báo lỗi biên dịch vì <code class="inline-code">int</code> không có phương thức <code class="inline-code">operator+</code>. Lúc này, khai báo hàm toàn cục là <code class="inline-code">friend</code> trong lớp cho phép hàm truy cập trực tiếp thuộc tính <code class="inline-code">private</code> của cả hai toán hạng.
+            </p>
+            <div id="code-binary"></div>
+          </div>
+
+          <!-- Interactive Binary Vector & Complex Calculator -->
+          <div class="interactive-panel">
+            <span class="label">MÁY TÍNH TƯƠNG TÁC: VECTOR &amp; SỐ PHỨC</span>
+            <div class="seg-bar" style="margin-top: var(--space-sm);">
+              <button type="button" class="seg-btn is-active" onclick="switchBinMode('vector', this)">Vector: v1 + v2</button>
+              <button type="button" class="seg-btn" onclick="switchBinMode('complex', this)">Complex: c1 * c2</button>
+            </div>
+
+            <div id="bin-vector-inputs">
+              <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); margin-bottom: var(--space-sm);">
+                <div class="field-group"><label class="field-label" for="v1x">v1.x</label><input type="number" id="v1x" class="input-ctrl" value="1" oninput="updateBinCalc()"></div>
+                <div class="field-group"><label class="field-label" for="v1y">v1.y</label><input type="number" id="v1y" class="input-ctrl" value="2" oninput="updateBinCalc()"></div>
+                <div class="field-group"><label class="field-label" for="v1z">v1.z</label><input type="number" id="v1z" class="input-ctrl" value="3" oninput="updateBinCalc()"></div>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm); margin-bottom: var(--space-md);">
+                <div class="field-group"><label class="field-label" for="v2x">v2.x</label><input type="number" id="v2x" class="input-ctrl" value="4" oninput="updateBinCalc()"></div>
+                <div class="field-group"><label class="field-label" for="v2y">v2.y</label><input type="number" id="v2y" class="input-ctrl" value="5" oninput="updateBinCalc()"></div>
+                <div class="field-group"><label class="field-label" for="v2z">v2.z</label><input type="number" id="v2z" class="input-ctrl" value="6" oninput="updateBinCalc()"></div>
+              </div>
+            </div>
+
+            <div id="bin-complex-inputs" class="hidden">
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); margin-bottom: var(--space-sm);">
+                <div class="field-group"><label class="field-label" for="c1r">c1.real</label><input type="number" id="c1r" class="input-ctrl" value="2" oninput="updateBinCalc()"></div>
+                <div class="field-group"><label class="field-label" for="c1i">c1.imag</label><input type="number" id="c1i" class="input-ctrl" value="3" oninput="updateBinCalc()"></div>
+              </div>
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm); margin-bottom: var(--space-md);">
+                <div class="field-group"><label class="field-label" for="c2r">c2.real</label><input type="number" id="c2r" class="input-ctrl" value="4" oninput="updateBinCalc()"></div>
+                <div class="field-group"><label class="field-label" for="c2i">c2.imag</label><input type="number" id="c2i" class="input-ctrl" value="-1" oninput="updateBinCalc()"></div>
+              </div>
+            </div>
+
+            <div id="bin-console" class="console-out"></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 1.4 Nạp chồng operator<< và operator>> -->
+      <article class="topic-block">
+        <div class="topic-header">
+          <span class="topic-num">1.4</span>
+          <h3 class="subhead" style="margin:0;">Nạp chồng Toán tử Luồng (<code class="inline-code">operator&lt;&lt;</code> &amp; <code class="inline-code">operator&gt;&gt;</code>)</h3>
+        </div>
+        <p class="prose">
+          Trong biểu thức <code class="inline-code">std::cout &lt;&lt; p1</code>, toán hạng bên trái là luồng <code class="inline-code">std::ostream</code> (không phải lớp <code class="inline-code">Point</code> của ta). Vì không thể chỉnh sửa mã nguồn thư viện chuẩn C++ để thêm phương thức vào <code class="inline-code">std::ostream</code>, ta <strong>bắt buộc</strong> nạp chồng <code class="inline-code">operator&lt;&lt;</code> và <code class="inline-code">operator&gt;&gt;</code> dưới dạng <strong>hàm tự do hoặc hàm <code class="inline-code">friend</code></strong>. Hàm phải trả về tham chiếu tới chính luồng đó (<code class="inline-code">std::ostream&amp;</code> hoặc <code class="inline-code">std::istream&amp;</code>) để cho phép nối chuỗi nhiều toán tử (chaining) như <code class="inline-code">std::cout &lt;&lt; p1 &lt;&lt; std::endl;</code>.
+        </p>
+        <div class="notice notice-warning" style="margin-bottom: var(--space-md);">
+          <i data-lucide="alert-triangle" class="notice-icon" style="width:18px;height:18px;color:var(--warning);"></i>
+          <div>
+            <strong>Lưu ý tham số:</strong> Ở <code class="inline-code">operator&lt;&lt;</code>, đối tượng cần xuất truyền dạng <code class="inline-code">const Point&amp; p</code> (chỉ đọc). Ngược lại, ở <code class="inline-code">operator&gt;&gt;</code>, đối tượng truyền dạng <code class="inline-code">Point&amp; p</code> (không có <code class="inline-code">const</code> vì dữ liệu nhập từ bàn phím sẽ ghi đè vào <code class="inline-code">p</code>).
+          </div>
+        </div>
+        <div id="code-stream"></div>
+      </article>
+
+      <!-- 1.5 operator[], operator(), và Chuyển kiểu -->
+      <article class="topic-block">
+        <div class="topic-header">
+          <span class="topic-num">1.5</span>
+          <h3 class="subhead" style="margin:0;">Toán tử <code class="inline-code">operator[]</code>, <code class="inline-code">operator()</code> &amp; Toán tử Chuyển kiểu</h3>
+        </div>
+        <p class="prose">
+          Các toán tử đặc biệt như <code class="inline-code">=</code>, <code class="inline-code">[]</code>, <code class="inline-code">()</code>, và <code class="inline-code">-&gt;</code> trong C++ <strong>bắt buộc phải được nạp chồng dưới dạng hàm thành viên</strong> của lớp (không được viết bằng hàm <code class="inline-code">friend</code>).
+        </p>
+        <div class="theory-grid">
+          <div>
+            <ul class="prose" style="padding-left: var(--space-lg); display: flex; flex-direction: column; gap: var(--space-sm);">
+              <li>
+                <strong>Toán tử chỉ số <code class="inline-code">operator[]</code>:</strong> Cho phép truy cập phần tử của lớp chứa dữ liệu (như <code class="inline-code">MyArray</code>) bằng cú pháp mảng <code class="inline-code">a[i]</code>. Trả về tham chiếu <code class="inline-code">int&amp;</code> giúp dùng được ở cả vế trái phép gán (<code class="inline-code">a[0] = 10;</code>). Nên kiểm tra chỉ số hợp lệ và ném ngoại lệ <code class="inline-code">std::out_of_range</code> nếu vượt biên.
+              </li>
+              <li>
+                <strong>Toán tử gọi hàm <code class="inline-code">operator()</code> (Functor):</strong> Biến một đối tượng thành thực thể có thể gọi như hàm (<code class="inline-code">Adder add; int s = add(5, 3);</code>). Khác với hàm thông thường, đối tượng functor có thể lưu trữ trạng thái nội bộ giữa các lần gọi và thường dùng làm bộ so sánh tùy chỉnh trong STL.
+              </li>
+              <li>
+                <strong>Toán tử chuyển đổi kiểu (Conversion Operator):</strong> Định nghĩa <code class="inline-code">operator float() const</code> giúp tự động chuyển đổi đối tượng <code class="inline-code">Distance</code> (mét) sang kiểu nguyên thủy <code class="inline-code">float</code> (kilômét). Nên cân nhắc thêm từ khóa <code class="inline-code">explicit</code> khi muốn tránh chuyển kiểu ngầm ngoài ý muốn.
+              </li>
+            </ul>
+          </div>
+          <div>
+            <div id="code-special-ops"></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 1.6 Quá tải Hàm (Function Overloading) -->
+      <article class="topic-block">
+        <div class="topic-header">
+          <span class="topic-num">1.6</span>
+          <h3 class="subhead" style="margin:0;">Quá tải Hàm (Function Overloading) &amp; Cơ chế Phân giải</h3>
+        </div>
+        <div class="theory-grid">
+          <div>
+            <p class="prose">
+              <strong>Quá tải hàm</strong> cho phép khai báo nhiều hàm trùng tên trong cùng một phạm vi, miễn là chúng có <strong>chữ ký tham số (signature)</strong> khác nhau về: (1) số lượng tham số, (2) kiểu dữ liệu của tham số, hoặc (3) thứ tự kiểu dữ liệu.
+            </p>
+            <p class="prose">
+              <strong>Cảnh báo quan trọng:</strong> Hai hàm <em>chỉ khác nhau ở kiểu trả về</em> (ví dụ <code class="inline-code">int calc(int)</code> và <code class="inline-code">double calc(int)</code>) sẽ gây <strong>lỗi biên dịch</strong> vì trình biên dịch không thể phân biệt khi gọi <code class="inline-code">calc(5);</code>. Trình biên dịch C++ dùng kỹ thuật <em>Name Mangling</em> để mã hóa tên hàm kèm danh sách kiểu tham số thành định danh duy nhất ở mức liên kết.
+            </p>
+            <div id="code-overload"></div>
+          </div>
+
+          <div class="interactive-panel">
+            <span class="label">THỬ NGHIỆM QUÁ TẢI HÀM AREA()</span>
+            <p style="font-size: 0.875rem; color: var(--on-surface-variant); margin: var(--space-xs) 0 var(--space-md) 0;">
+              Chọn hình học để xem hàm <code class="inline-code">area(...)</code> nào được trình biên dịch chọn khớp:
+            </p>
+            <div class="seg-bar">
+              <button type="button" class="seg-btn is-active" onclick="selectAreaShape('circle', this)">Hình tròn (1 tham số)</button>
+              <button type="button" class="seg-btn" onclick="selectAreaShape('rect', this)">Hình chữ nhật (2 tham số)</button>
+              <button type="button" class="seg-btn" onclick="selectAreaShape('tri', this)">Tam giác (3 tham số)</button>
+            </div>
+            <div id="area-inputs" class="field-row" style="margin-bottom: var(--space-md);"></div>
+            <div id="area-console" class="console-out"></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 1.7 Quy tắc An toàn -->
+      <article class="topic-block">
+        <div class="topic-header">
+          <span class="topic-num">1.7</span>
+          <h3 class="subhead" style="margin:0;">Quy tắc An toàn &amp; Nguyên tắc Thiết kế Chuẩn Mực</h3>
+        </div>
+        <div class="table-scroll">
+          <table class="carbon-table">
+            <thead>
+              <tr>
+                <th>Nguyên tắc</th>
+                <th>Thực hành chuẩn (Nên làm)</th>
+                <th>Sai lầm cần tránh</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Bảo toàn ngữ nghĩa</strong></td>
+                <td>Toán tử <code class="inline-code">+</code> thực hiện phép cộng, <code class="inline-code">==</code> trả về <code class="inline-code">bool</code>.</td>
+                <td>Nạp chồng <code class="inline-code">+</code> để in dữ liệu hoặc xóa phần tử gây khó hiểu.</td>
+              </tr>
+              <tr>
+                <td><strong>Hiệu năng &amp; <code class="inline-code">const</code></strong></td>
+                <td>Truyền tham số dạng <code class="inline-code">const T&amp;</code>; đánh dấu <code class="inline-code">const</code> sau phương thức không sửa đối tượng.</td>
+                <td>Truyền theo giá trị <code class="inline-code">T</code> gây sao chép dư thừa hoặc làm hỏng khả năng nhận hằng/rvalue.</td>
+              </tr>
+              <tr>
+                <td><strong>Quản lý bộ nhớ (Rule of Three)</strong></td>
+                <td>Nếu lớp có con trỏ động (như <code class="inline-code">MyArray</code>), phải cài đủ Hàm hủy, Copy Constructor và <code class="inline-code">operator=</code>.</td>
+                <td>Chỉ nạp chồng <code class="inline-code">operator[]</code> mà quên <code class="inline-code">operator=</code> gây lỗi Double Free khi gán <code class="inline-code">a = b;</code>.</td>
+              </tr>
+              <tr>
+                <td><strong>Tính nhất quán cặp toán tử</strong></td>
+                <td>Cài đặt đủ cặp đối xứng: <code class="inline-code">==</code> đi kèm <code class="inline-code">!=</code>, <code class="inline-code">+</code> có thể tận dụng <code class="inline-code">+=</code>.</td>
+                <td>Chỉ định nghĩa <code class="inline-code">==</code> khiến câu lệnh <code class="inline-code">a != b</code> báo lỗi ở chuẩn cũ.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- 1.8 AI Review -->
+      <article class="topic-block">
+        <div class="topic-header">
+          <span class="topic-num">1.8</span>
+          <h3 class="subhead" style="margin:0;">AI Review: Kiểm tra &amp; Đánh giá Mã C++ Nạp chồng Toán tử</h3>
+        </div>
+        <p class="prose">
+          Chọn một mẫu mã nguồn hoặc tự dán đoạn mã C++ của bạn vào khung bên dưới để bộ phân tích tĩnh AI Review phát hiện các lỗi kinh điển về nạp chồng toán tử và quá tải hàm (hoạt động trực tiếp trên trình duyệt).
+        </p>
+
+        <div class="interactive-panel">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--space-md); margin-bottom: var(--space-md);">
+            <div class="field-group" style="flex: 1; min-width: 260px;">
+              <label class="field-label" for="ai-preset-select">Chọn kịch bản mã C++ cần Review</label>
+              <select id="ai-preset-select" class="select-ctrl" onchange="loadAiPreset(this.value)">
+                <option value="err_stream">Lỗi 1: Đặt operator&lt;&lt; làm hàm thành viên &amp; quên trả về ostream&amp;</option>
+                <option value="err_postfix">Lỗi 2: Nhầm lẫn chữ ký ++ hậu tố và trả về tham chiếu biến cục bộ</option>
+                <option value="err_subscript">Lỗi 3: operator[] trả về giá trị (int) thay vì tham chiếu (int&amp;), thiếu kiểm tra biên</option>
+                <option value="err_overload">Lỗi 4: Quá tải hàm chỉ khác kiểu trả về &amp; truyền tham trị nặng</option>
+                <option value="good_vector">Mẫu chuẩn: Lớp Vector với operator+ và friend operator&lt;&lt;</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-primary btn-compact" onclick="runAiReview()">
+              <i data-lucide="scan-search" style="width:16px;height:16px;"></i>
+              <span>Chạy AI Review</span>
+            </button>
+          </div>
+
+          <div class="theory-grid">
+            <div class="field-group">
+              <label class="field-label" for="ai-code-input">Mã nguồn C++ đầu vào (có thể chỉnh sửa)</label>
+              <textarea id="ai-code-input" class="textarea-ctrl" rows="12" spellcheck="false"></textarea>
+            </div>
+            <div>
+              <span class="field-label" style="display:block; margin-bottom: var(--space-xs);">Kết quả phân tích &amp; Đề xuất sửa lỗi</span>
+              <div id="ai-review-report" class="layer" style="background: var(--background); border: var(--rule); min-height: 248px;">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- =========================================================
+         PHẦN 2: THỰC HÀNH QUY CHUẨN 4 BƯỚC CHI TIẾT
+         ========================================================= -->
+    <section id="phan-2" class="section-block" aria-labelledby="h-phan-2">
+      <div class="section-head">
+        <span class="label">PHẦN 2 · PHÒNG THỰC HÀNH LẬP TRÌNH C++</span>
+        <h2 id="h-phan-2" class="section-title">Thực hành Quy chuẩn <strong>4 Bước Chi tiết</strong></h2>
+        <p class="prose-muted">
+          Mỗi bài thực hành tuân thủ đúng chu trình kỹ thuật phần mềm 4 bước: (1) Phân tích bài toán, (2) Bảng dữ liệu, (3) Thuật giải, và (4) Mã hóa C++. Riêng <strong>Bước 4: Lời giải chi tiết C++</strong> được bảo vệ dành riêng cho Giáo viên giảng dạy.
+        </p>
+      </div>
+
+      <!-- Teacher Auth Bar for Section 2 (Synced with Section 3) -->
+      <div class="teacher-bar" role="region" aria-label="Xác thực Giáo viên cho Phần Thực hành">
+        <div style="flex: 1; min-width: 240px;">
+          <span class="label">QUYỀN GIÁO VIÊN · MỞ KHÓA LỜI GIẢI BƯỚC 4</span>
+          <p id="p2-teacher-status" style="margin: var(--space-xs) 0 0 0; font-size: 0.9rem; color: var(--on-surface-variant);">
+            Trạng thái: <strong>Đang khóa</strong>. Nhập mật khẩu Giáo viên để kích hoạt nút Ẩn/Hiện lời giải C++ cho từng bài tập.
+          </p>
+        </div>
+        <div class="field-row">
+          <div class="field-group" style="width: 200px;">
+            <label class="field-label" for="p2-teacher-pwd">Mật khẩu Giáo viên</label>
+            <input type="password" id="p2-teacher-pwd" class="input-ctrl" placeholder="Nhập mã GV...">
+          </div>
+          <button type="button" class="btn btn-primary btn-compact" onclick="verifyTeacherPassword('p2-teacher-pwd', 'p2-teacher-msg')">Xác thực GV</button>
+          <button type="button" id="p2-lock-btn" class="btn btn-secondary btn-compact hidden" onclick="lockTeacherMode()">Khóa lại</button>
+        </div>
+        <div id="p2-teacher-msg" style="width: 100%; font-size: 0.85rem;"></div>
+      </div>
+
+      <div id="labs-container" class="lab-list">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- =========================================================
+         PHẦN 3: KIỂM TRA TRẮC NGHIỆM & TỰ LUẬN
+         ========================================================= -->
+    <section id="phan-3" class="section-block" aria-labelledby="h-phan-3">
+      <div class="section-head">
+        <span class="label">PHẦN 3 · ĐÁNH GIÁ NĂNG LỰC CHƯƠNG 7</span>
+        <h2 id="h-phan-3" class="section-title">Kiểm tra <strong>Trắc nghiệm &amp; Tự luận</strong></h2>
+        <p class="prose-muted">
+          Sinh viên bắt buộc xác thực <strong>Mã sinh viên (MSSV)</strong> trước khi hệ thống mở khóa quyền chọn đáp án và nhập bài tự luận. Giáo viên có thể nhập mật khẩu xác thực để bật/tắt đáp án và thang điểm chi tiết.
+        </p>
+      </div>
+
+      <!-- Student Gate -->
+      <div class="gate-banner" role="region" aria-label="Đăng nhập Mã sinh viên">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: var(--space-md);">
+          <div style="flex: 1; min-width: 260px;">
+            <span class="label">BƯỚC BẮT BUỘC · XÁC THỰC SINH VIÊN</span>
+            <h3 class="subhead" style="margin-top: var(--space-xs); margin-bottom: var(--space-xs);">Nhập Mã sinh viên để mở khóa bài kiểm tra</h3>
+            <p id="student-gate-desc" style="margin: 0; font-size: 0.9rem; color: var(--on-surface-variant);">
+              Ví dụ: <code class="inline-code">B2012345</code> hoặc <code class="inline-code">SV202601</code> (tối thiểu 5 ký tự chữ/số).
+            </p>
+          </div>
+          <div class="field-row">
+            <div class="field-group" style="width: 180px;">
+              <label class="field-label" for="student-id-input">Mã sinh viên (MSSV) *</label>
+              <input type="text" id="student-id-input" class="input-ctrl" placeholder="VD: B2012345">
+            </div>
+            <div class="field-group" style="width: 210px;">
+              <label class="field-label" for="student-name-input">Họ và tên sinh viên</label>
+              <input type="text" id="student-name-input" class="input-ctrl" placeholder="VD: Nguyễn Văn A">
+            </div>
+            <button type="button" id="student-unlock-btn" class="btn btn-primary btn-compact" onclick="unlockStudentQuiz()">Bắt đầu làm bài</button>
+          </div>
+        </div>
+        <div id="student-gate-msg" style="margin-top: var(--space-sm); font-size: 0.875rem;"></div>
+      </div>
+
+      <!-- Teacher Answer Key Auth Bar (Section 3) -->
+      <div class="teacher-bar" role="region" aria-label="Xác thực Giáo viên xem đáp án">
+        <div style="flex: 1; min-width: 240px;">
+          <span class="label">GIÁO VIÊN · XEM ĐÁP ÁN &amp; LỜI GIẢI CHI TIẾT</span>
+          <p id="p3-teacher-status" style="margin: var(--space-xs) 0 0 0; font-size: 0.9rem; color: var(--on-surface-variant);">
+            Đáp án chi tiết đang ẩn. Nhập mật khẩu Giáo viên để ẩn/hiện đáp án từng câu hoặc toàn bài.
+          </p>
+        </div>
+        <div class="field-row">
+          <div class="field-group" style="width: 200px;">
+            <label class="field-label" for="p3-teacher-pwd">Mật khẩu Giáo viên</label>
+            <input type="password" id="p3-teacher-pwd" class="input-ctrl" placeholder="Nhập mã GV...">
+          </div>
+          <button type="button" class="btn btn-primary btn-compact" onclick="verifyTeacherPassword('p3-teacher-pwd', 'p3-teacher-msg')">Mở khóa đáp án</button>
+          <button type="button" id="p3-toggle-all-btn" class="btn btn-secondary btn-compact hidden" onclick="toggleAllQuizAnswers()">Hiện tất cả đáp án</button>
+          <button type="button" id="p3-lock-btn" class="btn btn-ghost btn-compact hidden" onclick="lockTeacherMode()">Khóa GV</button>
+        </div>
+        <div id="p3-teacher-msg" style="width: 100%; font-size: 0.85rem;"></div>
+      </div>
+
+      <!-- Quiz Part A: 10 Multiple Choice -->
+      <div style="margin-bottom: var(--space-xl);">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-md); margin-bottom: var(--space-md);">
+          <div>
+            <span class="label">PHẦN A · 10 CÂU HỎI TRẮC NGHIỆM</span>
+            <h3 class="subhead" style="margin: var(--space-xs) 0 0 0;">Kiến thức Cú pháp, Bộ nhớ &amp; Nguyên lý C++</h3>
+          </div>
+          <span id="quiz-progress-tag" class="tag tag-neutral">0 / 10 câu đã chọn</span>
+        </div>
+        <div id="quiz-mc-container">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Quiz Part B: 2 Essay Questions -->
+      <div style="margin-bottom: var(--space-xl);">
+        <span class="label">PHẦN B · 2 CÂU HỎI TỰ LUẬN LẬP TRÌNH</span>
+        <h3 class="subhead" style="margin: var(--space-xs) 0 var(--space-md) 0;">Viết mã &amp; Phân tích Lỗi Nạp chồng Toán tử</h3>
+        <div id="quiz-essay-container">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Submit & Result Summary -->
+      <div class="layer" id="quiz-submit-panel">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-md);">
+          <div>
+            <span class="label">NỘP BÀI &amp; LƯU KẾT QUẢ</span>
+            <p id="quiz-result-summary" style="margin: var(--space-xs) 0 0 0; font-size: 0.9375rem;">
+              Hoàn thành các câu hỏi trắc nghiệm và tự luận sau khi nhập MSSV, sau đó nhấn Nộp bài để chấm điểm phần trắc nghiệm.
+            </p>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+            <button type="button" id="submit-quiz-btn" class="btn btn-primary" onclick="submitQuiz()" disabled>Nộp bài kiểm tra</button>
+            <button type="button" id="export-quiz-btn" class="btn btn-secondary" onclick="exportQuizReport()" disabled>Xuất phiếu bài làm (.txt)</button>
+            <button type="button" id="reset-quiz-btn" class="btn btn-ghost" onclick="resetStudentQuiz(this)" disabled>Làm lại</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOOTER / SOURCES -->
+    <footer style="border-top: var(--rule); padding-top: var(--space-lg); padding-bottom: var(--space-xl);">
+      <span class="label">NGUỒN TÀI LIỆU THAM KHẢO &amp; BIÊN SOẠN</span>
+      <p class="prose-muted" style="margin-top: var(--space-xs); font-size: 0.875rem;">
+        Nội dung được hệ thống hóa từ: Giáo trình Kỹ thuật lập trình C++ từ căn bản đến nâng cao (Phạm Văn Ất, Nguyễn Hiếu Cường, Đỗ Văn Tuấn, Lê Trường Thông, NXB Bách khoa Hà Nội, 2023); Giáo trình Ngôn ngữ lập trình C++ (Vũ Việt Vũ, Trần Thị Thu Hiền, NXB Khoa học và Kỹ thuật, 2019); C++20 for Programmers (Paul Deitel &amp; Harvey Deitel, 2021); Beginning C++20 (Ivor Horton, 2021); cùng hệ thống bài tập Thực hành OOP C++ Chương 3–4.
+      </p>
+    </footer>
+
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    /* ============================================================
+       1. STATE & CONSTANTS
+       ============================================================ */
+    const TEACHER_SECRET = `GV2026`;
+
+    let appState = {
+      studentId: ``,
+      studentName: ``,
+      studentUnlocked: false,
+      teacherAuthenticated: false,
+      labsCompleted: [],
+      labSolutionsVisible: {},
+      mcAnswers: {},
+      essayAnswers: { e1: ``, e2: `` },
+      quizSubmitted: false,
+      quizScore: null,
+      quizAnswersVisible: {},
+      allQuizAnswersVisible: false
+    };
+
+    /* ============================================================
+       2. DATA DEFINITIONS (All strings in backtick literals)
+       ============================================================ */
+    const DISPATCH_CASES = [
+      {
+        expr: `v1 + v2`,
+        kind: `Toán tử hai ngôi (Binary)`,
+        memberCall: `v1.operator+(v2)`,
+        friendCall: `operator+(v1, v2)`,
+        signature: `Vector operator+(const Vector& v) const;`,
+        explain: `Trình biên dịch ưu tiên tìm phương thức thành viên trên toán hạng trái v1. Nếu không có, nó tìm hàm tự do/friend nhận (v1, v2).`
+      },
+      {
+        expr: `++f`,
+        kind: `Toán tử một ngôi tiền tố (Prefix)`,
+        memberCall: `f.operator++()`,
+        friendCall: `operator++(f)`,
+        signature: `Fraction& operator++();`,
+        explain: `Không có tham số giả (int). Tăng trực tiếp dữ liệu của *this rồi trả về tham chiếu Fraction& để hỗ trợ gán/tăng lồng nhau.`
+      },
+      {
+        expr: `f++`,
+        kind: `Toán tử một ngôi hậu tố (Postfix)`,
+        memberCall: `f.operator++(0)`,
+        friendCall: `operator++(f, 0)`,
+        signature: `Fraction operator++(int);`,
+        explain: `Trình biên dịch ngầm truyền đối số giả 0 cho tham số int để phân biệt với tiền tố. Phải lưu bản sao cũ temp trước khi tăng.`
+      },
+      {
+        expr: `cout << p`,
+        kind: `Toán tử luồng xuất (Stream Insertion)`,
+        memberCall: `Không khả dụng trên Point`,
+        friendCall: `operator<<(cout, p)`,
+        signature: `friend std::ostream& operator<<(std::ostream& os, const Point& p);`,
+        explain: `Toán hạng trái là std::ostream (cout), không thể thêm hàm thành viên vào thư viện chuẩn. Bắt buộc viết dạng hàm bạn/tự do.`
+      },
+      {
+        expr: `arr[2]`,
+        kind: `Toán tử chỉ số mảng (Subscript)`,
+        memberCall: `arr.operator[](2)`,
+        friendCall: `Bắt buộc là hàm thành viên`,
+        signature: `int& operator[](int index);`,
+        explain: `Chuẩn C++ quy định operator[] phải là hàm thành viên không tĩnh. Trả về tham chiếu int& cho phép dùng cả ở vế trái: arr[2] = 99;`
+      },
+      {
+        expr: `add(5, 3)`,
+        kind: `Toán tử gọi hàm (Function Call / Functor)`,
+        memberCall: `add.operator()(5, 3)`,
+        friendCall: `Bắt buộc là hàm thành viên`,
+        signature: `int operator()(int a, int b) const;`,
+        explain: `Đối tượng add hoạt động như một hàm thực thụ. Trình biên dịch gọi phương thức operator() của lớp Adder.`
+      }
+    ];
+
+    const THEORY_CODES = {
+      unary: `#include <iostream>
+class Fraction {
+public:
+    int numerator, denominator;
+    Fraction(int num = 0, int den = 1) : numerator(num), denominator(den) {}
+
+    // Tiền tố ++f: tăng trước, trả về tham chiếu *this
+    Fraction& operator++() {
+        numerator += denominator;
+        return *this;
+    }
+
+    // Hậu tố f++: tham số giả int, lưu bản sao cũ rồi mới tăng
+    Fraction operator++(int) {
+        Fraction temp = *this;
+        numerator += denominator;
+        return temp;
+    }
+
+    friend std::ostream& operator<<(std::ostream& os, const Fraction& f) {
+        os << f.numerator << "/" << f.denominator;
+        return os;
+    }
+};`,
+      binary: `#include <iostream>
+class Vector {
+public:
+    int x, y, z;
+    Vector(int x = 0, int y = 0, int z = 0) : x(x), y(y), z(z) {}
+
+    // Hàm thành viên: toán hạng trái là *this
+    Vector operator+(const Vector& v) const {
+        return Vector(x + v.x, y + v.y, z + v.z);
+    }
+
+    // Hàm bạn (friend): cần khi cộng số nguyên ở bên trái (vd: 5 + v)
+    friend Vector operator+(int scalar, const Vector& v) {
+        return Vector(scalar + v.x, scalar + v.y, scalar + v.z);
+    }
+};`,
+      stream: `#include <iostream>
+class Point {
+public:
+    int x, y;
+    Point(int x = 0, int y = 0) : x(x), y(y) {}
+
+    friend std::ostream& operator<<(std::ostream& os, const Point& p) {
+        os << "(" << p.x << ", " << p.y << ")";
+        return os; // Trả về tham chiếu luồng để nối tiếp (chaining)
+    }
+
+    friend std::istream& operator>>(std::istream& is, Point& p) {
+        is >> p.x >> p.y; // p không có const vì cần ghi giá trị mới
+        return is;
+    }
+};`,
+      special: `#include <iostream>
+#include <stdexcept>
+
+class MyArray {
+private:
+    int* arr;
+    int size;
+public:
+    MyArray(int s) : size(s) { arr = new int[size](); }
+    ~MyArray() { delete[] arr; }
+
+    int& operator[](int index) {
+        if (index >= 0 && index < size) return arr[index];
+        throw std::out_of_range("Index out of bounds");
+    }
+};
+
+class Adder {
+public:
+    int operator()(int a, int b) const { return a + b; }
+};
+
+class Distance {
+private:
+    double meters;
+public:
+    Distance(double m = 0.0) : meters(m) {}
+    explicit operator float() const { return static_cast<float>(meters / 1000.0); }
+};`,
+      overload: `#include <iostream>
+#include <cmath>
+
+// Quá tải hàm area() theo số lượng tham số
+double area(double radius) {
+    return M_PI * radius * radius;              // Hình tròn
+}
+double area(double length, double width) {
+    return length * width;                       // Hình chữ nhật
+}
+double area(double a, double b, double c) {
+    double s = (a + b + c) / 2.0;                // Tam giác (Heron)
+    return std::sqrt(s * (s - a) * (s - b) * (s - c));
+}`
+    };
+
+    const AI_PRESETS = {
+      err_stream: `class Point {
+    int x, y;
+public:
+    Point(int x = 0, int y = 0) : x(x), y(y) {}
+    void operator<<(std::ostream& os) {
+        os << "(" << x << ", " << y << ")";
+    }
+};`,
+      err_postfix: `class Fraction {
+    int num, den;
+public:
+    Fraction& operator++(int) {
+        Fraction temp = *this;
+        num += den;
+        return temp;
+    }
+};`,
+      err_subscript: `class MyArray {
+    int* arr;
+    int size;
+public:
+    int operator[](int idx) {
+        return arr[idx];
+    }
+};`,
+      err_overload: `int compute(int a, int b) { return a + b; }
+double compute(int a, int b) { return (a + b) / 2.0; }
+Vector add(Vector v1, Vector v2) { return v1; }`,
+      good_vector: `class Vector {
+private:
+    int x, y, z;
+public:
+    Vector(int x = 0, int y = 0, int z = 0) : x(x), y(y), z(z) {}
+    Vector operator+(const Vector& v) const {
+        return Vector(x + v.x, y + v.y, z + v.z);
+    }
+    friend std::ostream& operator<<(std::ostream& os, const Vector& v) {
+        os << "(" << v.x << ", " << v.y << ", " << v.z << ")";
+        return os;
+    }
+};`
+    };
+
+    const LAB_EXERCISES = [
+      {
+        id: `lab1`,
+        title: `Bài 1: Lớp Phân số (PhanSo) — Nạp chồng +, ==, ++ (tiền tố & hậu tố)`,
+        difficulty: `Cơ bản · Toàn diện`,
+        step1: `Xây dựng lớp PhanSo biểu diễn phân số gồm tử số và mẫu số (mẫu số luôn khác 0). Chương trình cho phép nhập/xuất phân số dạng tu/mau, tự động tối giản bằng ước chung lớn nhất (std::gcd), đồng thời nạp chồng toán tử cộng (+), so sánh bằng (==), tăng tiền tố (++ps) và tăng hậu tố (ps++).`,
+        step2: [
+          { name: `tuSo`, type: `int`, scope: `private`, desc: `Tử số của phân số (mặc định 0)` },
+          { name: `mauSo`, type: `int`, scope: `private`, desc: `Mẫu số của phân số (mặc định 1, ràng buộc != 0)` },
+          { name: `toiGian()`, type: `void`, scope: `public`, desc: `Chia cả tử và mẫu cho std::gcd(tuSo, mauSo), chuẩn hóa dấu về tử` },
+          { name: `operator+`, type: `PhanSo`, scope: `public const`, desc: `Nhận const PhanSo& ps, trả về phân số tổng đã tối giản` },
+          { name: `operator++()`, type: `PhanSo&`, scope: `public`, desc: `Tiền tố: tuSo += mauSo, tối giản, trả về *this` },
+          { name: `operator++(int)`, type: `PhanSo`, scope: `public`, desc: `Hậu tố: lưu bản sao temp, tăng tuSo += mauSo, trả về temp` }
+        ],
+        step3: [
+          `1. Trong hàm tạo và hàm nhập, kiểm tra nếu mauSo == 0 thì gán mặc định mauSo = 1 và thông báo lỗi.`,
+          `2. Hàm toiGian(): lấy g = std::gcd(tuSo, mauSo); chia tuSo /= g, mauSo /= g. Nếu mauSo < 0 thì đổi dấu cả tử và mẫu.`,
+          `3. Toán tử +: tính tu = tuSo * ps.mauSo + ps.tuSo * mauSo; mau = mauSo * ps.mauSo; gọi toiGian() trên đối tượng kết quả rồi trả về.`,
+          `4. Toán tử ==: so sánh trên dạng tối giản (hoặc kiểm tra chéo tuSo * ps.mauSo == ps.tuSo * mauSo).`,
+          `5. Tiền tố ++(): cộng tuSo += mauSo rồi trả về *this. Hậu tố ++(int): tạo temp = *this, cộng tuSo += mauSo, trả về temp.`
+        ],
+        step4: `#include <iostream>
+#include <numeric>
+
+class PhanSo {
+private:
+    int tuSo;
+    int mauSo;
+
+    void toiGian() {
+        if (mauSo == 0) mauSo = 1;
+        int g = std::gcd(tuSo, mauSo);
+        if (g > 1) {
+            tuSo /= g;
+            mauSo /= g;
+        }
+        if (mauSo < 0) {
+            tuSo = -tuSo;
+            mauSo = -mauSo;
+        }
+    }
+
+public:
+    PhanSo(int tu = 0, int mau = 1) : tuSo(tu), mauSo(mau) {
+        if (mauSo == 0) {
+            std::cerr << "Loi: Mau so bang 0, dat ve 1.\\n";
+            mauSo = 1;
+        }
+        toiGian();
+    }
+
+    PhanSo operator+(const PhanSo& ps) const {
+        return PhanSo(tuSo * ps.mauSo + ps.tuSo * mauSo, mauSo * ps.mauSo);
+    }
+
+    bool operator==(const PhanSo& ps) const {
+        return tuSo * ps.mauSo == ps.tuSo * mauSo;
+    }
+
+    PhanSo& operator++() { // Tiền tố
+        tuSo += mauSo;
+        toiGian();
+        return *this;
+    }
+
+    PhanSo operator++(int) { // Hậu tố
+        PhanSo temp = *this;
+        tuSo += mauSo;
+        toiGian();
+        return temp;
+    }
+
+    friend std::ostream& operator<<(std::ostream& os, const PhanSo& ps) {
+        if (ps.mauSo == 1) os << ps.tuSo;
+        else os << ps.tuSo << "/" << ps.mauSo;
+        return os;
+    }
+};
+
+int main() {
+    PhanSo p1(1, 2), p2(3, 4);
+    std::cout << "Tong: " << (p1 + p2) << "\\n";
+    std::cout << "Tien to ++p1: " << ++p1 << "\\n";
+    std::cout << "Hau to p2++: " << p2++ << " -> sau lenh: " << p2 << "\\n";
+    return 0;
+}`
+      },
+      {
+        id: `lab2`,
+        title: `Bài 2: Lớp Vector 3D & Điểm (Point) — Toán tử +, << và >> bằng friend`,
+        difficulty: `Cơ bản · Hàm bạn`,
+        step1: `Xây dựng lớp Vector gồm 3 tọa độ nguyên (x, y, z) hỗ trợ cộng hai vector bằng toán tử + và xuất trực tiếp bằng std::cout << v. Mở rộng kỹ thuật cho lớp Point(x, y) hỗ trợ cả nhập từ bàn phím std::cin >> p và xuất std::cout << p.`,
+        step2: [
+          { name: `x, y, z`, type: `int`, scope: `private`, desc: `Các thành phần tọa độ của Vector 3 chiều` },
+          { name: `operator+`, type: `Vector`, scope: `public const`, desc: `Cộng từng thành phần (x + v.x, y + v.y, z + v.z)` },
+          { name: `operator<<`, type: `ostream&`, scope: `friend`, desc: `Xuất dạng (x, y, z), trả về tham chiếu ostream&` },
+          { name: `operator>>`, type: `istream&`, scope: `friend`, desc: `Nhập tọa độ từ istream&, truyền Point& không có const` }
+        ],
+        step3: [
+          `1. Khai báo hàm tạo mặc định có tham số mặc định (0, 0, 0) để khởi tạo linh hoạt.`,
+          `2. Cài đặt operator+(const Vector& v) const trả về một đối tượng Vector mới.`,
+          `3. Khai báo friend std::ostream& operator<<(std::ostream& os, const Vector& v) bên trong lớp để hàm truy cập được x, y, z ở vùng private.`,
+          `4. Với lớp Point, cài đặt thêm friend std::istream& operator>>(std::istream& is, Point& p) đọc lần lượt p.x và p.y rồi return is;`
+        ],
+        step4: `#include <iostream>
+
+class Vector {
+private:
+    int x, y, z;
+public:
+    Vector(int x = 0, int y = 0, int z = 0) : x(x), y(y), z(z) {}
+
+    Vector operator+(const Vector& v) const {
+        return Vector(x + v.x, y + v.y, z + v.z);
+    }
+
+    friend std::ostream& operator<<(std::ostream& os, const Vector& v) {
+        os << "(" << v.x << ", " << v.y << ", " << v.z << ")";
+        return os;
+    }
+
+    friend std::istream& operator>>(std::istream& is, Vector& v) {
+        is >> v.x >> v.y >> v.z;
+        return is;
+    }
+};
+
+int main() {
+    Vector v1(1, 2, 3), v2(4, 5, 6);
+    Vector v3 = v1 + v2;
+    std::cout << "v1 + v2 = " << v3 << "\\n";
+    return 0;
+}`
+      },
+      {
+        id: `lab3`,
+        title: `Bài 3: Lớp Số phức (Complex) — Nạp chồng toán tử nhân * và hiển thị chuẩn`,
+        difficulty: `Trung bình`,
+        step1: `Định nghĩa lớp Complex biểu diễn số phức z = real + imag*i. Nạp chồng toán tử nhân (*) theo công thức đại số (a + bi)(c + di) = (ac - bd) + (ad + bc)i, phép cộng (+) và toán tử xuất << xử lý đẹp dấu âm của phần ảo.`,
+        step2: [
+          { name: `real`, type: `double`, scope: `private`, desc: `Phần thực của số phức` },
+          { name: `imag`, type: `double`, scope: `private`, desc: `Phần ảo của số phức` },
+          { name: `operator*`, type: `Complex`, scope: `public const`, desc: `Tính tích hai số phức không làm đổi toán hạng gốc` },
+          { name: `operator<<`, type: `ostream&`, scope: `friend`, desc: `In dạng a + bi hoặc a - |b|i tránh in "+ -2i"` }
+        ],
+        step3: [
+          `1. Khởi tạo Complex(double real = 0, double imag = 0).`,
+          `2. Trong operator*(const Complex& c) const: tính phanThuc = real * c.real - imag * c.imag; phanAo = real * c.imag + imag * c.real;`,
+          `3. Trong operator<<: kiểm tra nếu c.imag >= 0 thì in " + " << c.imag << "i", ngược lại in " - " << (-c.imag) << "i".`,
+          `4. Kiểm thử với c1 = 2 + 3i và c2 = 4 - 1i (kỳ vọng tích bằng 11 + 10i).`
+        ],
+        step4: `#include <iostream>
+
+class Complex {
+private:
+    double real, imag;
+public:
+    Complex(double r = 0.0, double i = 0.0) : real(r), imag(i) {}
+
+    Complex operator+(const Complex& c) const {
+        return Complex(real + c.real, imag + c.imag);
+    }
+
+    Complex operator*(const Complex& c) const {
+        return Complex(
+            real * c.real - imag * c.imag,
+            real * c.imag + imag * c.real
+        );
+    }
+
+    friend std::ostream& operator<<(std::ostream& os, const Complex& c) {
+        os << c.real;
+        if (c.imag >= 0) os << " + " << c.imag << "i";
+        else os << " - " << (-c.imag) << "i";
+        return os;
+    }
+};
+
+int main() {
+    Complex c1(2, 3), c2(4, -1);
+    std::cout << "c1 * c2 = " << (c1 * c2) << "\\n"; // Output: 11 + 10i
+    return 0;
+}`
+      },
+      {
+        id: `lab4`,
+        title: `Bài 4: Lớp Mảng động An toàn (MyArray) — Nạp chồng [] & Rule of Three`,
+        difficulty: `Nâng cao · Quản lý bộ nhớ`,
+        step1: `Xây dựng lớp MyArray quản lý mảng số nguyên cấp phát động. Nạp chồng toán tử [] hỗ trợ cả đọc và ghi phần tử kèm kiểm tra chỉ số biên (ném std::out_of_range). Đảm bảo an toàn bộ nhớ bằng Hàm hủy, Hàm tạo sao chép và Toán tử gán (=) theo Quy tắc Bộ ba.`,
+        step2: [
+          { name: `arr`, type: `int*`, scope: `private`, desc: `Con trỏ trỏ tới vùng nhớ động cấp phát bằng new int[size]` },
+          { name: `size`, type: `int`, scope: `private`, desc: `Số lượng phần tử tối đa của mảng` },
+          { name: `operator[]`, type: `int&`, scope: `public`, desc: `Trả về tham chiếu phần tử thứ index; ném ngoại lệ nếu index sai` },
+          { name: `operator[] const`, type: `const int&`, scope: `public const`, desc: `Phiên bản chỉ đọc dành cho đối tượng MyArray hằng` },
+          { name: `operator=`, type: `MyArray&`, scope: `public`, desc: `Sao chép sâu (deep copy), kiểm tra tự gán (this == &other)` }
+        ],
+        step3: [
+          `1. Constructor: cấp phát new int[size]() khởi tạo các phần tử về 0; Destructor: giải phóng delete[] arr.`,
+          `2. Copy Constructor & operator=: kiểm tra self-assignment (if (this == &other) return *this;), giải phóng vùng nhớ cũ, cấp phát mới và chép từng phần tử.`,
+          `3. Trong operator[](int index): nếu index < 0 || index >= size thì throw std::out_of_range("Index out of bounds"); ngược lại return arr[index];.`,
+          `4. Trong main(): thử gán a[0] = 10, a[1] = 20 và thử truy cập chỉ số âm trong khối try-catch.`
+        ],
+        step4: `#include <iostream>
+#include <stdexcept>
+
+class MyArray {
+private:
+    int* arr;
+    int size;
+public:
+    MyArray(int s) : size(s > 0 ? s : 1) {
+        arr = new int[size]();
+    }
+
+    ~MyArray() {
+        delete[] arr;
+    }
+
+    MyArray(const MyArray& other) : size(other.size) {
+        arr = new int[size];
+        for (int i = 0; i < size; ++i) arr[i] = other.arr[i];
+    }
+
+    MyArray& operator=(const MyArray& other) {
+        if (this == &other) return *this;
+        delete[] arr;
+        size = other.size;
+        arr = new int[size];
+        for (int i = 0; i < size; ++i) arr[i] = other.arr[i];
+        return *this;
+    }
+
+    int& operator[](int index) {
+        if (index < 0 || index >= size) {
+            throw std::out_of_range("Index out of bounds");
+        }
+        return arr[index];
+    }
+
+    const int& operator[](int index) const {
+        if (index < 0 || index >= size) {
+            throw std::out_of_range("Index out of bounds");
+        }
+        return arr[index];
+    }
+};
+
+int main() {
+    MyArray a(5);
+    a[0] = 10;
+    a[1] = 20;
+    try {
+        std::cout << a[0] << " " << a[1] << "\\n";
+        std::cout << a[9] << "\\n";
+    } catch (const std::out_of_range& e) {
+        std::cerr << "Ngoai le: " << e.what() << "\\n";
+    }
+    return 0;
+}`
+      },
+      {
+        id: `lab5`,
+        title: `Bài 5: Lớp Functor (Adder), Chuyển kiểu (Distance) & Quá tải Hàm area()`,
+        difficulty: `Tổng hợp · Cú pháp hiện đại`,
+        step1: `Kết hợp 3 kỹ thuật mở rộng: (a) Nạp chồng toán tử () trên lớp Adder để cộng nhanh hai số như một hàm; (b) Nạp chồng toán tử chuyển kiểu operator float() trên lớp Distance đổi mét sang kilômét; (c) Quá tải hàm area() tính diện tích hình tròn, hình chữ nhật và tam giác theo công thức Heron.`,
+        step2: [
+          { name: `Adder::operator()`, type: `int`, scope: `public const`, desc: `Nhận (int a, int b) và trả về tổng a + b` },
+          { name: `Distance::meters`, type: `double`, scope: `private`, desc: `Độ dài tính theo đơn vị mét` },
+          { name: `operator float()`, type: `float`, scope: `public const`, desc: `Chuyển đổi sang kilômét (meters / 1000.0)` },
+          { name: `area(r) / area(l,w) / area(a,b,c)`, type: `double`, scope: `global`, desc: `3 hàm cùng tên area() khác nhau số lượng tham số` }
+        ],
+        step3: [
+          `1. Với Adder: khai báo int operator()(int a, int b) const { return a + b; }.`,
+          `2. Với Distance: lưu meters; cài đặt operator float() const trả về static_cast<float>(meters / 1000.0).`,
+          `3. Với area(): định nghĩa lần lượt area(double r), area(double l, double w), và area(double a, double b, double c).`,
+          `4. Với hàm tam giác, kiểm tra điều kiện bất đẳng thức tam giác (a + b > c, ...) trước khi tính nửa chu vi s và sqrt.`
+        ],
+        step4: `#include <iostream>
+#include <cmath>
+
+class Adder {
+public:
+    int operator()(int a, int b) const {
+        return a + b;
+    }
+};
+
+class Distance {
+private:
+    double meters;
+public:
+    Distance(double m = 0.0) : meters(m) {}
+    operator float() const {
+        return static_cast<float>(meters / 1000.0);
+    }
+};
+
+double area(double radius) {
+    return M_PI * radius * radius;
+}
+
+double area(double length, double width) {
+    return length * width;
+}
+
+double area(double a, double b, double c) {
+    if (a + b <= c || a + c <= b || b + c <= a) return 0.0;
+    double s = (a + b + c) / 2.0;
+    return std::sqrt(s * (s - a) * (s - b) * (s - c));
+}
+
+int main() {
+    Adder add;
+    std::cout << "Adder(5, 3) = " << add(5, 3) << "\\n";
+
+    Distance d(1500);
+    float km = d;
+    std::cout << "Distance in km = " << km << "\\n";
+
+    std::cout << "Circle: " << area(5.0) << "\\n";
+    std::cout << "Rect: " << area(4.0, 6.0) << "\\n";
+    std::cout << "Triangle: " << area(3.0, 4.0, 5.0) << "\\n";
+    return 0;
+}`
+      }
+    ];
+
+    const MC_QUESTIONS = [
+      {
+        id: `q1`,
+        prompt: `Khi nạp chồng toán tử hai ngôi + dưới dạng hàm thành viên cho lớp Vector, lời gọi v3 = v1 + v2 tương đương với lời gọi nào của trình biên dịch?`,
+        options: [
+          `v1.operator+(v2)`,
+          `v2.operator+(v1)`,
+          `Vector::operator+(v1, v2)`,
+          `v3.operator+(v1, v2)`
+        ],
+        correct: 0,
+        explain: `Khi cài đặt là hàm thành viên, toán hạng bên trái (v1) đóng vai trò đối tượng gọi phương thức (*this), còn toán hạng bên phải (v2) là tham số truyền vào: v1.operator+(v2).`
+      },
+      {
+        id: `q2`,
+        prompt: `Nhóm toán tử nào sau đây KHÔNG THỂ nạp chồng trong ngôn ngữ C++?`,
+        options: [
+          `+, -, *, /`,
+          `[], (), ->, =`,
+          `::, ., .*, ?:, sizeof`,
+          `<<, >>, ++, --`
+        ],
+        correct: 2,
+        explain: `C++ cấm nạp chồng 5 toán tử cốt lõi để giữ nguyên cấu trúc ngữ nghĩa ngôn ngữ: toán tử phạm vi (::), truy cập thành viên (.), con trỏ thành viên (.*), điều kiện ba ngôi (?:) và sizeof.`
+      },
+      {
+        id: `q3`,
+        prompt: `Để trình biên dịch phân biệt toán tử tăng hậu tố (f++) với tiền tố (++f), nguyên mẫu hàm thành viên của toán tử hậu tố phải có đặc điểm gì?`,
+        options: [
+          `Thêm từ khóa postfix trước tên hàm`,
+          `Nhận một tham số giả kiểu int trong danh sách tham số`,
+          `Trả về kiểu void thay vì tham chiếu`,
+          `Bắt buộc khai báo là hàm friend`
+        ],
+        correct: 1,
+        explain: `Quy ước của C++ sử dụng tham số giả kiểu int — ví dụ Fraction operator++(int) — để đánh dấu bản hậu tố. Khi gặp f++, trình biên dịch truyền ngầm giá trị 0.`
+      },
+      {
+        id: `q4`,
+        prompt: `Vì sao nạp chồng toán tử xuất << cho lớp Point phải dùng hàm tự do hoặc friend thay vì hàm thành viên của lớp Point?`,
+        options: [
+          `Hàm thành viên không thể truy cập std::string`,
+          `Toán hạng bên trái của cout << p là std::ostream&, không phải đối tượng Point`,
+          `Toán tử << luôn chỉ có một toán hạng`,
+          `Hàm thành viên không hỗ trợ trả về giá trị`
+        ],
+        correct: 1,
+        explain: `Nếu đặt làm hàm thành viên trong Point, cú pháp gọi sẽ bị ngược thành p << cout (vì *this luôn là toán hạng trái). Do toán hạng trái là std::ostream, ta phải viết hàm ngoài (thường là friend) nhận (std::ostream& os, const Point& p).`
+      },
+      {
+        id: `q5`,
+        prompt: `Toán tử nào sau đây BẮT BUỘC phải được nạp chồng dưới dạng hàm thành viên (không được viết bằng hàm friend)?`,
+        options: [
+          `operator+ và operator-`,
+          `operator<< và operator>>`,
+          `operator=, operator[], operator(), operator->`,
+          `operator== và operator!=`
+        ],
+        correct: 2,
+        explain: `Chuẩn C++ quy định 4 toán tử gắn liền với đối tượng là gán (=), chỉ số ([]), gọi hàm (()) và truy cập con trỏ (->) bắt buộc phải là hàm thành viên không tĩnh.`
+      },
+      {
+        id: `q6`,
+        prompt: `Trong lớp MyArray, tại sao operator[](int index) thường trả về tham chiếu int& thay vì trả về giá trị int?`,
+        options: [
+          `Để cho phép gán giá trị trực tiếp qua chỉ số, ví dụ a[0] = 10;`,
+          `Để giảm dung lượng bộ nhớ của biến int`,
+          `Vì C++ cấm trả về int từ toán tử`,
+          `Để tự động giải phóng con trỏ sau khi gọi`
+        ],
+        correct: 0,
+        explain: `Trả về int& (lvalue reference) giúp biểu thức a[0] đại diện trực tiếp cho ô nhớ tại vị trí 0, từ đó thực hiện được phép gán a[0] = 10; hoặc ++a[0];.`
+      },
+      {
+        id: `q7`,
+        prompt: `Đoạn mã nào định nghĩa đúng một Functor (đối tượng có thể gọi như hàm) cho phép thực hiện add(5, 3)?`,
+        options: [
+          `int operator()(int a, int b) const { return a + b; }`,
+          `int operator[](int a, int b) { return a + b; }`,
+          `void friend operator()(int a, int b);`,
+          `int call(int a, int b) { return a + b; }`
+        ],
+        correct: 0,
+        explain: `Nạp chồng toán tử gọi hàm sử dụng cặp ngoặc đơn operator()(danh_sach_tham_so).`
+      },
+      {
+        id: `q8`,
+        prompt: `Xét hai hàm: int tinh(int x); và double tinh(int x); đặt cùng phạm vi. Trình biên dịch C++ sẽ xử lý thế nào?`,
+        options: [
+          `Tự động chọn hàm dựa trên biến nhận kết quả`,
+          `Báo lỗi biên dịch vì quá tải hàm không phân biệt chỉ dựa trên kiểu trả về`,
+          `Gọi cả hai hàm và lấy giá trị sau cùng`,
+          `Chạy bình thường nếu có từ khóa virtual`
+        ],
+        correct: 1,
+        explain: `Trong C++, chữ ký quá tải hàm chỉ xét tên hàm và danh sách kiểu tham số. Hai hàm có cùng tham số (int) nhưng chỉ khác kiểu trả về gây nhập nhằng và bị từ chối khi biên dịch.`
+      },
+      {
+        id: `q9`,
+        prompt: `Trong lớp Distance có khai báo: operator float() const { return meters / 1000.0; }. Câu lệnh float km = Distance(1500); cho kết quả bao nhiêu?`,
+        options: [
+          `Lỗi biên dịch vì không thể gán đối tượng cho float`,
+          `1500.0`,
+          `1.5`,
+          `0.0`
+        ],
+        correct: 2,
+        explain: `Toán tử chuyển đổi kiểu operator float() cho phép chuyển ngầm đối tượng Distance(1500) sang kiểu float bằng 1500 / 1000.0 = 1.5.`
+      },
+      {
+        id: `q10`,
+        prompt: `Lợi ích chính của việc truyền tham số dạng const T& và gắn từ khóa const ở cuối phương thức operator+ là gì?`,
+        options: [
+          `Cho phép sửa đổi trực tiếp giá trị của toán hạng truyền vào`,
+          `Tránh sao chép đối tượng tốn kém, bảo vệ toán hạng khỏi bị sửa và cho phép dùng với đối tượng const/tạm`,
+          `Bắt buộc để trình biên dịch cấp phát bộ nhớ trên Heap`,
+          `Biến toán tử thành hàm toàn cục`
+        ],
+        correct: 1,
+        explain: `Tham chiếu hằng const T& tránh tạo bản sao dư thừa và nhận được cả rvalue (như kết quả tạm a + b). Từ khóa const ở cuối hàm đảm bảo hàm không thay đổi *this.`
+      }
+    ];
+
+    const ESSAY_QUESTIONS = [
+      {
+        id: `e1`,
+        prompt: `Câu tự luận 1: Cho lớp SoPhuc có hai thuộc tính private là phanThuc (double) và phanAo (double). Hãy viết mã C++ nạp chồng toán tử cộng (+) dưới dạng hàm thành viên và toán tử xuất (<<) dưới dạng hàm friend. Giải thích vì sao tham số của operator+ nên viết là const SoPhuc&.`,
+        placeholder: `Nhập đoạn mã C++ và phần giải thích của bạn tại đây...`,
+        rubric: `Đáp án chuẩn & Thang điểm chấm (5.0 điểm):
+1. Khai báo lớp & operator+ chuẩn (2.0đ):
+   SoPhuc operator+(const SoPhuc& sp) const {
+       return SoPhuc(phanThuc + sp.phanThuc, phanAo + sp.phanAo);
+   }
+2. Khai báo friend operator<< chuẩn (2.0đ):
+   friend std::ostream& operator<<(std::ostream& os, const SoPhuc& sp) {
+       os << sp.phanThuc << (sp.phanAo >= 0 ? " + " : " - ") << std::abs(sp.phanAo) << "i";
+       return os;
+   }
+3. Giải thích const SoPhuc& (1.0đ): Tránh sao chép vùng nhớ (tối ưu hiệu năng), bảo đảm không vô tình thay đổi toán hạng truyền vào, và cho phép nhận đối tượng tạm (rvalue) như trong phép cộng liên tiếp a + b + c.`
+      },
+      {
+        id: `e2`,
+        prompt: `Câu tự luận 2: Chỉ ra các lỗi sai trong đoạn mã sau và viết lại cho đúng:\nclass Point {\n    int x, y;\npublic:\n    void operator<<(ostream& os) { os << x << ", " << y; }\n};`,
+        placeholder: `Phân tích các lỗi sai và viết lại đoạn mã đúng...`,
+        rubric: `Đáp án chuẩn & Thang điểm chấm (5.0 điểm):
+1. Phân tích lỗi sai (2.5đ):
+   - Lỗi 1: Đặt operator<< làm hàm thành viên của Point khiến toán hạng trái bắt buộc là Point (phải gọi ngược p << cout, không dùng được cout << p).
+   - Lỗi 2: Kiểu trả về là void nên không thể nối chuỗi (chaining) như cout << p1 << endl;.
+   - Lỗi 3: Thiếu std:: trước ostream (nếu không using namespace std;) và cần từ khóa const cho tham số Point&.
+2. Viết lại đúng (2.5đ):
+   friend std::ostream& operator<<(std::ostream& os, const Point& p) {
+       os << p.x << ", " << p.y;
+       return os;
+   }`
+      }
+    ];
+
+    /* ============================================================
+       3. SYNTAX HIGHLIGHTER & HTML ESCAPE
+       ============================================================ */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`);
+    }
+
+    function highlightCpp(rawCode) {
+      const lines = rawCode.split(`\n`);
+      const kwRegex = /\b(class|struct|public|private|protected|friend|return|if|else|for|while|try|catch|throw|new|delete|const|explicit|operator|virtual|override|using|namespace|true|false|this|static_cast)\b/g;
+      const typeRegex = /\b(int|double|float|void|bool|char|size_t|std|ostream|istream|string|out_of_range)\b/g;
+
+      return lines.map(function (line) {
+        const cmtIdx = line.indexOf(`//`);
+        let codePart = cmtIdx >= 0 ? line.slice(0, cmtIdx) : line;
+        const cmtPart = cmtIdx >= 0 ? line.slice(cmtIdx) : ``;
+
+        let safe = escapeHtml(codePart);
+        // Protect string literals first using placeholders
+        const strings = [];
+        safe = safe.replace(/&quot;([^&]|&(?!quot;))*&quot;/g, function (m) {
+          strings.push(`<span class="tok-str">${m}</span>`);
+          return `\u0001STR${strings.length - 1}\u0001`;
+        });
+
+        // Preprocessor directives
+        if (/^\s*#/.test(safe)) {
+          safe = `<span class="tok-type">${safe}</span>`;
+        } else {
+          safe = safe.replace(kwRegex, `<span class="tok-kw">$1</span>`);
+          safe = safe.replace(typeRegex, `<span class="tok-type">$1</span>`);
+          safe = safe.replace(/\b(\d+(\.\d+)?)\b/g, `<span class="tok-num">$1</span>`);
+        }
+
+        safe = safe.replace(/\u0001STR(\d+)\u0001/g, function (_, idx) {
+          return strings[Number(idx)];
+        });
+
+        const cmtHtml = cmtPart ? `<span class="tok-cmt">${escapeHtml(cmtPart)}</span>` : ``;
+        return safe + cmtHtml;
+      }).join(`\n`);
+    }
+
+    function renderCodeBox(title, rawCode, boxId) {
+      const codeHtml = highlightCpp(rawCode);
+      const idAttr = boxId ? `id="${boxId}"` : ``;
+      const encoded = encodeURIComponent(rawCode);
+      return `
+        <div class="code-wrap" ${idAttr}>
+          <div class="code-toolbar">
+            <span class="label" style="color: var(--on-surface);">${escapeHtml(title)}</span>
+            <button type="button" class="btn btn-ghost btn-compact" style="padding: var(--space-xs) var(--space-sm); font-size:0.75rem;" onclick="copyCodeSnippet(this, '${encoded}')">
+              <i data-lucide="copy" style="width:13px;height:13px;"></i>
+              <span>Sao chép</span>
+            </button>
+          </div>
+          <pre class="code-pre"><code>${codeHtml}</code></pre>
+        </div>
+      `;
+    }
+
+    function copyCodeSnippet(btn, encodedCode) {
+      const raw = decodeURIComponent(encodedCode);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(raw).then(function () {
+          btn.textContent = `Đã chép`;
+          setTimeout(function () {
+            btn.innerHTML = `<i data-lucide="copy" style="width:13px;height:13px;"></i><span>Sao chép</span>`;
+            if (window.lucide) window.lucide.createIcons();
+          }, 1500);
+        });
+      }
+    }
+
+    /* ============================================================
+       4. PART 1 INTERACTIONS (DISPATCH, UNARY, BINARY, AREA, AI REVIEW)
+       ============================================================ */
+    function selectDispatch(index, btn) {
+      const item = DISPATCH_CASES[index];
+      if (!item) return;
+
+      const parent = btn ? btn.parentElement : null;
+      if (parent) {
+        parent.querySelectorAll(`.seg-btn`).forEach(function (b) { b.classList.remove(`is-active`); });
+      }
+      if (btn) btn.classList.add(`is-active`);
+
+      const out = document.getElementById(`dispatch-output`);
+      if (!out) return;
+      out.innerHTML = `
+        <div style="display:flex; flex-direction:column; gap: var(--space-sm);">
+          <div style="display:flex; justify-content:space-between; border-bottom: var(--rule); padding-bottom: var(--space-xs);">
+            <span class="label">PHÂN LOẠI</span>
+            <span style="font-size:0.875rem; font-weight:600;">${escapeHtml(item.kind)}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; border-bottom: var(--rule); padding-bottom: var(--space-xs);">
+            <span class="label">GỌI HÀM THÀNH VIÊN</span>
+            <code class="inline-code">${escapeHtml(item.memberCall)}</code>
+          </div>
+          <div style="display:flex; justify-content:space-between; border-bottom: var(--rule); padding-bottom: var(--space-xs);">
+            <span class="label">GỌI HÀM TỰ DO / FRIEND</span>
+            <code class="inline-code">${escapeHtml(item.friendCall)}</code>
+          </div>
+          <div style="background: var(--background); padding: var(--space-sm); border: var(--rule);">
+            <span class="label" style="margin-bottom:var(--space-xs);">NGUYÊN MẪU CHUẨN</span>
+            <code class="td-mono" style="color: var(--primary);">${escapeHtml(item.signature)}</code>
+          </div>
+          <p style="margin:0; font-size:0.875rem; color: var(--on-surface-variant);">${escapeHtml(item.explain)}</p>
+        </div>
+      `;
+    }
+
+    function runUnarySim(mode) {
+      const tuEl = document.getElementById(`unary-tu`);
+      const mauEl = document.getElementById(`unary-mau`);
+      const outEl = document.getElementById(`unary-console`);
+      if (!tuEl || !mauEl || !outEl) return;
+
+      let tu = parseInt(tuEl.value, 10);
+      let mau = parseInt(mauEl.value, 10);
+      if (isNaN(tu)) tu = 1;
+      if (isNaN(mau) || mau === 0) {
+        mau = 1;
+        mauEl.value = 1;
+      }
+
+      const oldStr = `${tu}/${mau}`;
+      const newTu = tu + mau;
+      const newStr = `${newTu}/${mau}`;
+      tuEl.value = newTu;
+
+      if (mode === `prefix`) {
+        outEl.textContent = `> Thực thi: Fraction res = ++f;  // f.operator++()\n`
+          + `[Bước 1] Tăng trực tiếp: this->numerator = ${tu} + ${mau} = ${newTu}\n`
+          + `[Bước 2] Trả về *this (tham chiếu Fraction&): res = ${newStr}\n`
+          + `--------------------------------------------------\n`
+          + `Giá trị nhận được (res): ${newStr} | Giá trị f hiện tại: ${newStr}`;
+      } else {
+        outEl.textContent = `> Thực thi: Fraction res = f++;  // f.operator++(0)\n`
+          + `[Bước 1] Tạo bản sao cũ: Fraction temp = *this;  // temp = ${oldStr}\n`
+          + `[Bước 2] Tăng đối tượng gốc: this->numerator = ${tu} + ${mau} = ${newTu}\n`
+          + `[Bước 3] Trả về bản sao temp (theo giá trị): res = ${oldStr}\n`
+          + `--------------------------------------------------\n`
+          + `Giá trị nhận được (res): ${oldStr} | Giá trị f hiện tại: ${newStr}`;
+      }
+    }
+
+    function resetUnarySim() {
+      const tuEl = document.getElementById(`unary-tu`);
+      const mauEl = document.getElementById(`unary-mau`);
+      const outEl = document.getElementById(`unary-console`);
+      if (tuEl) tuEl.value = 1;
+      if (mauEl) mauEl.value = 2;
+      if (outEl) {
+        outEl.textContent = `Trạng thái ban đầu: f = 1/2\nNhấn "Chạy ++f" hoặc "Chạy f++" để quan sát giá trị trả về và trạng thái của f sau lệnh.`;
+      }
+    }
+
+    let currentBinMode = `vector`;
+
+    function switchBinMode(mode, btn) {
+      currentBinMode = mode;
+      if (btn && btn.parentElement) {
+        btn.parentElement.querySelectorAll(`.seg-btn`).forEach(function (b) { b.classList.remove(`is-active`); });
+        btn.classList.add(`is-active`);
+      }
+      const vecBox = document.getElementById(`bin-vector-inputs`);
+      const cmpBox = document.getElementById(`bin-complex-inputs`);
+      if (vecBox && cmpBox) {
+        vecBox.classList.toggle(`hidden`, mode !== `vector`);
+        cmpBox.classList.toggle(`hidden`, mode !== `complex`);
+      }
+      updateBinCalc();
+    }
+
+    function numVal(id, fallback) {
+      const el = document.getElementById(id);
+      if (!el) return fallback;
+      const v = parseFloat(el.value);
+      return isNaN(v) ? fallback : v;
+    }
+
+    function updateBinCalc() {
+      const out = document.getElementById(`bin-console`);
+      if (!out) return;
+      if (currentBinMode === `vector`) {
+        const x1 = numVal(`v1x`, 0), y1 = numVal(`v1y`, 0), z1 = numVal(`v1z`, 0);
+        const x2 = numVal(`v2x`, 0), y2 = numVal(`v2y`, 0), z2 = numVal(`v2z`, 0);
+        out.textContent = `Vector v1(${x1}, ${y1}, ${z1}), v2(${x2}, ${y2}, ${z2});\n`
+          + `Vector v3 = v1 + v2;  // Gọi v1.operator+(v2)\n`
+          + `----------------------------------------\n`
+          + `x = ${x1} + ${x2} = ${x1 + x2}\n`
+          + `y = ${y1} + ${y2} = ${y1 + y2}\n`
+          + `z = ${z1} + ${z2} = ${z1 + z2}\n`
+          + `std::cout << v3;  =>  (${x1 + x2}, ${y1 + y2}, ${z1 + z2})`;
+      } else {
+        const r1 = numVal(`c1r`, 0), i1 = numVal(`c1i`, 0);
+        const r2 = numVal(`c2r`, 0), i2 = numVal(`c2i`, 0);
+        const rr = r1 * r2 - i1 * i2;
+        const ri = r1 * i2 + i1 * r2;
+        const sign = ri >= 0 ? `+` : `-`;
+        out.textContent = `Complex c1(${r1}, ${i1}), c2(${r2}, ${i2});\n`
+          + `Complex c3 = c1 * c2;  // Gọi c1.operator*(c2)\n`
+          + `----------------------------------------\n`
+          + `real = (${r1})*(${r2}) - (${i1})*(${i2}) = ${rr}\n`
+          + `imag = (${r1})*(${i2}) + (${i1})*(${r2}) = ${ri}\n`
+          + `std::cout << c3;  =>  ${rr} ${sign} ${Math.abs(ri)}i`;
+      }
+    }
+
+    let currentAreaShape = `circle`;
+
+    function selectAreaShape(shape, btn) {
+      currentAreaShape = shape;
+      if (btn && btn.parentElement) {
+        btn.parentElement.querySelectorAll(`.seg-btn`).forEach(function (b) { b.classList.remove(`is-active`); });
+        btn.classList.add(`is-active`);
+      }
+      const box = document.getElementById(`area-inputs`);
+      if (!box) return;
+      if (shape === `circle`) {
+        box.innerHTML = `<div class="field-group" style="flex:1;"><label class="field-label" for="ar-r">Bán kính r</label><input type="number" id="ar-r" class="input-ctrl" value="5" min="0" step="0.5" oninput="updateAreaSim()"></div>`;
+      } else if (shape === `rect`) {
+        box.innerHTML = `<div class="field-group" style="flex:1;"><label class="field-label" for="ar-l">Chiều dài</label><input type="number" id="ar-l" class="input-ctrl" value="4" min="0" step="0.5" oninput="updateAreaSim()"></div>
+                         <div class="field-group" style="flex:1;"><label class="field-label" for="ar-w">Chiều rộng</label><input type="number" id="ar-w" class="input-ctrl" value="6" min="0" step="0.5" oninput="updateAreaSim()"></div>`;
+      } else {
+        box.innerHTML = `<div class="field-group" style="flex:1;"><label class="field-label" for="ar-a">Cạnh a</label><input type="number" id="ar-a" class="input-ctrl" value="3" min="0" step="0.5" oninput="updateAreaSim()"></div>
+                         <div class="field-group" style="flex:1;"><label class="field-label" for="ar-b">Cạnh b</label><input type="number" id="ar-b" class="input-ctrl" value="4" min="0" step="0.5" oninput="updateAreaSim()"></div>
+                         <div class="field-group" style="flex:1;"><label class="field-label" for="ar-c">Cạnh c</label><input type="number" id="ar-c" class="input-ctrl" value="5" min="0" step="0.5" oninput="updateAreaSim()"></div>`;
+      }
+      updateAreaSim();
+    }
+
+    function updateAreaSim() {
+      const out = document.getElementById(`area-console`);
+      if (!out) return;
+      if (currentAreaShape === `circle`) {
+        const r = Math.max(0, numVal(`ar-r`, 5));
+        const res = (Math.PI * r * r).toFixed(4);
+        out.textContent = `Lời gọi: area(${r})\nHàm khớp: double area(double radius)\nKết quả: ${res}`;
+      } else if (currentAreaShape === `rect`) {
+        const l = Math.max(0, numVal(`ar-l`, 4));
+        const w = Math.max(0, numVal(`ar-w`, 6));
+        const res = (l * w).toFixed(2);
+        out.textContent = `Lời gọi: area(${l}, ${w})\nHàm khớp: double area(double length, double width)\nKết quả: ${res}`;
+      } else {
+        const a = Math.max(0, numVal(`ar-a`, 3));
+        const b = Math.max(0, numVal(`ar-b`, 4));
+        const c = Math.max(0, numVal(`ar-c`, 5));
+        if (a + b <= c || a + c <= b || b + c <= a) {
+          out.textContent = `Lời gọi: area(${a}, ${b}, ${c})\nHàm khớp: double area(double a, double b, double c)\nCảnh báo: Ba cạnh không tạo thành tam giác hợp lệ!`;
+        } else {
+          const s = (a + b + c) / 2;
+          const res = Math.sqrt(s * (s - a) * (s - b) * (s - c)).toFixed(4);
+          out.textContent = `Lời gọi: area(${a}, ${b}, ${c})\nHàm khớp: double area(double a, double b, double c)\nNửa chu vi s = ${s} => Diện tích = ${res}`;
+        }
+      }
+    }
+
+    function loadAiPreset(key) {
+      const ta = document.getElementById(`ai-code-input`);
+      if (!ta || !AI_PRESETS[key]) return;
+      ta.value = AI_PRESETS[key];
+      runAiReview();
+    }
+
+    function runAiReview() {
+      const ta = document.getElementById(`ai-code-input`);
+      const report = document.getElementById(`ai-review-report`);
+      if (!ta || !report) return;
+      const code = ta.value;
+
+      const findings = [];
+
+      // 1. Check operator<< / operator>> inside class without friend
+      if (/operator\s*(<<|>>)\s*\([^)]*(ostream|istream)/.test(code) && !/friend\s+[^;]*operator\s*(<<|>>)/.test(code)) {
+        findings.push({
+          level: `error`,
+          title: `Nạp chồng operator<< / operator>> sai vị trí hàm thành viên`,
+          detail: `Khi viết trong lớp mà thiếu từ khóa friend, toán hạng trái bị ép là *this, khiến câu lệnh std::cout << obj báo lỗi biên dịch. Hãy khai báo dạng friend std::ostream& operator<<(std::ostream& os, const T& obj).`
+        });
+      }
+
+      // 2. Check void return type for operator<< or operator>>
+      if (/void\s+operator\s*(<<|>>)/.test(code)) {
+        findings.push({
+          level: `error`,
+          title: `Kiểu trả về void làm mất khả năng nối chuỗi (chaining)`,
+          detail: `Toán tử luồng phải trả về std::ostream& (hoặc std::istream&) và kết thúc bằng return os; để hỗ trợ cout << p1 << endl;. `
+        });
+      }
+
+      // 3. Check postfix ++ returning reference or returning local temp by reference
+      if (/\w+&\s*operator\s*(\+\+|--)\s*\(\s*int\s*\)/.test(code) || (/operator\s*(\+\+|--)\s*\(\s*int\s*\)/.test(code) && /return\s+temp\s*;/.test(code) && /&\s*operator/.test(code))) {
+        findings.push({
+          level: `error`,
+          title: `Lỗi Dangling Reference ở toán tử hậu tố ++(int)`,
+          detail: `Toán tử hậu tố phải trả về bản sao theo giá trị (T operator++(int)), tuyệt đối không trả về tham chiếu (T&) tới biến cục bộ temp vì temp sẽ bị hủy khi thoát hàm.`
+        });
+      }
+
+      // 4. Check operator[] returning by value instead of reference or missing bounds check
+      if (/\b(?:int|double|float|char)\s+operator\s*\[\s*\]/.test(code)) {
+        findings.push({
+          level: `warning`,
+          title: `operator[] trả về giá trị nên không gán được ở vế trái`,
+          detail: `Kiểu trả về int chỉ cho phép đọc. Đổi thành int& để hỗ trợ gán a[0] = 10; và cân nhắc kiểm tra biên ném std::out_of_range.`
+        });
+      }
+      if (/operator\s*\[\s*\]/.test(code) && !/out_of_range|if\s*\(/.test(code)) {
+        findings.push({
+          level: `warning`,
+          title: `Thiếu kiểm tra chỉ số biên trong operator[]`,
+          detail: `Truy cập arr[idx] trực tiếp có nguy cơ tràn bộ nhớ (Undefined Behavior) nếu idx < 0 hoặc idx >= size.`
+        });
+      }
+
+      // 5. Check duplicate function signature differing only by return type
+      const fnMatches = [];
+      const fnRe = /\b(int|double|float|void|bool|string)\s+([A-Za-z_]\w*)\s*\(([^)]*)\)/g;
+      let m;
+      while ((m = fnRe.exec(code)) !== null) {
+        const ret = m[1];
+        const name = m[2];
+        const params = m[3].replace(/\s+/g, ` `).trim();
+        if (name !== `operator` && !name.startsWith(`operator`)) {
+          fnMatches.push({ ret, name, params });
+        }
+      }
+      for (let i = 0; i < fnMatches.length; i++) {
+        for (let j = i + 1; j < fnMatches.length; j++) {
+          if (fnMatches[i].name === fnMatches[j].name && fnMatches[i].params === fnMatches[j].params && fnMatches[i].ret !== fnMatches[j].ret) {
+            findings.push({
+              level: `error`,
+              title: `Quá tải hàm không hợp lệ trên "${fnMatches[i].name}(${fnMatches[i].params})"`,
+              detail: `Hai hàm chỉ khác nhau ở kiểu trả về (${fnMatches[i].ret} vs ${fnMatches[j].ret}) nhưng giống hệt danh sách tham số sẽ gây lỗi biên dịch (ambiguity).`
+            });
+          }
+        }
+      }
+
+      // 6. Pass by value for class objects in operator+
+      if (/operator\s*[+\-*=]=?\s*\(\s*(?!const\b)[A-Z]\w*\s+\w+\s*\)/.test(code)) {
+        findings.push({
+          level: `warning`,
+          title: `Tham số truyền theo giá trị không có const &`,
+          detail: `Nên truyền tham chiếu hằng (const T&) để tránh gọi Copy Constructor dư thừa và cho phép nhận đối tượng tạm.`
+        });
+      }
+
+      if (findings.length === 0) {
+        report.innerHTML = `
+          <div class="notice notice-positive">
+            <i data-lucide="check-circle-2" class="notice-icon" style="width:20px;height:20px;color:var(--positive);"></i>
+            <div>
+              <span class="tag tag-positive" style="margin-bottom: var(--space-xs);">ĐẠT CHUẨN C++</span>
+              <p style="margin: var(--space-xs) 0 0 0; font-size:0.9rem;">
+                Không phát hiện lỗi cú pháp hay bẫy quản lý tham chiếu phổ biến. Chữ ký toán tử, tính chất <code class="inline-code">const</code> và kiểu trả về đều tuân thủ chuẩn thực hành C++.
+              </p>
+            </div>
+          </div>
+        `;
+      } else {
+        const itemsHtml = findings.map(function (f) {
+          const isErr = f.level === `error`;
+          const cls = isErr ? `notice-error` : `notice-warning`;
+          const tagCls = isErr ? `tag-error` : `tag-warning`;
+          const labelTxt = isErr ? `LỖI NGHIÊM TRỌNG` : `CẢNH BÁO THIẾT KẾ`;
+          const icon = isErr ? `x-circle` : `alert-triangle`;
+          const iconColor = isErr ? `var(--error)` : `var(--warning)`;
+          return `
+            <div class="notice ${cls}" style="margin-bottom: var(--space-sm);">
+              <i data-lucide="${icon}" class="notice-icon" style="width:18px;height:18px;color:${iconColor};"></i>
+              <div>
+                <span class="tag ${tagCls}" style="margin-bottom: var(--space-xs);">${labelTxt}</span>
+                <div style="font-weight:600; font-size:0.9375rem;">${escapeHtml(f.title)}</div>
+                <p style="margin: var(--space-xs) 0 0 0; font-size:0.875rem; color: var(--on-surface-variant);">${escapeHtml(f.detail)}</p>
+              </div>
+            </div>
+          `;
+        }).join(``);
+        report.innerHTML = itemsHtml;
+      }
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    /* ============================================================
+       5. TEACHER AUTHENTICATION & PART 2 RENDERING
+       ============================================================ */
+    function verifyTeacherPassword(inputId, msgId) {
+      const inp = document.getElementById(inputId);
+      const msg = document.getElementById(msgId);
+      if (!inp) return;
+      const val = inp.value.trim();
+
+      if (val === TEACHER_SECRET) {
+        appState.teacherAuthenticated = true;
+        inp.value = ``;
+        inp.classList.remove(`is-error`);
+        if (msg) {
+          msg.innerHTML = `<span style="color: var(--positive); font-weight: 500;">Xác thực thành công! Quyền Giáo viên (GV2026) đã được mở khóa cho cả Phần Thực hành và Phần Kiểm tra.</span>`;
+        }
+        syncTeacherUI();
+        saveAppState();
+      } else {
+        inp.classList.add(`is-error`);
+        if (msg) {
+          msg.innerHTML = `<span style="color: var(--error); font-weight: 500;">Mật khẩu không đúng. Nhập chính xác mã Giáo viên (GV2026) để mở khóa.</span>`;
+        }
+      }
+    }
+
+    function lockTeacherMode() {
+      appState.teacherAuthenticated = false;
+      appState.labSolutionsVisible = {};
+      appState.quizAnswersVisible = {};
+      appState.allQuizAnswersVisible = false;
+      const p2msg = document.getElementById(`p2-teacher-msg`);
+      const p3msg = document.getElementById(`p3-teacher-msg`);
+      if (p2msg) p2msg.textContent = ``;
+      if (p3msg) p3msg.textContent = ``;
+      syncTeacherUI();
+      saveAppState();
+    }
+
+    function syncTeacherUI() {
+      const isGV = appState.teacherAuthenticated;
+      const hdrBadge = document.getElementById(`hdr-teacher-badge`);
+      if (hdrBadge) {
+        hdrBadge.textContent = isGV ? `Chế độ: Giáo viên (Đã xác thực)` : `Chế độ: Sinh viên`;
+        hdrBadge.className = isGV ? `tag tag-positive` : `tag tag-neutral`;
+      }
+
+      const p2Status = document.getElementById(`p2-teacher-status`);
+      const p2LockBtn = document.getElementById(`p2-lock-btn`);
+      if (p2Status) {
+        p2Status.innerHTML = isGV
+          ? `Trạng thái: <strong style="color: var(--positive);">Đã mở khóa Giáo viên</strong>. Bạn có thể bấm nút Ẩn/Hiện lời giải Bước 4 trên từng bài tập bên dưới.`
+          : `Trạng thái: <strong>Đang khóa</strong>. Nhập mật khẩu Giáo viên để kích hoạt nút Ẩn/Hiện lời giải C++ cho từng bài tập.`;
+      }
+      if (p2LockBtn) p2LockBtn.classList.toggle(`hidden`, !isGV);
+
+      const p3Status = document.getElementById(`p3-teacher-status`);
+      const p3ToggleBtn = document.getElementById(`p3-toggle-all-btn`);
+      const p3LockBtn = document.getElementById(`p3-lock-btn`);
+      if (p3Status) {
+        p3Status.innerHTML = isGV
+          ? `Quyền Giáo viên <strong style="color: var(--positive);">đang hoạt động</strong>. Có thể bật/tắt đáp án từng câu hoặc toàn bộ đề thi.`
+          : `Đáp án chi tiết đang ẩn. Nhập mật khẩu Giáo viên để ẩn/hiện đáp án từng câu hoặc toàn bài.`;
+      }
+      if (p3ToggleBtn) {
+        p3ToggleBtn.classList.toggle(`hidden`, !isGV);
+        p3ToggleBtn.textContent = appState.allQuizAnswersVisible ? `Ẩn tất cả đáp án` : `Hiện tất cả đáp án`;
+      }
+      if (p3LockBtn) p3LockBtn.classList.toggle(`hidden`, !isGV);
+
+      renderLabs();
+      renderQuizMC();
+      renderQuizEssays();
+    }
+
+    function toggleLabSolution(labId) {
+      if (!appState.teacherAuthenticated) {
+        const msgEl = document.getElementById(`lab-auth-hint-${labId}`);
+        if (msgEl) {
+          msgEl.innerHTML = `<span style="color: var(--error); font-weight: 500;">Chức năng dành riêng cho Giáo viên. Vui lòng nhập mật khẩu GV2026 ở thanh Xác thực phía trên Phần 2.</span>`;
+        }
+        return;
+      }
+      appState.labSolutionsVisible[labId] = !appState.labSolutionsVisible[labId];
+      renderLabs();
+      saveAppState();
+    }
+
+    function toggleLabComplete(labId) {
+      const idx = appState.labsCompleted.indexOf(labId);
+      if (idx >= 0) {
+        appState.labsCompleted.splice(idx, 1);
+      } else {
+        appState.labsCompleted.push(labId);
+      }
+      updateSummaryMetrics();
+      renderLabs();
+      saveAppState();
+    }
+
+    function renderLabs() {
+      const container = document.getElementById(`labs-container`);
+      if (!container) return;
+
+      container.innerHTML = LAB_EXERCISES.map(function (lab) {
+        const isDone = appState.labsCompleted.indexOf(lab.id) >= 0;
+        const isVis = appState.teacherAuthenticated && Boolean(appState.labSolutionsVisible[lab.id]);
+
+        const dataRows = lab.step2.map(function (row) {
+          return `
+            <tr>
+              <td class="td-mono"><strong>${escapeHtml(row.name)}</strong></td>
+              <td class="td-mono">${escapeHtml(row.type)}</td>
+              <td class="td-mono">${escapeHtml(row.scope)}</td>
+              <td>${escapeHtml(row.desc)}</td>
+            </tr>
+          `;
+        }).join(``);
+
+        const algoSteps = lab.step3.map(function (s) {
+          return `<li style="margin-bottom: var(--space-xs);">${escapeHtml(s)}</li>`;
+        }).join(``);
+
+        const btnLabel = appState.teacherAuthenticated
+          ? (isVis ? `Ẩn lời giải Bước 4 (GV)` : `Hiện lời giải Bước 4 (GV)`)
+          : `Lời giải Giáo viên (Đang khóa)`;
+
+        const step4Content = isVis
+          ? renderCodeBox(`BƯỚC 4 · MÃ HÓA C++ HOÀN CHỈNH`, lab.step4, ``)
+          : `<div class="notice">
+               <i data-lucide="lock" class="notice-icon" style="width:18px;height:18px;color:var(--primary);"></i>
+               <div>
+                 <strong>Mã nguồn lời giải C++ đang được ẩn.</strong> Sinh viên tự hoàn thành dựa trên Bước 1–3. Giáo viên xác thực mã <code class="inline-code">GV2026</code> và bấm nút để trình chiếu lời giải.
+                 <div id="lab-auth-hint-${lab.id}" style="margin-top: var(--space-xs); font-size:0.85rem;"></div>
+               </div>
+             </div>`;
+
+        return `
+          <article class="lab-card">
+            <div class="lab-card-head">
+              <div>
+                <span class="tag ${isDone ? `tag-positive` : `tag-neutral`}" style="margin-bottom: var(--space-xs);">
+                  ${isDone ? `Đã tự thực hành` : escapeHtml(lab.difficulty)}
+                </span>
+                <h3 class="subhead" style="margin:0;">${escapeHtml(lab.title)}</h3>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap: var(--space-sm);">
+                <button type="button" class="btn ${isDone ? `btn-secondary` : `btn-ghost`} btn-compact" onclick="toggleLabComplete('${lab.id}')">
+                  <i data-lucide="${isDone ? `check-square` : `square`}" style="width:16px;height:16px;"></i>
+                  <span>${isDone ? `Đã hoàn thành` : `Đánh dấu đã làm`}</span>
+                </button>
+                <button type="button" class="btn ${isVis ? `btn-secondary` : `btn-primary`} btn-compact" onclick="toggleLabSolution('${lab.id}')">
+                  <i data-lucide="${isVis ? `eye-off` : (appState.teacherAuthenticated ? `eye` : `lock`)}" style="width:16px;height:16px;"></i>
+                  <span>${btnLabel}</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="lab-steps">
+              <div class="step-box">
+                <div class="step-badge-row">
+                  <span class="label">BƯỚC 1</span>
+                  <span class="step-title">Phân tích bài toán</span>
+                </div>
+                <p style="margin:0; font-size:0.9375rem;">${escapeHtml(lab.step1)}</p>
+              </div>
+
+              <div class="step-box">
+                <div class="step-badge-row">
+                  <span class="label">BƯỚC 2</span>
+                  <span class="step-title">Bảng mô tả dữ liệu &amp; Thành phần lớp</span>
+                </div>
+                <div class="table-scroll" style="margin:0;">
+                  <table class="carbon-table">
+                    <thead>
+                      <tr>
+                        <th>Tên thành phần</th>
+                        <th>Kiểu dữ liệu</th>
+                        <th>Phạm vi</th>
+                        <th>Ý nghĩa / Ràng buộc</th>
+                      </tr>
+                    </thead>
+                    <tbody>${dataRows}</tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="step-box">
+                <div class="step-badge-row">
+                  <span class="label">BƯỚC 3</span>
+                  <span class="step-title">Thuật giải chi tiết</span>
+                </div>
+                <ul style="margin:0; padding-left: var(--space-md); font-size:0.9rem;">
+                  ${algoSteps}
+                </ul>
+              </div>
+
+              <div class="step-box">
+                <div class="step-badge-row">
+                  <span class="label">BƯỚC 4 · DÀNH RIÊNG CHO GIÁO VIÊN</span>
+                  <span class="step-title">Mã hóa C++ (Implementation)</span>
+                </div>
+                ${step4Content}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join(``);
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    /* ============================================================
+       6. PART 3: STUDENT GATE, QUIZ & ESSAY
+       ============================================================ */
+    function unlockStudentQuiz() {
+      const idEl = document.getElementById(`student-id-input`);
+      const nameEl = document.getElementById(`student-name-input`);
+      const msgEl = document.getElementById(`student-gate-msg`);
+      if (!idEl || !msgEl) return;
+
+      const rawId = idEl.value.trim().toUpperCase();
+      const rawName = nameEl ? nameEl.value.trim() : ``;
+
+      if (!/^[A-Z0-9_-]{5,20}$/.test(rawId)) {
+        idEl.classList.add(`is-error`);
+        msgEl.innerHTML = `<span style="color: var(--error); font-weight: 500;">Mã sinh viên không hợp lệ. Vui lòng nhập 5–20 ký tự chữ hoặc số (không khoảng trắng), ví dụ B2012345.</span>`;
+        return;
+      }
+
+      idEl.classList.remove(`is-error`);
+      appState.studentId = rawId;
+      appState.studentName = rawName || `Sinh viên ${rawId}`;
+      appState.studentUnlocked = true;
+
+      msgEl.innerHTML = `<span style="color: var(--positive); font-weight: 500;">Đã mở khóa bài kiểm tra cho MSSV <strong>${escapeHtml(appState.studentId)}</strong> (${escapeHtml(appState.studentName)}).</span>`;
+
+      syncStudentUI();
+      saveAppState();
+    }
+
+    function syncStudentUI() {
+      const unlocked = appState.studentUnlocked;
+      const hdrStudent = document.getElementById(`hdr-student-badge`);
+      if (hdrStudent) {
+        hdrStudent.textContent = unlocked ? `MSSV: ${appState.studentId}` : `Chưa đăng nhập MSSV`;
+        hdrStudent.className = unlocked ? `tag` : `tag tag-neutral`;
+      }
+
+      const idEl = document.getElementById(`student-id-input`);
+      const nameEl = document.getElementById(`student-name-input`);
+      const unlockBtn = document.getElementById(`student-unlock-btn`);
+      if (idEl && appState.studentId && !idEl.value) idEl.value = appState.studentId;
+      if (nameEl && appState.studentName && !nameEl.value) nameEl.value = appState.studentName;
+      if (unlockBtn) {
+        unlockBtn.textContent = unlocked ? `Cập nhật MSSV` : `Bắt đầu làm bài`;
+      }
+
+      const submitBtn = document.getElementById(`submit-quiz-btn`);
+      const exportBtn = document.getElementById(`export-quiz-btn`);
+      const resetBtn = document.getElementById(`reset-quiz-btn`);
+      if (submitBtn) submitBtn.disabled = !unlocked;
+      if (exportBtn) exportBtn.disabled = !unlocked;
+      if (resetBtn) resetBtn.disabled = !unlocked;
+
+      const summary = document.getElementById(`quiz-result-summary`);
+      if (summary) {
+        if (!unlocked) {
+          summary.textContent = `Vui lòng nhập Mã sinh viên ở khung phía trên để mở khóa và làm bài kiểm tra.`;
+        } else if (appState.quizSubmitted && appState.quizScore !== null) {
+          summary.innerHTML = `<strong>MSSV ${escapeHtml(appState.studentId)}:</strong> Đã nộp bài. Điểm trắc nghiệm: <strong style="color: var(--primary);">${appState.quizScore.toFixed(1)} / 10</strong> (${Math.round(appState.quizScore)}/10 câu đúng).`;
+        } else {
+          summary.textContent = `Đang mở khóa cho MSSV ${appState.studentId}. Chọn đáp án và hoàn thành tự luận rồi nhấn Nộp bài.`;
+        }
+      }
+
+      renderQuizMC();
+      renderQuizEssays();
+      updateSummaryMetrics();
+    }
+
+    function selectMcOption(qId, optIdx) {
+      if (!appState.studentUnlocked || appState.quizSubmitted) return;
+      appState.mcAnswers[qId] = optIdx;
+      renderQuizMC();
+      updateSummaryMetrics();
+      saveAppState();
+    }
+
+    function toggleSingleQuizAnswer(id) {
+      if (!appState.teacherAuthenticated) return;
+      appState.quizAnswersVisible[id] = !appState.quizAnswersVisible[id];
+      renderQuizMC();
+      renderQuizEssays();
+      saveAppState();
+    }
+
+    function toggleAllQuizAnswers() {
+      if (!appState.teacherAuthenticated) return;
+      const next = !appState.allQuizAnswersVisible;
+      appState.allQuizAnswersVisible = next;
+      MC_QUESTIONS.forEach(function (q) { appState.quizAnswersVisible[q.id] = next; });
+      ESSAY_QUESTIONS.forEach(function (e) { appState.quizAnswersVisible[e.id] = next; });
+      syncTeacherUI();
+      saveAppState();
+    }
+
+    function renderQuizMC() {
+      const container = document.getElementById(`quiz-mc-container`);
+      if (!container) return;
+
+      const unlocked = appState.studentUnlocked;
+      const isGV = appState.teacherAuthenticated;
+      const submitted = appState.quizSubmitted;
+
+      container.innerHTML = MC_QUESTIONS.map(function (q, qIdx) {
+        const chosen = appState.mcAnswers[q.id];
+        const showKey = isGV && Boolean(appState.quizAnswersVisible[q.id]);
+
+        const optsHtml = q.options.map(function (optText, idx) {
+          const letter = [`A`, `B`, `C`, `D`][idx];
+          let cls = `quiz-opt`;
+          if (chosen === idx) cls += ` is-selected`;
+          if ((submitted || showKey) && idx === q.correct && (showKey || chosen !== undefined)) {
+            cls += ` is-correct`;
+          } else if (submitted && chosen === idx && idx !== q.correct) {
+            cls += ` is-wrong`;
+          }
+          const dis = (!unlocked || submitted) ? `disabled` : ``;
+          return `
+            <button type="button" class="${cls}" ${dis} onclick="selectMcOption('${q.id}', ${idx})">
+              <span class="td-mono" style="font-weight:600;">${letter}.</span>
+              <span>${escapeHtml(optText)}</span>
+            </button>
+          `;
+        }).join(``);
+
+        const gvToggle = isGV
+          ? `<button type="button" class="btn btn-ghost btn-compact" style="padding:var(--space-xs) var(--space-sm); font-size:0.8rem;" onclick="toggleSingleQuizAnswer('${q.id}')">
+               ${showKey ? `Ẩn đáp án` : `Hiện đáp án (GV)`}
+             </button>`
+          : ``;
+
+        const ansBox = showKey
+          ? `<div class="notice notice-positive" style="margin-top: var(--space-md);">
+               <i data-lucide="check-circle-2" class="notice-icon" style="width:18px;height:18px;color:var(--positive);"></i>
+               <div>
+                 <strong>Đáp án đúng: ${[`A`, `B`, `C`, `D`][q.correct]}</strong>
+                 <p style="margin:var(--space-xs) 0 0 0; font-size:0.875rem;">${escapeHtml(q.explain)}</p>
+               </div>
+             </div>`
+          : ``;
+
+        return `
+          <div class="quiz-item ${unlocked ? `` : `is-locked`}">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:var(--space-sm);">
+              <div>
+                <span class="label">CÂU ${qIdx + 1} / 10</span>
+                <div style="font-weight: 500; margin-top: var(--space-xs);">${escapeHtml(q.prompt)}</div>
+              </div>
+              ${gvToggle}
+            </div>
+            <div class="quiz-options">${optsHtml}</div>
+            ${ansBox}
+          </div>
+        `;
+      }).join(``);
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function updateEssayAnswer(eId, val) {
+      if (!appState.studentUnlocked) return;
+      appState.essayAnswers[eId] = val;
+      saveAppState();
+    }
+
+    function renderQuizEssays() {
+      const container = document.getElementById(`quiz-essay-container`);
+      if (!container) return;
+
+      const unlocked = appState.studentUnlocked;
+      const isGV = appState.teacherAuthenticated;
+
+      container.innerHTML = ESSAY_QUESTIONS.map(function (eq, idx) {
+        const showKey = isGV && Boolean(appState.quizAnswersVisible[eq.id]);
+        const val = appState.essayAnswers[eq.id] || ``;
+        const dis = unlocked ? `` : `disabled`;
+
+        const gvToggle = isGV
+          ? `<button type="button" class="btn btn-ghost btn-compact" style="padding:var(--space-xs) var(--space-sm); font-size:0.8rem;" onclick="toggleSingleQuizAnswer('${eq.id}')">
+               ${showKey ? `Ẩn đáp án mẫu` : `Hiện đáp án mẫu (GV)`}
+             </button>`
+          : ``;
+
+        const keyBox = showKey
+          ? `<div class="notice notice-positive" style="margin-top: var(--space-md);">
+               <i data-lucide="file-check" class="notice-icon" style="width:18px;height:18px;color:var(--positive);"></i>
+               <div style="width:100%;">
+                 <strong>Hướng dẫn chấm &amp; Đáp án mẫu (Giáo viên)</strong>
+                 <pre class="code-pre" style="background: var(--background); border: var(--rule); margin-top: var(--space-xs); padding: var(--space-sm);">${escapeHtml(eq.rubric)}</pre>
+               </div>
+             </div>`
+          : ``;
+
+        return `
+          <div class="quiz-item ${unlocked ? `` : `is-locked`}">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:var(--space-sm); margin-bottom: var(--space-sm);">
+              <div>
+                <span class="label">TỰ LUẬN ${idx + 1} / 2</span>
+                <p style="font-weight:500; margin:var(--space-xs) 0 0 0; white-space:pre-line;">${escapeHtml(eq.prompt)}</p>
+              </div>
+              ${gvToggle}
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="essay-ta-${eq.id}">Bài làm của Sinh viên ${unlocked ? `(${escapeHtml(appState.studentId)})` : `(Nhập MSSV để mở khóa)`}</label>
+              <textarea id="essay-ta-${eq.id}" class="textarea-ctrl" ${dis} placeholder="${escapeHtml(eq.placeholder)}" oninput="updateEssayAnswer('${eq.id}', this.value)">${escapeHtml(val)}</textarea>
+            </div>
+            ${keyBox}
+          </div>
+        `;
+      }).join(``);
+
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function submitQuiz() {
+      if (!appState.studentUnlocked) return;
+      let correctCount = 0;
+      MC_QUESTIONS.forEach(function (q) {
+        if (appState.mcAnswers[q.id] === q.correct) correctCount++;
+      });
+      appState.quizSubmitted = true;
+      appState.quizScore = (correctCount / MC_QUESTIONS.length) * 10;
+      syncStudentUI();
+      saveAppState();
+    }
+
+    function resetStudentQuiz(btn) {
+      if (!appState.studentUnlocked) return;
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Nhấn lần nữa để làm lại`;
+        setTimeout(function () {
+          if (btn) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Làm lại`;
+          }
+        }, 3000);
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `Làm lại`;
+      }
+      appState.mcAnswers = {};
+      appState.essayAnswers = { e1: ``, e2: `` };
+      appState.quizSubmitted = false;
+      appState.quizScore = null;
+      syncStudentUI();
+      saveAppState();
+    }
+
+    function exportQuizReport() {
+      if (!appState.studentUnlocked) return;
+      const lines = [
+        `PHIEU KET QUA KIEM TRA CHUONG 7: NAP CHONG TOAN TU & QUA TAI HAM (C++)`,
+        `========================================================================`,
+        `Ma sinh vien: ${appState.studentId}`,
+        `Ho va ten: ${appState.studentName}`,
+        `Trang thai: ${appState.quizSubmitted ? `Da nop bai` : `Ban nhap`}`,
+        `Diem trac nghiem: ${appState.quizScore !== null ? `${appState.quizScore.toFixed(1)} / 10` : `Chua cham`}`,
+        ``,
+        `--- PHAN A: TRAC NGHIEM ---`
+      ];
+
+      MC_QUESTIONS.forEach(function (q, idx) {
+        const c = appState.mcAnswers[q.id];
+        const letter = c !== undefined ? [`A`, `B`, `C`, `D`][c] : `Chua chon`;
+        lines.push(`Cau ${idx + 1}: Chon ${letter}`);
+      });
+
+      lines.push(``, `--- PHAN B: TU LUAN ---`);
+      ESSAY_QUESTIONS.forEach(function (eq, idx) {
+        lines.push(`Cau tu luan ${idx + 1}:`, appState.essayAnswers[eq.id] || `(Bo trong)`, ``);
+      });
+
+      if (window.notebookAppApi && window.notebookAppApi.triggerFileDownload) {
+        window.notebookAppApi.triggerFileDownload({
+          content: lines.join(`\n`),
+          contentType: `text/plain`,
+          encoding: `UTF-8`,
+          filename: `KetQua_Chuong7_${appState.studentId}.txt`
+        });
+      }
+    }
+
+    function updateSummaryMetrics() {
+      const doneLabsEl = document.getElementById(`stat-labs-done`);
+      if (doneLabsEl) doneLabsEl.textContent = String(appState.labsCompleted.length);
+
+      const answeredCount = Object.keys(appState.mcAnswers).length;
+      const doneQuizEl = document.getElementById(`stat-quiz-done`);
+      if (doneQuizEl) doneQuizEl.textContent = String(answeredCount);
+
+      const tagEl = document.getElementById(`quiz-progress-tag`);
+      if (tagEl) tagEl.textContent = `${answeredCount} / 10 câu đã chọn`;
+
+      const scoreEl = document.getElementById(`stat-quiz-score`);
+      if (scoreEl) {
+        scoreEl.textContent = appState.quizScore !== null ? `${appState.quizScore.toFixed(1)} / 10` : `—`;
+      }
+    }
+
+    /* ============================================================
+       7. PERSISTENCE & INITIALIZATION
+       ============================================================ */
+    async function saveAppState() {
+      if (!window.notebookAppApi || !window.notebookAppApi.setAppState) return;
+      try {
+        await window.notebookAppApi.setAppState(appState);
+      } catch (err) {
+        // Ignore persistence errors safely
+      }
+    }
+
+    async function initApp() {
+      // Render static theory code snippets
+      const cu = document.getElementById(`code-unary`);
+      if (cu) cu.innerHTML = renderCodeBox(`FRACTION.CPP · TOÁN TỬ TIỀN TỐ & HẬU TỐ`, THEORY_CODES.unary, ``);
+
+      const cb = document.getElementById(`code-binary`);
+      if (cb) cb.innerHTML = renderCodeBox(`VECTOR.CPP · THÀNH VIÊN VS FRIEND`, THEORY_CODES.binary, ``);
+
+      const cs = document.getElementById(`code-stream`);
+      if (cs) cs.innerHTML = renderCodeBox(`POINT.CPP · NẠP CHỒNG << VÀ >>`, THEORY_CODES.stream, ``);
+
+      const csp = document.getElementById(`code-special-ops`);
+      if (csp) csp.innerHTML = renderCodeBox(`SPECIAL_OPS.CPP · [], (), CHUYỂN KIỂU`, THEORY_CODES.special, ``);
+
+      const co = document.getElementById(`code-overload`);
+      if (co) co.innerHTML = renderCodeBox(`OVERLOAD.CPP · QUÁ TẢI HÀM AREA()`, THEORY_CODES.overload, ``);
+
+      // Initialize interactive theory labs
+      selectDispatch(0, document.querySelector(`.seg-btn`));
+      updateBinCalc();
+      selectAreaShape(`circle`, null);
+      loadAiPreset(`err_stream`);
+
+      // Load persisted state via notebookAppApi
+      if (window.notebookAppApi && window.notebookAppApi.getAppState) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            appState = Object.assign({}, appState, saved);
+            if (!Array.isArray(appState.labsCompleted)) appState.labsCompleted = [];
+            if (!appState.labSolutionsVisible) appState.labSolutionsVisible = {};
+            if (!appState.mcAnswers) appState.mcAnswers = {};
+            if (!appState.essayAnswers) appState.essayAnswers = { e1: ``, e2: `` };
+            if (!appState.quizAnswersVisible) appState.quizAnswersVisible = {};
+          }
+        } catch (err) {
+          // Use clean default state
+        }
+      }
+
+      syncTeacherUI();
+      syncStudentUI();
+
+      if (window.lucide) window.lucide.createIcons();
+      if (window.notebookAppApi && window.notebookAppApi.notifyAppReady) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
