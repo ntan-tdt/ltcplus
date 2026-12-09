@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cổng Luyện Tập & Kiểm Tra Trắc Nghiệm - Lập Trình C++</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #2563eb;
+            --accent: #0f766e;
+            --exam-mid: #d97706;
+            --exam-final: #b91c1c;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Hero Header */
+        header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
+            color: white;
+            padding: 2.75rem 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 0.35rem 1rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.3px;
+        }
+
+        header p {
+            font-size: 1rem;
+            opacity: 0.9;
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        /* Main Container */
+        main {
+            max-width: 1200px;
+            width: 100%;
+            margin: 2rem auto;
+            padding: 0 1.25rem;
+            flex: 1;
+        }
+
+        /* Filter & Search Bar */
+        .toolbar {
+            background: var(--card);
+            padding: 1rem 1.25rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 0.5rem 1rem;
+            border: 1.5px solid var(--border);
+            background: #f8fafc;
+            color: var(--text);
+            border-radius: 7px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--primary-light);
+            color: var(--primary-light);
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .search-box {
+            position: relative;
+            min-width: 260px;
+            flex: 1;
+            max-width: 340px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.55rem 1rem 0.55rem 2.2rem;
+            border: 1.5px solid var(--border);
+            border-radius: 7px;
+            font-size: 0.9rem;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary-light);
+        }
+
+        .search-box::before {
+            content: "🔍";
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.85rem;
+        }
+
+        /* Section Titles */
+        .section-block {
+            margin-bottom: 2.5rem;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.15rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .section-header h2 {
+            font-size: 1.25rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-count {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--muted);
+            background: #e2e8f0;
+            padding: 0.2rem 0.65rem;
+            border-radius: 999px;
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+            gap: 1.25rem;
+        }
+
+        .exam-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 500px) {
+            .exam-grid, .cards-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(15, 23, 42, 0.1);
+            border-color: var(--primary-light);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.85rem;
+            gap: 0.5rem;
+        }
+
+        .chap-badge {
+            background: #eff6ff;
+            color: var(--primary-light);
+            border: 1px solid #bfdbfe;
+            padding: 0.25rem 0.7rem;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.82rem;
+        }
+
+        .card.midterm {
+            border-top: 5px solid var(--exam-mid);
+            background: linear-gradient(to bottom, #fffbeb 0%, #ffffff 35%);
+        }
+        .card.midterm .chap-badge {
+            background: #fef3c7;
+            color: #b45309;
+            border-color: #fde68a;
+        }
+
+        .card.finalterm {
+            border-top: 5px solid var(--exam-final);
+            background: linear-gradient(to bottom, #fef2f2 0%, #ffffff 35%);
+        }
+        .card.finalterm .chap-badge {
+            background: #fee2e2;
+            color: #b91c1c;
+            border-color: #fecaca;
+        }
+
+        .file-hint {
+            font-family: 'Consolas', monospace;
+            font-size: 0.75rem;
+            color: var(--muted);
+            background: #f8fafc;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .card h3 {
+            font-size: 1.1rem;
+            color: #0f172a;
+            margin-bottom: 0.5rem;
+        }
+
+        .card p {
+            font-size: 0.9rem;
+            color: #475569;
+            margin-bottom: 1.25rem;
+            flex: 1;
+        }
+
+        .card-meta {
+            display: flex;
+            gap: 1rem;
+            font-size: 0.82rem;
+            color: var(--muted);
+            margin-bottom: 1rem;
+            padding-top: 0.75rem;
+            border-top: 1px dashed #e2e8f0;
+        }
+
+        .card-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            width: 100%;
+            padding: 0.7rem 1rem;
+            background: var(--primary-light);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.92rem;
+            transition: background 0.2s;
+        }
+
+        .card-btn:hover {
+            background: var(--primary);
+        }
+
+        .card.midterm .card-btn {
+            background: var(--exam-mid);
+        }
+        .card.midterm .card-btn:hover {
+            background: #b45309;
+        }
+
+        .card.finalterm .card-btn {
+            background: var(--exam-final);
+        }
+        .card.finalterm .card-btn:hover {
+            background: #991b1b;
+        }
+
+        /* Footer */
+        footer {
+            background: #0f172a;
+            color: #94a3b8;
+            text-align: center;
+            padding: 1.5rem 1rem;
+            font-size: 0.85rem;
+            margin-top: 2rem;
+        }
+
+        footer strong {
+            color: #e2e8f0;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="hero-badge">🎓 HỆ THỐNG ĐÁNH GIÁ NĂNG LỰC HỌC PHẦN</div>
+    <h1>TRẮC NGHIỆM TRỰC TUYẾN — LẬP TRÌNH C++</h1>
+    <p>Cổng luyện tập theo từng chuyên đề (Chương 1 – Chương 9) và thi đánh giá định kỳ (Giữa kỳ & Cuối kỳ)</p>
+</header>
+
+<main>
+    <!-- Thanh công cụ lọc & tìm kiếm -->
+    <div class="toolbar">
+        <div class="filter-tabs">
+            <button class="tab-btn active" onclick="filterItems('all', this)">Tất cả (11 bài)</button>
+            <button class="tab-btn" onclick="filterItems('exam', this)">Đề thi Giữa kỳ & Cuối kỳ (2)</button>
+            <button class="tab-btn" onclick="filterItems('chapter', this)">Ôn tập theo Chương (9)</button>
+        </div>
+        <div class="search-box">
+            <input type="text" id="search-input" placeholder="Tìm theo tên chương, nội dung..." oninput="searchItems()">
+        </div>
+    </div>
+
+    <!-- PHẦN 1: KIỂM TRA ĐỊNH KỲ (GIỮA KỲ & CUỐI KỲ) -->
+    <section class="section-block" id="section-exams">
+        <div class="section-header">
+            <h2>🏆 BÀI KIỂM TRA ĐÁNH GIÁ ĐỊNH KỲ</h2>
+            <span class="section-count">2 Đề thi chuẩn</span>
+        </div>
+        <div class="exam-grid">
+            <!-- Giữa kỳ -->
+            <article class="card midterm exam-item" data-type="exam" data-keywords="giua ky kiem tra chuong 1 5">
+                <div>
+                    <div class="card-top">
+                        <span class="chap-badge">KIỂM TRA GIỮA KỲ</span>
+                        <span class="file-hint">KiemTra_GiuaKy_CPP.html</span>
+                    </div>
+                    <h3>Đề Kiểm Tra Giữa Kỳ — Lập Trình C++</h3>
+                    <p>Đánh giá kiến thức trọng tâm nửa đầu học phần (Chương 1 đến Chương 5): cấu trúc chương trình, hàm, mảng, con trỏ, cấp phát động và nền tảng lớp/đối tượng.</p>
+                </div>
+                <div>
+                    <div class="card-meta">
+                        <span>📝 60 câu trắc nghiệm</span>
+                        <span>⏱ 60 phút</span>
+                        <span>🔒 Có chế độ Giảng viên</span>
+                    </div>
+                    <a href="KiemTra_GiuaKy_CPP.html" class="card-btn">🚀 Vào thi Giữa kỳ</a>
+                </div>
+            </article>
+
+            <!-- Cuối kỳ -->
+            <article class="card finalterm exam-item" data-type="exam" data-keywords="cuoi ky kiem tra tong hop 9 chuong oop">
+                <div>
+                    <div class="card-top">
+                        <span class="chap-badge">KIỂM TRA CUỐI KỲ</span>
+                        <span class="file-hint">KiemTra_CuoiKy_CPP.html</span>
+                    </div>
+                    <h3>Đề Kiểm Tra Cuối Kỳ — Lập Trình C++ & OOP</h3>
+                    <p>Đánh giá năng lực tổng hợp toàn bộ 9 chương: lập trình hướng đối tượng nâng cao, kế thừa, đa hình, nạp chồng toán tử, template, xử lý ngoại lệ và STL.</p>
+                </div>
+                <div>
+                    <div class="card-meta">
+                        <span>📝 60 câu trắc nghiệm</span>
+                        <span>⏱ 75 phút</span>
+                        <span>🔒 Có chế độ Giảng viên</span>
+                    </div>
+                    <a href="KiemTra_CuoiKy_CPP.html" class="card-btn">🎯 Vào thi Cuối kỳ</a>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <!-- PHẦN 2: LUYỆN TẬP THEO TỪNG CHƯƠNG (CHƯƠNG 1 - CHƯƠNG 9) -->
+    <section class="section-block" id="section-chapters">
+        <div class="section-header">
+            <h2>📚 NGÂN HÀNG TRẮC NGHIỆM THEO CHƯƠNG</h2>
+            <span class="section-count">9 Chuyên đề</span>
+        </div>
+        <div class="cards-grid" id="chapters-container"></div>
+    </section>
+</main>
+
+<footer>
+    <p><strong>Hệ thống Trắc nghiệm Trực tuyến Học phần Lập trình C++</strong></p>
+    <p style="margin-top:0.3rem;">Lưu ý: Đặt tệp <code>Tracnghiem_CPP.html</code> trong cùng thư mục chứa các tệp <code>TracNghiem_Chuong1_CPP.html</code>...<code>TracNghiem_Chuong9_CPP.html</code>, <code>KiemTra_GiuaKy_CPP.html</code> và <code>KiemTra_CuoiKy_CPP.html</code>.</p>
+</footer>
+
+<script>
+    const CHAPTERS = [
+        {
+            num: 1,
+            file: "TracNghiem_Chuong1_CPP.html",
+            title: "Chương 1: Tổng quan về Lập trình C++",
+            desc: "Cấu trúc chương trình C++, kiểu dữ liệu cơ bản, biến, hằng, toán tử, nhập xuất chuẩn (cin/cout) và quy trình biên dịch."
+        },
+        {
+            num: 2,
+            file: "TracNghiem_Chuong2_CPP.html",
+            title: "Chương 2: Cấu trúc điều khiển & Vòng lặp",
+            desc: "Cấu trúc rẽ nhánh (if-else, switch-case), vòng lặp (for, while, do-while), lệnh điều hướng luồng (break, continue)."
+        },
+        {
+            num: 3,
+            file: "TracNghiem_Chuong3_CPP.html",
+            title: "Chương 3: Hàm & Kỹ thuật tổ chức chương trình",
+            desc: "Nguyên mẫu hàm, truyền tham trị/tham chiếu, tham số mặc định, nạp chồng hàm (Function Overloading), hàm đệ quy và phạm vi biến."
+        },
+        {
+            num: 4,
+            file: "TracNghiem_Chuong4_CPP.html",
+            title: "Chương 4: Mảng, Chuỗi ký tự & Cấu trúc (Struct)",
+            desc: "Mảng một chiều, mảng hai chiều, chuỗi C-string và lớp std::string, kiểu dữ liệu có cấu trúc struct."
+        },
+        {
+            num: 5,
+            file: "TracNghiem_Chuong5_CPP.html",
+            title: "Chương 5: Con trỏ & Quản lý bộ nhớ động",
+            desc: "Địa chỉ bộ nhớ, biến con trỏ, quan hệ con trỏ và mảng, cấp phát và thu hồi bộ nhớ động trên Heap (new / delete)."
+        },
+        {
+            num: 6,
+            file: "TracNghiem_Chuong6_CPP.html",
+            title: "Chương 6: Lớp (Class) & Đối tượng (Object)",
+            desc: "Tính đóng gói (Encapsulation), phạm vi truy cập (public/private/protected), Constructor, Destructor, con trỏ this và thành viên static."
+        },
+        {
+            num: 7,
+            file: "TracNghiem_Chuong7_CPP.html",
+            title: "Chương 7: Nạp chồng toán tử (Operator Overloading)",
+            desc: "Nạp chồng toán tử số học, so sánh, gán (=), nhập/xuất luồng (>>, <<), toán tử một ngôi và hàm bạn (friend)."
+        },
+        {
+            num: 8,
+            file: "TracNghiem_Chuong8_CPP.html",
+            title: "Chương 8: Kế thừa (Inheritance) & Đa hình (Polymorphism)",
+            desc: "Đơn kế thừa, đa kế thừa, phương thức ảo (virtual), bảng VTable, lớp trừu tượng (Abstract Class) và hàm hủy ảo."
+        },
+        {
+            num: 9,
+            file: "TracNghiem_Chuong9_CPP.html",
+            title: "Chương 9: Khuôn mẫu (Template), Ngoại lệ & Tập tin",
+            desc: "Function/Class Template, thư viện chuẩn STL, xử lý ngoại lệ (try-catch-throw) và thao tác đọc/ghi tập tin (fstream)."
+        }
+    ];
+
+    function renderChapters() {
+        const container = document.getElementById('chapters-container');
+        container.innerHTML = CHAPTERS.map(ch => `
+            <article class="card exam-item" data-type="chapter" data-keywords="chuong ${ch.num} ${ch.title.toLowerCase()} ${ch.desc.toLowerCase()}">
+                <div>
+                    <div class="card-top">
+                        <span class="chap-badge">CHƯƠNG ${ch.num}</span>
+                        <span class="file-hint">${ch.file}</span>
+                    </div>
+                    <h3>${ch.title}</h3>
+                    <p>${ch.desc}</p>
+                </div>
+                <div>
+                    <div class="card-meta">
+                        <span>📖 Ôn tập chuyên đề</span>
+                        <span>✅ Chấm điểm tự động</span>
+                    </div>
+                    <a href="${ch.file}" class="card-btn">✏️ Làm bài Chương ${ch.num}</a>
+                </div>
+            </article>
+        `).join('');
+    }
+
+    let currentFilter = 'all';
+
+    function filterItems(type, btnEl) {
+        currentFilter = type;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btnEl.classList.add('active');
+        applyFilters();
+    }
+
+    function searchItems() {
+        applyFilters();
+    }
+
+    function applyFilters() {
+        const query = document.getElementById('search-input').value.trim().toLowerCase();
+        const items = document.querySelectorAll('.exam-item');
+
+        let visibleExams = 0;
+        let visibleChapters = 0;
+
+        items.forEach(item => {
+            const itemType = item.getAttribute('data-type');
+            const keywords = item.getAttribute('data-keywords') + ' ' + item.textContent.toLowerCase();
+            
+            const matchType = (currentFilter === 'all') || (currentFilter === itemType);
+            const matchSearch = !query || keywords.includes(query);
+
+            if (matchType && matchSearch) {
+                item.style.display = 'flex';
+                if (itemType === 'exam') visibleExams++;
+                if (itemType === 'chapter') visibleChapters++;
+            } else {
+                item.style.display = 'none';
+            }
+        });
+
+        document.getElementById('section-exams').style.display = visibleExams > 0 ? 'block' : 'none';
+        document.getElementById('section-chapters').style.display = visibleChapters > 0 ? 'block' : 'none';
+    }
+
+    renderChapters();
+</script>
+
+</body>
+</html>

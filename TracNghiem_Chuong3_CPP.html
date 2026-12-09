@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài kiểm tra trắc nghiệm - Chương 3: Hàm & Kỹ thuật Đệ quy</title>
+  <style>
+    :root {
+      --primary: #7c3aed;
+      --primary-dark: #6d28d9;
+      --success: #059669;
+      --danger: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .container { max-width: 860px; margin: 0 auto; padding: 20px 16px 40px; }
+    header {
+      background: linear-gradient(135deg, #6d28d9, #8b5cf6);
+      color: white;
+      padding: 28px 20px;
+      text-align: center;
+      border-radius: 0 0 16px 16px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 12px rgba(109, 40, 217, 0.25);
+    }
+    header h1 { font-size: 1.55rem; font-weight: 700; margin-bottom: 6px; }
+    header p { opacity: 0.92; font-size: 0.95rem; }
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .hidden { display: none !important; }
+
+    #start-screen label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.95rem; }
+    #start-screen input {
+      width: 100%; padding: 11px 14px; border: 1.5px solid var(--border);
+      border-radius: 8px; font-size: 1rem; margin-bottom: 16px; transition: border-color 0.2s;
+    }
+    #start-screen input:focus {
+      outline: none; border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.15);
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 22px; border: none; border-radius: 8px; font-size: 1rem;
+      font-weight: 600; cursor: pointer; transition: all 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-success { background: var(--success); color: white; }
+    .btn-success:hover { background: #047857; }
+    .btn-outline { background: white; color: var(--primary); border: 1.5px solid var(--primary); }
+    .btn-outline:hover { background: #f5f3ff; }
+    .btn-block { width: 100%; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .quiz-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; margin-bottom: 18px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    }
+    .student-info { font-size: 0.92rem; color: #475569; }
+    .student-info strong { color: var(--text); }
+    .progress-wrap { flex: 1; min-width: 180px; max-width: 280px; }
+    .progress-bar { height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+    .progress-fill {
+      height: 100%; background: linear-gradient(90deg, #a78bfa, #7c3aed);
+      border-radius: 99px; transition: width 0.3s ease; width: 0%;
+    }
+    .progress-text { font-size: 0.82rem; color: #64748b; margin-top: 4px; text-align: right; }
+
+    .question-num {
+      display: inline-block; background: #ede9fe; color: #5b21b6;
+      font-weight: 700; font-size: 0.85rem; padding: 3px 10px; border-radius: 6px; margin-bottom: 10px;
+    }
+    .question-text { font-size: 1.08rem; font-weight: 600; margin-bottom: 16px; line-height: 1.55; }
+    .options { display: flex; flex-direction: column; gap: 10px; }
+    .option {
+      display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px;
+      border: 1.5px solid var(--border); border-radius: 10px; cursor: pointer;
+      transition: all 0.15s; background: #fafafa;
+    }
+    .option:hover { border-color: #c4b5fd; background: #f5f3ff; }
+    .option.selected { border-color: var(--primary); background: #f5f3ff; }
+    .option input { margin-top: 3px; accent-color: var(--primary); width: 18px; height: 18px; flex-shrink: 0; }
+    .option-label { flex: 1; font-size: 0.98rem; }
+    .option-letter { font-weight: 700; color: var(--primary); margin-right: 6px; }
+
+    .nav-btns { display: flex; justify-content: space-between; gap: 12px; margin-top: 22px; flex-wrap: wrap; }
+    .question-nav {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .q-dot {
+      width: 34px; height: 34px; border-radius: 8px; border: 1.5px solid var(--border);
+      background: white; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; transition: all 0.15s;
+    }
+    .q-dot:hover { border-color: #c4b5fd; }
+    .q-dot.current { background: var(--primary); color: white; border-color: var(--primary); }
+    .q-dot.answered { background: #ede9fe; border-color: #c4b5fd; color: #5b21b6; }
+
+    .score-box {
+      text-align: center; padding: 28px 16px;
+      background: linear-gradient(135deg, #ecfdf5, #d1fae5); border-radius: 12px; margin-bottom: 24px;
+    }
+    .score-box .score-num { font-size: 3rem; font-weight: 800; color: var(--success); line-height: 1.1; }
+    .score-box .score-label { font-size: 1.05rem; color: #065f46; margin-top: 4px; }
+    .result-table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    .result-table th, .result-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    .result-table th { background: #f8fafc; font-weight: 600; color: #475569; }
+    .result-table tr:hover td { background: #f8fafc; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 0.78rem; font-weight: 600; }
+    .badge-ok { background: #d1fae5; color: #065f46; }
+    .badge-err { background: #fee2e2; color: #991b1b; }
+    .badge-skip { background: #f1f5f9; color: #64748b; }
+
+    .teacher-bar {
+      background: #fef3c7; border: 1px solid #fcd34d; border-radius: 10px;
+      padding: 14px 16px; margin-bottom: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+    }
+    .teacher-bar input {
+      padding: 8px 12px; border: 1.5px solid #fbbf24; border-radius: 6px; font-size: 0.95rem; width: 160px;
+    }
+    .answer-reveal {
+      margin-top: 10px; padding: 10px 12px; background: #ecfdf5;
+      border-left: 4px solid var(--success); border-radius: 0 8px 8px 0; font-size: 0.92rem;
+    }
+    .answer-reveal.hidden-ans { display: none; }
+
+    footer { text-align: center; margin-top: 32px; font-size: 0.82rem; color: #94a3b8; }
+    @media (max-width: 560px) {
+      header h1 { font-size: 1.25rem; }
+      .card { padding: 16px; }
+      .q-dot { width: 30px; height: 30px; font-size: 0.78rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Bài kiểm tra trắc nghiệm</h1>
+    <p>Chương 3: Hàm &amp; Kỹ thuật Đệ quy trong C++</p>
+	<div class="header-controls">
+    <!-- Thêm nút Quay về Trang chủ tại đây -->
+    <a href="Tracnghiem_CPP.html" 
+       onclick="return confirm('Bạn có chắc muốn quay về Trang chủ? Tiến trình làm bài hiện tại sẽ không được lưu.');"
+       style="background-color: rgba(255, 255, 255, 0.18); color: #ffffff; text-decoration: none; padding: 0.5rem 0.9rem; border-radius: 6px; font-weight: 600; font-size: 0.875rem; border: 1px solid rgba(255, 255, 255, 0.3); display: inline-flex; align-items: center; gap: 0.4rem; transition: background 0.2s;"
+       onmouseover="this.style.backgroundColor='rgba(255, 255, 255, 0.28)'"
+       onmouseout="this.style.backgroundColor='rgba(255, 255, 255, 0.18)'">
+        🏠 Trang chủ
+    </a>
+
+    <!-- Các nút có sẵn bên dưới giữ nguyên -->
+    <span class="badge-info" id="timer-display" style="display:none;">⏱ 60:00</span>
+    <button class="btn btn-teacher" id="btn-toggle-teacher" onclick="handleTeacherToggle()">
+        🔒 Chế độ Giáo viên (Ẩn/Hiện Đáp án)
+    </button>
+</div>
+  </header>
+
+  <div class="container">
+    <div id="start-screen" class="card">
+      <h2 style="margin-bottom: 8px; font-size: 1.25rem;">Thông tin sinh viên</h2>
+      <p style="color:#64748b; margin-bottom: 20px; font-size: 0.95rem;">
+        Vui lòng nhập đầy đủ thông tin để bắt đầu làm bài. Bài thi gồm <strong>50 câu</strong> trắc nghiệm (A, B, C, D).
+      </p>
+      <label for="hoten">Họ và tên</label>
+      <input type="text" id="hoten" placeholder="Ví dụ: Nguyễn Văn A" autocomplete="name" />
+      <label for="masv">Mã sinh viên</label>
+      <input type="text" id="masv" placeholder="Ví dụ: 22123456" autocomplete="off" />
+      <button class="btn btn-primary btn-block" onclick="startQuiz()">Bắt đầu làm bài</button>
+      <p style="margin-top: 16px; font-size: 0.85rem; color: #94a3b8; text-align: center;">
+        Thời gian làm bài không giới hạn. Nộp bài khi hoàn thành.
+      </p>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+      <div class="quiz-header card" style="padding: 16px 20px;">
+        <div class="student-info">
+          <div><strong id="display-name">—</strong></div>
+          <div>MSSV: <strong id="display-id">—</strong></div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+          <div class="progress-text" id="progress-text">0 / 50</div>
+        </div>
+      </div>
+
+      <div class="teacher-bar">
+        <span style="font-weight:600; color:#92400e;">🔒 Chế độ Giáo viên:</span>
+        <input type="password" id="gv-pass" placeholder="Nhập mật khẩu GV" />
+        <button class="btn btn-outline" style="padding:8px 14px; font-size:0.9rem;" onclick="unlockTeacher()">Mở khóa đáp án</button>
+        <span id="gv-status" style="font-size:0.9rem; color:#92400e;"></span>
+      </div>
+
+      <div class="card" id="question-card">
+        <div class="question-num" id="q-num">Câu 1 / 50</div>
+        <div class="question-text" id="q-text"></div>
+        <div class="options" id="q-options"></div>
+        <div class="answer-reveal hidden-ans" id="answer-reveal"></div>
+        <div class="nav-btns">
+          <button class="btn btn-outline" id="btn-prev" onclick="prevQuestion()">← Câu trước</button>
+          <button class="btn btn-primary" id="btn-next" onclick="nextQuestion()">Câu sau →</button>
+        </div>
+        <div class="question-nav" id="q-nav"></div>
+        <div style="margin-top: 20px; text-align: center;">
+          <button class="btn btn-success" onclick="submitQuiz()" style="min-width: 200px;">Nộp bài</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="result-screen" class="hidden">
+      <div class="score-box">
+        <div class="score-num" id="final-score">0</div>
+        <div class="score-label">/ 50 điểm</div>
+        <p style="margin-top:12px; color:#047857; font-weight:600;" id="score-msg"></p>
+        <p style="margin-top:6px; font-size:0.92rem; color:#475569;" id="result-info"></p>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:14px;">Chi tiết từng câu</h3>
+        <div style="overflow-x:auto;">
+          <table class="result-table">
+            <thead>
+              <tr><th>Câu</th><th>Đáp án bạn chọn</th><th>Đáp án đúng</th><th>Kết quả</th></tr>
+            </thead>
+            <tbody id="result-body"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:20px; display:flex; gap:12px; flex-wrap:wrap;">
+          <button class="btn btn-outline" onclick="location.reload()">Làm lại bài mới</button>
+          <button class="btn btn-primary" onclick="window.print()">In kết quả</button>
+        </div>
+      </div>
+    </div>
+
+    <footer>Ngân hàng câu hỏi Chương 3 – Hàm &amp; Kỹ thuật Đệ quy · Lập trình C++</footer>
+  </div>
+
+  <script>
+    const questions = [
+      // ===== KHÁI NIỆM HÀM =====
+      {
+        id: 1,
+        text: "Hàm (function) trong C++ là gì?",
+        options: [
+          "Một biến toàn cục",
+          "Một khối lệnh được đặt tên, có thể nhận tham số và trả về giá trị, được gọi nhiều lần",
+          "Một vòng lặp đặc biệt",
+          "Một kiểu dữ liệu mới"
+        ],
+        answer: 1,
+        explain: "Hàm là đơn vị mã nguồn độc lập, giúp chia nhỏ chương trình, tái sử dụng và dễ bảo trì."
+      },
+      {
+        id: 2,
+        text: "Thành phần nào sau đây KHÔNG bắt buộc phải có trong định nghĩa hàm?",
+        options: [
+          "Kiểu trả về",
+          "Tên hàm",
+          "Danh sách tham số (có thể rỗng)",
+          "Từ khóa inline"
+        ],
+        answer: 3,
+        explain: "inline là tùy chọn. Mọi hàm đều cần kiểu trả về, tên và cặp ngoặc tham số (có thể trống)."
+      },
+      {
+        id: 3,
+        text: "Hàm main() trong C++ có đặc điểm gì?",
+        options: [
+          "Có thể không có",
+          "Là điểm bắt đầu thực thi chương trình, thường trả về int",
+          "Chỉ được viết ở cuối file",
+          "Không được nhận tham số"
+        ],
+        answer: 1,
+        explain: "main() là hàm đặc biệt – điểm khởi đầu của chương trình. Trả về 0 nghĩa là kết thúc thành công."
+      },
+      {
+        id: 4,
+        text: "Prototype (khai báo nguyên mẫu) của hàm dùng để làm gì?",
+        options: [
+          "Thực thi hàm ngay lập tức",
+          "Thông báo cho compiler về tên, kiểu trả về và tham số của hàm trước khi định nghĩa",
+          "Xóa hàm khỏi bộ nhớ",
+          "Chỉ dùng cho hàm đệ quy"
+        ],
+        answer: 1,
+        explain: "Prototype cho phép gọi hàm trước khi định nghĩa đầy đủ (thường đặt ở đầu file hoặc header)."
+      },
+      {
+        id: 5,
+        text: "Đâu là prototype đúng của hàm tính tổng hai số nguyên?",
+        options: [
+          "int tong(int a, int b);",
+          "tong(int a, int b)",
+          "int tong(a, b);",
+          "void tong(int, int)"
+        ],
+        answer: 0,
+        explain: "Cú pháp prototype: kiểu_trả_về tên_hàm(kiểu_tham_số ...); kết thúc bằng dấu chấm phẩy."
+      },
+
+      // ===== THAM SỐ & ĐỐI SỐ =====
+      {
+        id: 6,
+        text: "Sự khác nhau giữa Parameter (tham số) và Argument (đối số) là:",
+        options: [
+          "Không có khác biệt",
+          "Parameter là biến trong định nghĩa hàm, Argument là giá trị truyền vào khi gọi hàm",
+          "Argument là biến trong định nghĩa hàm, Parameter là giá trị truyền vào",
+          "Parameter chỉ dùng cho đệ quy"
+        ],
+        answer: 1,
+        explain: "Parameter = biến hình thức trong định nghĩa; Argument = giá trị thực tế truyền vào khi gọi."
+      },
+      {
+        id: 7,
+        text: "Truyền tham số theo giá trị (Pass by Value) có đặc điểm gì?",
+        options: [
+          "Hàm nhận bản sao của biến, thay đổi trong hàm không ảnh hưởng biến gốc",
+          "Hàm nhận địa chỉ biến, thay đổi sẽ ảnh hưởng biến gốc",
+          "Chỉ dùng được với kiểu int",
+          "Tự động dùng con trỏ"
+        ],
+        answer: 0,
+        explain: "Pass by value tạo bản sao độc lập → an toàn nhưng tốn bộ nhớ/sao chép với dữ liệu lớn."
+      },
+      {
+        id: 8,
+        text: "Truyền tham số theo tham chiếu (Pass by Reference) được viết như thế nào?",
+        options: [
+          "void f(int x)",
+          "void f(int &x)",
+          "void f(int *x)",
+          "void f(int &&x)"
+        ],
+        answer: 1,
+        explain: "Dấu & sau kiểu dữ liệu khai báo tham chiếu. Thay đổi x trong hàm sẽ thay đổi biến gốc."
+      },
+      {
+        id: 9,
+        text: "Khi nào nên dùng Pass by Reference?",
+        options: [
+          "Khi muốn hàm thay đổi giá trị biến gốc hoặc tránh sao chép dữ liệu lớn",
+          "Khi muốn bảo vệ biến gốc không bị thay đổi",
+          "Chỉ khi làm việc với số nguyên",
+          "Không bao giờ nên dùng"
+        ],
+        answer: 0,
+        explain: "Pass by reference hữu ích để trả về nhiều kết quả hoặc tối ưu hiệu năng với object lớn."
+      },
+      {
+        id: 10,
+        text: "Kết quả của đoạn mã sau là gì?\nvoid tang(int x) { x = x + 1; }\nint main() {\n  int a = 5;\n  tang(a);\n  cout << a;\n}",
+        options: [
+          "6",
+          "5",
+          "0",
+          "Lỗi biên dịch"
+        ],
+        answer: 1,
+        explain: "Pass by value → a không bị thay đổi, vẫn in 5."
+      },
+      {
+        id: 11,
+        text: "Kết quả của đoạn mã sau là gì?\nvoid tang(int &x) { x = x + 1; }\nint main() {\n  int a = 5;\n  tang(a);\n  cout << a;\n}",
+        options: [
+          "5",
+          "6",
+          "0",
+          "Lỗi biên dịch"
+        ],
+        answer: 1,
+        explain: "Pass by reference → a bị tăng thành 6."
+      },
+
+      // ===== GIÁ TRỊ MẶC ĐỊNH & OVERLOADING =====
+      {
+        id: 12,
+        text: "Tham số mặc định (default argument) phải được đặt ở vị trí nào?",
+        options: [
+          "Ở bất kỳ vị trí nào",
+          "Phải nằm ở bên phải (cuối danh sách tham số)",
+          "Phải nằm ở bên trái (đầu danh sách)",
+          "Chỉ được dùng với hàm void"
+        ],
+        answer: 1,
+        explain: "Các tham số có giá trị mặc định phải đặt từ phải sang trái, không được ngắt quãng."
+      },
+      {
+        id: 13,
+        text: "Function Overloading (nạp chồng hàm) nghĩa là:",
+        options: [
+          "Một hàm gọi chính nó",
+          "Nhiều hàm cùng tên nhưng khác nhau về số lượng hoặc kiểu tham số",
+          "Hàm có nhiều giá trị trả về",
+          "Hàm được định nghĩa trong class"
+        ],
+        answer: 1,
+        explain: "Overloading cho phép dùng cùng tên hàm với các chữ ký (signature) khác nhau."
+      },
+      {
+        id: 14,
+        text: "Hai hàm nào sau đây KHÔNG được xem là overloading hợp lệ?",
+        options: [
+          "int f(int x) và int f(double x)",
+          "int f(int x) và int f(int x, int y)",
+          "int f(int x) và double f(int x)",
+          "void f(int x) và void f(int x, int y = 0)"
+        ],
+        answer: 2,
+        explain: "Chỉ khác kiểu trả về thì không đủ để overload. Compiler phân biệt qua tham số, không qua kiểu trả về."
+      },
+      {
+        id: 15,
+        text: "Hàm inline có đặc điểm gì?",
+        options: [
+          "Luôn được biên dịch thành hàm độc lập",
+          "Gợi ý compiler chèn trực tiếp mã hàm vào chỗ gọi (tránh overhead lời gọi)",
+          "Chỉ dùng được với đệ quy",
+          "Bắt buộc phải có từ khóa virtual"
+        ],
+        answer: 1,
+        explain: "inline là gợi ý tối ưu. Compiler có thể bỏ qua nếu hàm quá phức tạp hoặc đệ quy."
+      },
+
+      // ===== GIÁ TRỊ TRẢ VỀ =====
+      {
+        id: 16,
+        text: "Hàm có kiểu trả về void nghĩa là:",
+        options: [
+          "Hàm trả về số 0",
+          "Hàm không trả về giá trị nào",
+          "Hàm trả về con trỏ null",
+          "Hàm chỉ dùng cho đệ quy"
+        ],
+        answer: 1,
+        explain: "void = không trả về giá trị. Không dùng được trong biểu thức gán."
+      },
+      {
+        id: 17,
+        text: "Một hàm kiểu int nếu không có lệnh return thì:",
+        options: [
+          "Tự động trả về 0",
+          "Hành vi không xác định (undefined behavior)",
+          "Báo lỗi biên dịch bắt buộc",
+          "Trả về giá trị của biến cuối cùng"
+        ],
+        answer: 1,
+        explain: "Thiếu return trong hàm non-void là undefined behavior. Nên luôn có return rõ ràng."
+      },
+      {
+        id: 18,
+        text: "Có thể trả về nhiều giá trị từ một hàm bằng cách nào phổ biến nhất?",
+        options: [
+          "Dùng nhiều lệnh return",
+          "Dùng tham số tham chiếu (reference) hoặc con trỏ, hoặc trả về struct/tuple",
+          "Dùng từ khóa multiple",
+          "Không thể trả về nhiều giá trị"
+        ],
+        answer: 1,
+        explain: "Cách phổ biến: tham số & / con trỏ, hoặc trả về struct, pair, tuple."
+      },
+
+      // ===== PHẠM VI BIẾN =====
+      {
+        id: 19,
+        text: "Biến cục bộ (local variable) được khai báo ở đâu?",
+        options: [
+          "Ngoài mọi hàm",
+          "Bên trong thân hàm hoặc khối lệnh",
+          "Trong file header",
+          "Chỉ trong hàm main"
+        ],
+        answer: 1,
+        explain: "Biến local chỉ tồn tại và có hiệu lực trong phạm vi khối/hàm nơi nó được khai báo."
+      },
+      {
+        id: 20,
+        text: "Biến toàn cục (global variable) có đặc điểm gì?",
+        options: [
+          "Chỉ dùng được trong hàm main",
+          "Có thể truy cập từ mọi hàm trong file (sau điểm khai báo)",
+          "Tự động bị xóa sau mỗi lần gọi hàm",
+          "Bắt buộc phải là const"
+        ],
+        answer: 1,
+        explain: "Global tồn tại suốt chương trình và có thể được dùng bởi nhiều hàm (cần cẩn thận)."
+      },
+      {
+        id: 21,
+        text: "Nếu biến local và biến global cùng tên, bên trong hàm sẽ dùng biến nào?",
+        options: [
+          "Biến global",
+          "Biến local (che khuất biến global)",
+          "Báo lỗi biên dịch",
+          "Tùy trình biên dịch"
+        ],
+        answer: 1,
+        explain: "Biến local sẽ shadow (che) biến global cùng tên trong phạm vi của nó."
+      },
+
+      // ===== ĐỆ QUY CƠ BẢN =====
+      {
+        id: 22,
+        text: "Đệ quy (Recursion) là gì?",
+        options: [
+          "Hàm gọi một hàm khác",
+          "Hàm gọi lại chính nó (trực tiếp hoặc gián tiếp)",
+          "Vòng lặp for đặc biệt",
+          "Kỹ thuật tối ưu trình biên dịch"
+        ],
+        answer: 1,
+        explain: "Đệ quy là kỹ thuật hàm tự gọi lại chính nó để giải quyết bài toán nhỏ hơn."
+      },
+      {
+        id: 23,
+        text: "Một hàm đệ quy đúng đắn bắt buộc phải có:",
+        options: [
+          "Ít nhất một vòng for",
+          "Điều kiện dừng (base case) và lời gọi đệ quy (recursive case)",
+          "Từ khóa recursive",
+          "Tham số tham chiếu"
+        ],
+        answer: 1,
+        explain: "Thiếu base case → đệ quy vô hạn → stack overflow."
+      },
+      {
+        id: 24,
+        text: "Base case trong đệ quy có vai trò gì?",
+        options: [
+          "Làm cho hàm chạy nhanh hơn",
+          "Điều kiện dừng, không còn gọi đệ quy nữa",
+          "Khởi tạo biến toàn cục",
+          "Chỉ dùng cho Fibonacci"
+        ],
+        answer: 1,
+        explain: "Base case là điểm dừng, trả về kết quả trực tiếp mà không gọi tiếp."
+      },
+      {
+        id: 25,
+        text: "Hàm đệ quy tính giai thừa n! thường có base case là:",
+        options: [
+          "if (n == 1) return 0;",
+          "if (n == 0 || n == 1) return 1;",
+          "if (n < 0) return n;",
+          "if (n > 1) return 1;"
+        ],
+        answer: 1,
+        explain: "0! = 1 và 1! = 1 là hai base case chuẩn của giai thừa."
+      },
+      {
+        id: 26,
+        text: "Đoạn mã sau tính gì?\nint f(int n) {\n  if (n <= 1) return n;\n  return f(n-1) + f(n-2);\n}",
+        options: [
+          "Giai thừa n!",
+          "Số Fibonacci thứ n",
+          "Tổng từ 1 đến n",
+          "Lũy thừa 2^n"
+        ],
+        answer: 1,
+        explain: "Đây là định nghĩa đệ quy cổ điển của dãy Fibonacci."
+      },
+      {
+        id: 27,
+        text: "Nguy cơ lớn nhất khi viết hàm đệ quy sai (thiếu base case) là:",
+        options: [
+          "Lỗi cú pháp",
+          "Stack Overflow (tràn ngăn xếp)",
+          "Chương trình chạy chậm hơn 2 lần",
+          "Biến bị xóa nhầm"
+        ],
+        answer: 1,
+        explain: "Mỗi lần gọi đệ quy đẩy frame lên call stack. Vô hạn lần gọi → tràn stack."
+      },
+      {
+        id: 28,
+        text: "So với vòng lặp, đệ quy thường:",
+        options: [
+          "Luôn nhanh hơn và tốn ít bộ nhớ hơn",
+          "Dễ viết với bài toán tự tựa (self-similar) nhưng tốn stack và có thể chậm hơn",
+          "Không bao giờ dùng được với số lớn",
+          "Bắt buộc phải dùng con trỏ"
+        ],
+        answer: 1,
+        explain: "Đệ quy rất tự nhiên với bài toán chia để trị, nhưng cần chú ý hiệu năng và độ sâu."
+      },
+
+      // ===== ĐỆ QUY NÂNG CAO & VÍ DỤ =====
+      {
+        id: 29,
+        text: "Hàm đệ quy tính tổng S = 1 + 2 + ... + n có dạng nào đúng?",
+        options: [
+          "int sum(int n) { return n + sum(n); }",
+          "int sum(int n) { if (n == 0) return 0; return n + sum(n-1); }",
+          "int sum(int n) { return sum(n-1); }",
+          "int sum(int n) { if (n == 1) return 0; return n + sum(n+1); }"
+        ],
+        answer: 1,
+        explain: "Base case n==0 trả về 0, sau đó cộng dồn n + sum(n-1)."
+      },
+      {
+        id: 30,
+        text: "Đệ quy đuôi (Tail Recursion) là gì?",
+        options: [
+          "Đệ quy có nhiều base case",
+          "Lời gọi đệ quy là thao tác cuối cùng của hàm (không còn tính toán sau lời gọi)",
+          "Đệ quy chỉ dùng với void",
+          "Đệ quy không có tham số"
+        ],
+        answer: 1,
+        explain: "Tail recursion có thể được tối ưu thành vòng lặp bởi compiler (tail call optimization)."
+      },
+      {
+        id: 31,
+        text: "Hàm đệ quy tính ước chung lớn nhất (UCLN / GCD) theo Euclid thường viết:",
+        options: [
+          "int gcd(int a, int b) { if (b == 0) return a; return gcd(b, a % b); }",
+          "int gcd(int a, int b) { return a + b; }",
+          "int gcd(int a, int b) { if (a == 0) return b; return gcd(a, b); }",
+          "int gcd(int a, int b) { return a * b; }"
+        ],
+        answer: 0,
+        explain: "Thuật toán Euclid: gcd(a, b) = gcd(b, a % b), dừng khi b == 0."
+      },
+      {
+        id: 32,
+        text: "Khi gọi hàm đệ quy Fibonacci đơn giản f(40), vấn đề chính là:",
+        options: [
+          "Lỗi cú pháp",
+          "Số lần gọi đệ quy tăng theo cấp số nhân (trùng lặp tính toán rất lớn)",
+          "Không có base case",
+          "Tràn kiểu int ngay lập tức"
+        ],
+        answer: 1,
+        explain: "Fibonacci đệ quy naïve có độ phức tạp O(φ^n), rất chậm với n lớn do tính lại nhiều lần."
+      },
+      {
+        id: 33,
+        text: "Để tối ưu Fibonacci đệ quy, hướng tiếp cận phổ biến là:",
+        options: [
+          "Dùng thêm vòng for bên trong",
+          "Dùng memoization (ghi nhớ kết quả đã tính) hoặc chuyển sang công thức lặp",
+          "Xóa base case",
+          "Đổi tên hàm"
+        ],
+        answer: 1,
+        explain: "Memoization hoặc quy hoạch động / vòng lặp giúp giảm độ phức tạp xuống O(n)."
+      },
+      {
+        id: 34,
+        text: "Hàm đệ quy có thể gọi gián tiếp không? (A gọi B, B gọi A)",
+        options: [
+          "Không, chỉ được gọi trực tiếp",
+          "Có, gọi là đệ quy gián tiếp (indirect recursion)",
+          "Chỉ được khi dùng con trỏ hàm",
+          "Chỉ trong C++11 trở lên"
+        ],
+        answer: 1,
+        explain: "Đệ quy gián tiếp hoàn toàn hợp lệ và đôi khi rất hữu ích."
+      },
+      {
+        id: 35,
+        text: "Trong quá trình thực thi hàm đệ quy, thông tin mỗi lần gọi được lưu ở đâu?",
+        options: [
+          "Heap",
+          "Call Stack (ngăn xếp lời gọi)",
+          "Thanh ghi CPU chuyên dụng",
+          "Biến toàn cục"
+        ],
+        answer: 1,
+        explain: "Mỗi lần gọi hàm tạo một stack frame chứa tham số, biến local và địa chỉ trả về."
+      },
+
+      // ===== CÂU HỎI TỔNG HỢP =====
+      {
+        id: 36,
+        text: "Đâu là lợi ích chính của việc chia chương trình thành nhiều hàm?",
+        options: [
+          "Làm chương trình chạy nhanh hơn gấp bội",
+          "Tái sử dụng code, dễ đọc, dễ kiểm thử và bảo trì",
+          "Giảm số lượng biến",
+          "Bắt buộc phải dùng đệ quy"
+        ],
+        answer: 1,
+        explain: "Modularization giúp code rõ ràng, tái sử dụng và dễ quản lý lỗi."
+      },
+      {
+        id: 37,
+        text: "Hàm có thể trả về một mảng trực tiếp không (theo cách thông thường)?",
+        options: [
+          "Có, viết return arr;",
+          "Không, thường trả về con trỏ hoặc dùng std::array / std::vector / tham chiếu",
+          "Chỉ khi mảng có kích thước < 10",
+          "Chỉ trong hàm main"
+        ],
+        answer: 1,
+        explain: "C++ không cho phép trả về mảng C-style trực tiếp. Nên dùng container hoặc con trỏ."
+      },
+      {
+        id: 38,
+        text: "Từ khóa nào dùng để báo hiệu hàm không thay đổi dữ liệu của object (trong class)?",
+        options: [
+          "static",
+          "const (đặt sau danh sách tham số)",
+          "inline",
+          "constexpr"
+        ],
+        answer: 1,
+        explain: "void print() const; cam kết không sửa đổi thành viên dữ liệu của object."
+      },
+      {
+        id: 39,
+        text: "Khi truyền mảng vào hàm, thực chất đang truyền:",
+        options: [
+          "Toàn bộ bản sao của mảng",
+          "Con trỏ tới phần tử đầu tiên của mảng (pass by pointer)",
+          "Tham chiếu tới mảng",
+          "Kích thước mảng"
+        ],
+        answer: 1,
+        explain: "Tên mảng chuyển thành con trỏ. Thay đổi phần tử trong hàm sẽ ảnh hưởng mảng gốc."
+      },
+      {
+        id: 40,
+        text: "Để hàm không thể thay đổi nội dung mảng được truyền vào, ta khai báo:",
+        options: [
+          "void f(int arr[])",
+          "void f(const int arr[]) hoặc void f(const int* arr)",
+          "void f(int &arr)",
+          "void f(static int arr[])"
+        ],
+        answer: 1,
+        explain: "const bảo vệ dữ liệu, hàm chỉ được đọc, không được ghi vào mảng."
+      },
+      {
+        id: 41,
+        text: "Hàm đệ quy in các số từ n xuống 1 có thể viết:",
+        options: [
+          "void print(int n) { if (n == 0) return; cout << n; print(n-1); }",
+          "void print(int n) { print(n-1); cout << n; }",
+          "void print(int n) { cout << n; }",
+          "void print(int n) { if (n > 0) print(n); }"
+        ],
+        answer: 0,
+        explain: "In n trước, rồi gọi đệ quy với n-1. Base case khi n==0 thì dừng."
+      },
+      {
+        id: 42,
+        text: "Điều nào sau đây là đúng về hàm static?",
+        options: [
+          "Hàm static chỉ có thể gọi được từ trong class",
+          "Hàm static ở file scope có liên kết nội (internal linkage), không thấy từ file khác",
+          "Hàm static luôn là inline",
+          "Hàm static không được phép đệ quy"
+        ],
+        answer: 1,
+        explain: "static với hàm ở phạm vi file giới hạn phạm vi chỉ trong file đó (internal linkage)."
+      },
+      {
+        id: 43,
+        text: "Trong C++, có thể định nghĩa hàm bên trong một hàm khác không (nested function)?",
+        options: [
+          "Có, hoàn toàn chuẩn",
+          "Không được hỗ trợ bởi chuẩn C++ (một số extension của GCC cho phép)",
+          "Chỉ được khi dùng lambda",
+          "Chỉ trong hàm main"
+        ],
+        answer: 1,
+        explain: "Chuẩn C++ không hỗ trợ nested function. Có thể dùng lambda từ C++11."
+      },
+      {
+        id: 44,
+        text: "Lời gọi hàm f(g(x), h(y)) thì thứ tự đánh giá g(x) và h(y) là:",
+        options: [
+          "Luôn g trước, h sau",
+          "Luôn h trước, g sau",
+          "Không được quy định bởi chuẩn (unspecified order)",
+          "Phụ thuộc vào kiểu trả về"
+        ],
+        answer: 2,
+        explain: "Thứ tự đánh giá đối số của hàm là unspecified. Không nên viết code phụ thuộc vào thứ tự này."
+      },
+      {
+        id: 45,
+        text: "Hàm nào sau đây là ví dụ đệ quy đuôi (tail recursive)?",
+        options: [
+          "int fact(int n) { if (n <= 1) return 1; return n * fact(n-1); }",
+          "int fact(int n, int acc = 1) { if (n <= 1) return acc; return fact(n-1, n*acc); }",
+          "int fib(int n) { if (n <= 1) return n; return fib(n-1) + fib(n-2); }",
+          "int sum(int n) { return n + sum(n-1); }"
+        ],
+        answer: 1,
+        explain: "Lời gọi đệ quy là thao tác cuối cùng, kết quả được tích lũy qua tham số acc."
+      },
+      {
+        id: 46,
+        text: "Khi nào nên ưu tiên dùng vòng lặp thay vì đệ quy?",
+        options: [
+          "Khi bài toán có cấu trúc đệ quy tự nhiên (cây, đồ thị, chia để trị)",
+          "Khi số lần lặp lớn và cần hiệu năng / tránh tràn stack",
+          "Khi muốn code ngắn nhất",
+          "Không bao giờ nên dùng vòng lặp"
+        ],
+        answer: 1,
+        explain: "Vòng lặp thường an toàn và hiệu quả hơn với bài toán đơn giản, độ sâu lớn."
+      },
+      {
+        id: 47,
+        text: "Đoạn mã sau có vấn đề gì?\nint f(int n) {\n  return f(n-1) * n;\n}",
+        options: [
+          "Không có vấn đề",
+          "Thiếu base case → đệ quy vô hạn",
+          "Sai kiểu trả về",
+          "Không được nhân với n"
+        ],
+        answer: 1,
+        explain: "Không có điều kiện dừng → sẽ gọi mãi đến khi tràn stack."
+      },
+      {
+        id: 48,
+        text: "Hàm có thể trả về tham chiếu không?",
+        options: [
+          "Không bao giờ được",
+          "Có, nhưng cần cẩn thận không trả về tham chiếu tới biến local",
+          "Chỉ được trả về tham chiếu tới biến global",
+          "Chỉ trong C++20"
+        ],
+        answer: 1,
+        explain: "Trả về reference hợp lệ, nhưng trả về reference tới biến local là lỗi nghiêm trọng (dangling reference)."
+      },
+      {
+        id: 49,
+        text: "Trong định nghĩa hàm, dấu ngoặc nhọn {} bao quanh thân hàm được gọi là:",
+        options: [
+          "Function signature",
+          "Function body (thân hàm)",
+          "Function prototype",
+          "Parameter list"
+        ],
+        answer: 1,
+        explain: "Phần nằm trong {} là thân hàm – nơi chứa các câu lệnh thực thi."
+      },
+      {
+        id: 50,
+        text: "Tóm tắt đúng nhất về mối quan hệ giữa hàm và đệ quy:",
+        options: [
+          "Mọi hàm đều phải là đệ quy",
+          "Đệ quy là một kỹ thuật triển khai hàm, trong đó hàm tự gọi lại chính nó với điều kiện dừng rõ ràng",
+          "Đệ quy chỉ dùng được với hàm void",
+          "Đệ quy thay thế hoàn toàn vòng lặp trong mọi trường hợp"
+        ],
+        answer: 1,
+        explain: "Đệ quy là kỹ thuật mạnh mẽ dựa trên hàm tự gọi, cần base case và thường dùng cho bài toán tự tựa."
+      }
+    ];
+
+    let current = 0;
+    let answers = new Array(questions.length).fill(null);
+    let teacherUnlocked = false;
+    const TEACHER_PASSWORD = "giaovien123";
+    let studentName = "", studentId = "";
+
+    function startQuiz() {
+      const name = document.getElementById("hoten").value.trim();
+      const id = document.getElementById("masv").value.trim();
+      if (!name) { alert("Vui lòng nhập Họ và tên."); document.getElementById("hoten").focus(); return; }
+      if (!id) { alert("Vui lòng nhập Mã sinh viên."); document.getElementById("masv").focus(); return; }
+      studentName = name; studentId = id;
+      document.getElementById("display-name").textContent = name;
+      document.getElementById("display-id").textContent = id;
+      document.getElementById("start-screen").classList.add("hidden");
+      document.getElementById("quiz-screen").classList.remove("hidden");
+      buildNav();
+      showQuestion(0);
+    }
+
+    function buildNav() {
+      const nav = document.getElementById("q-nav");
+      nav.innerHTML = "";
+      questions.forEach((_, i) => {
+        const btn = document.createElement("button");
+        btn.className = "q-dot";
+        btn.textContent = i + 1;
+        btn.onclick = () => showQuestion(i);
+        nav.appendChild(btn);
+      });
+    }
+
+    function updateNav() {
+      document.querySelectorAll(".q-dot").forEach((d, i) => {
+        d.classList.remove("current", "answered");
+        if (i === current) d.classList.add("current");
+        else if (answers[i] !== null) d.classList.add("answered");
+      });
+    }
+
+    function updateProgress() {
+      const done = answers.filter(a => a !== null).length;
+      document.getElementById("progress-fill").style.width = (done / questions.length * 100) + "%";
+      document.getElementById("progress-text").textContent = done + " / " + questions.length;
+    }
+
+    function showQuestion(index) {
+      current = index;
+      const q = questions[index];
+      document.getElementById("q-num").textContent = `Câu ${index + 1} / ${questions.length}`;
+      document.getElementById("q-text").textContent = q.text;
+
+      const opts = document.getElementById("q-options");
+      opts.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+      q.options.forEach((opt, i) => {
+        const div = document.createElement("label");
+        div.className = "option" + (answers[index] === i ? " selected" : "");
+        div.innerHTML = `<input type="radio" name="q${index}" value="${i}" ${answers[index] === i ? "checked" : ""} />
+          <span class="option-label"><span class="option-letter">${letters[i]}.</span> ${opt}</span>`;
+        div.querySelector("input").addEventListener("change", () => {
+          answers[index] = i;
+          document.querySelectorAll(".option").forEach(o => o.classList.remove("selected"));
+          div.classList.add("selected");
+          updateNav(); updateProgress();
+        });
+        opts.appendChild(div);
+      });
+
+      const reveal = document.getElementById("answer-reveal");
+      if (teacherUnlocked) {
+        reveal.classList.remove("hidden-ans");
+        reveal.innerHTML = `<strong>Đáp án đúng:</strong> ${letters[q.answer]}. ${q.options[q.answer]}<br><em>${q.explain}</em>`;
+      } else {
+        reveal.classList.add("hidden-ans");
+        reveal.innerHTML = "";
+      }
+
+      document.getElementById("btn-prev").disabled = index === 0;
+      document.getElementById("btn-next").textContent = index === questions.length - 1 ? "Câu cuối" : "Câu sau →";
+      updateNav(); updateProgress();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function prevQuestion() { if (current > 0) showQuestion(current - 1); }
+    function nextQuestion() { if (current < questions.length - 1) showQuestion(current + 1); }
+
+    function unlockTeacher() {
+      if (document.getElementById("gv-pass").value === TEACHER_PASSWORD) {
+        teacherUnlocked = true;
+        document.getElementById("gv-status").textContent = "✅ Đã mở khóa đáp án";
+        document.getElementById("gv-status").style.color = "#059669";
+        document.getElementById("gv-pass").value = "";
+        showQuestion(current);
+      } else {
+        document.getElementById("gv-status").textContent = "❌ Sai mật khẩu";
+        document.getElementById("gv-status").style.color = "#dc2626";
+      }
+    }
+
+    function submitQuiz() {
+      const unanswered = answers.filter(a => a === null).length;
+      if (unanswered > 0) {
+        if (!confirm(`Bạn còn ${unanswered} câu chưa trả lời. Bạn có chắc muốn nộp bài?`)) return;
+      } else if (!confirm("Bạn có chắc muốn nộp bài?")) return;
+
+      let correct = 0;
+      const letters = ["A", "B", "C", "D"];
+      const tbody = document.getElementById("result-body");
+      tbody.innerHTML = "";
+
+      questions.forEach((q, i) => {
+        const userAns = answers[i];
+        const isCorrect = userAns === q.answer;
+        if (isCorrect) correct++;
+        const userText = userAns === null ? "—" : letters[userAns] + ". " + q.options[userAns].substring(0, 45) + (q.options[userAns].length > 45 ? "…" : "");
+        const correctText = letters[q.answer] + ". " + q.options[q.answer].substring(0, 45) + (q.options[q.answer].length > 45 ? "…" : "");
+        let badge = userAns === null ? '<span class="badge badge-skip">Chưa làm</span>' :
+                    isCorrect ? '<span class="badge badge-ok">Đúng</span>' : '<span class="badge badge-err">Sai</span>';
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td><strong>${i+1}</strong></td><td>${userText}</td><td>${correctText}</td><td>${badge}</td>`;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("final-score").textContent = correct;
+      const pct = Math.round((correct / questions.length) * 100);
+      let msg = pct >= 90 ? "Xuất sắc! 🎉" : pct >= 70 ? "Khá tốt!" : pct >= 50 ? "Đạt yêu cầu." : "Cần cố gắng thêm.";
+      document.getElementById("score-msg").textContent = msg;
+      document.getElementById("result-info").textContent = `Sinh viên: ${studentName} · MSSV: ${studentId} · Số câu đúng: ${correct}/${questions.length} (${pct}%)`;
+      document.getElementById("quiz-screen").classList.add("hidden");
+      document.getElementById("result-screen").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("masv").addEventListener("keydown", e => { if (e.key === "Enter") startQuiz(); });
+    document.getElementById("hoten").addEventListener("keydown", e => { if (e.key === "Enter") document.getElementById("masv").focus(); });
+  </script>
+</body>
+</html>

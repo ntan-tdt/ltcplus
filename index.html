@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cổng Bài Giảng Tương Tác — Lập Trình C++</title>
+    <style>
+        :root {
+            --primary: #0f172a;
+            --primary-mid: #1e3a8a;
+            --accent: #2563eb;
+            --accent-hover: #1d4ed8;
+            --teal: #0f766e;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Hero Header */
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-mid) 55%, var(--accent) 100%);
+            color: #ffffff;
+            padding: 2.75rem 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 16px rgba(15, 23, 42, 0.2);
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            padding: 0.35rem 1rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.85rem;
+            letter-spacing: 0.4px;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.3px;
+        }
+
+        header p {
+            font-size: 1rem;
+            opacity: 0.92;
+            max-width: 740px;
+            margin: 0 auto;
+        }
+
+        /* Main Container */
+        main {
+            max-width: 1200px;
+            width: 100%;
+            margin: 2rem auto;
+            padding: 0 1.25rem;
+            flex: 1;
+        }
+
+        /* Toolbar */
+        .toolbar {
+            background: var(--card);
+            padding: 1rem 1.25rem;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 0.5rem 1rem;
+            border: 1.5px solid var(--border);
+            background: #f8fafc;
+            color: var(--text);
+            border-radius: 7px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .tab-btn.active {
+            background: var(--primary-mid);
+            color: #ffffff;
+            border-color: var(--primary-mid);
+        }
+
+        .search-box {
+            position: relative;
+            min-width: 260px;
+            flex: 1;
+            max-width: 350px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.55rem 1rem 0.55rem 2.2rem;
+            border: 1.5px solid var(--border);
+            border-radius: 7px;
+            font-size: 0.9rem;
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .search-box::before {
+            content: "🔍";
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.85rem;
+        }
+
+        /* Section Header */
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .section-header h2 {
+            font-size: 1.25rem;
+            color: var(--primary-mid);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-count {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--muted);
+            background: #e2e8f0;
+            padding: 0.2rem 0.7rem;
+            border-radius: 999px;
+        }
+
+        /* Cards Grid */
+        .lectures-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+            gap: 1.25rem;
+        }
+
+        @media (max-width: 420px) {
+            .lectures-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(15, 23, 42, 0.1);
+            border-color: var(--accent);
+        }
+
+        .card.phase-mid {
+            border-top: 4px solid var(--accent);
+        }
+
+        .card.phase-oop {
+            border-top: 4px solid var(--teal);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.85rem;
+            flex-wrap: wrap;
+        }
+
+        .chap-badge {
+            background: #eff6ff;
+            color: var(--accent);
+            border: 1px solid #bfdbfe;
+            padding: 0.25rem 0.7rem;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.82rem;
+        }
+
+        .card.phase-oop .chap-badge {
+            background: #f0fdfa;
+            color: var(--teal);
+            border-color: #99f6e4;
+        }
+
+        .file-hint {
+            font-family: 'Consolas', monospace;
+            font-size: 0.74rem;
+            color: var(--muted);
+            background: #f8fafc;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .card h3 {
+            font-size: 1.08rem;
+            color: #0f172a;
+            margin-bottom: 0.5rem;
+        }
+
+        .card p {
+            font-size: 0.9rem;
+            color: #475569;
+            margin-bottom: 1.2rem;
+            flex: 1;
+        }
+
+        .card-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            width: 100%;
+            padding: 0.7rem 1rem;
+            background: var(--accent);
+            color: #ffffff;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.92rem;
+            transition: background 0.2s;
+        }
+
+        .card-btn:hover {
+            background: var(--accent-hover);
+        }
+
+        .card.phase-oop .card-btn {
+            background: var(--teal);
+        }
+
+        .card.phase-oop .card-btn:hover {
+            background: #115e59;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--primary);
+            color: #94a3b8;
+            text-align: center;
+            padding: 1.5rem 1rem;
+            font-size: 0.85rem;
+            margin-top: 2rem;
+        }
+
+        footer strong {
+            color: #e2e8f0;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="hero-badge">📘 HỌC PHẦN LẬP TRÌNH C++</div>
+    <h1>CỔNG BÀI GIẢNG TƯƠNG TÁC — LẬP TRÌNH C++</h1>
+    <p>Hệ thống bài giảng điện tử HTML từ Chương 01 đến Chương 09 phục vụ giảng dạy trên lớp và tự học của sinh viên</p>
+</header>
+
+<main>
+    <!-- Thanh lọc & tìm kiếm -->
+    <div class="toolbar">
+        <div class="filter-tabs">
+            <button class="tab-btn active" onclick="filterLectures('all', this)">Tất cả bài giảng (9)</button>
+            <button class="tab-btn" onclick="filterLectures('mid', this)">Nền tảng & Bộ nhớ (Ch. 01–05)</button>
+            <button class="tab-btn" onclick="filterLectures('oop', this)">OOP & Nâng cao (Ch. 06–09)</button>
+        </div>
+        <div class="search-box">
+            <input type="text" id="search-input" placeholder="Tìm theo chương, chủ đề bài giảng..." oninput="applyFilters()">
+        </div>
+    </div>
+
+    <!-- Danh sách bài giảng -->
+    <section>
+        <div class="section-header">
+            <h2>🎓 DANH SÁCH BÀI GIẢNG THEO CHƯƠNG</h2>
+            <span class="section-count" id="visible-count">9 / 9 bài giảng</span>
+        </div>
+        <div class="lectures-grid" id="lectures-container"></div>
+    </section>
+</main>
+
+<footer>
+    <p><strong>Học phần Lập trình C++ — Tài liệu Bài giảng HTML</strong></p>
+    <p style="margin-top:0.3rem;">Đặt <code>index.html</code> cùng thư mục với <code>Bài_giảng_HTML_Chương_01.html</code> đến <code>Bài_giảng_HTML_Chương_09.html</code>.</p>
+</footer>
+
+<script>
+    const LECTURES = [
+        {
+            code: "01",
+            phase: "mid",
+            file: "Bài_giảng_HTML_Chương_01.html",
+            title: "Chương 01: Tổng quan về Lập trình C++",
+            desc: "Cấu trúc chương trình C++, kiểu dữ liệu cơ bản, biến, hằng, toán tử, nhập xuất chuẩn (cin/cout) và quy trình biên dịch."
+        },
+        {
+            code: "02",
+            phase: "mid",
+            file: "Bài_giảng_HTML_Chương_02.html",
+            title: "Chương 02: Cấu trúc điều khiển & Vòng lặp",
+            desc: "Cấu trúc rẽ nhánh (if-else, switch-case), vòng lặp (for, while, do-while) và các lệnh điều hướng luồng (break, continue)."
+        },
+        {
+            code: "03",
+            phase: "mid",
+            file: "Bài_giảng_HTML_Chương_03.html",
+            title: "Chương 03: Hàm & Tổ chức chương trình",
+            desc: "Nguyên mẫu hàm, truyền tham trị/tham chiếu, tham số mặc định, nạp chồng hàm, hàm đệ quy và phạm vi biến."
+        },
+        {
+            code: "04",
+            phase: "mid",
+            file: "Bài_giảng_HTML_Chương_04.html",
+            title: "Chương 04: Mảng, Chuỗi ký tự & Cấu trúc",
+            desc: "Mảng một chiều, mảng đa chiều, chuỗi ký tự (C-string, std::string) và kiểu dữ liệu cấu trúc (struct)."
+        },
+        {
+            code: "05",
+            phase: "mid",
+            file: "Bài_giảng_HTML_Chương_05.html",
+            title: "Chương 05: Con trỏ & Quản lý bộ nhớ động",
+            desc: "Địa chỉ bộ nhớ, biến con trỏ, liên hệ giữa con trỏ và mảng, cấp phát và giải phóng bộ nhớ động trên Heap (new / delete)."
+        },
+        {
+            code: "06",
+            phase: "oop",
+            file: "Bài_giảng_HTML_Chương_06.html",
+            title: "Chương 06: Lớp (Class) & Đối tượng (Object)",
+            desc: "Tính đóng gói, phạm vi truy cập, Constructor, Destructor, con trỏ this và các thành viên tĩnh (static)."
+        },
+        {
+            code: "07",
+            phase: "oop",
+            file: "Bài_giảng_HTML_Chương_07.html",
+            title: "Chương 07: Nạp chồng toán tử (Operator Overloading)",
+            desc: "Nạp chồng toán tử số học, so sánh, gán, nhập xuất luồng (>>, <<), toán tử một ngôi và hàm bạn (friend)."
+        },
+        {
+            code: "08",
+            phase: "oop",
+            file: "Bài_giảng_HTML_Chương_08.html",
+            title: "Chương 08: Kế thừa (Inheritance) & Đa hình (Polymorphism)",
+            desc: "Kế thừa đơn/đa kế thừa, phương thức ảo (virtual), cơ chế liên kết động, lớp trừu tượng và hàm hủy ảo."
+        },
+        {
+            code: "09",
+            phase: "oop",
+            file: "Bài_giảng_HTML_Chương_09.html",
+            title: "Chương 09: Khuôn mẫu, Ngoại lệ & Tập tin",
+            desc: "Function/Class Template, thư viện chuẩn STL, cơ chế xử lý ngoại lệ (try-catch-throw) và thao tác tệp tin (fstream)."
+        }
+    ];
+
+    let currentPhase = 'all';
+
+    function renderLectures() {
+        const container = document.getElementById('lectures-container');
+        container.innerHTML = LECTURES.map(lec => `
+            <article class="card phase-${lec.phase} lecture-card" data-phase="${lec.phase}" data-keywords="chuong ${lec.code} ${lec.title.toLowerCase()} ${lec.desc.toLowerCase()}">
+                <div>
+                    <div class="card-top">
+                        <span class="chap-badge">CHƯƠNG ${lec.code}</span>
+                        <span class="file-hint">${lec.file}</span>
+                    </div>
+                    <h3>${lec.title}</h3>
+                    <p>${lec.desc}</p>
+                </div>
+                <a href="${lec.file}" class="card-btn">📖 Mở bài giảng Chương ${lec.code}</a>
+            </article>
+        `).join('');
+    }
+
+    function filterLectures(phase, btnEl) {
+        currentPhase = phase;
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        btnEl.classList.add('active');
+        applyFilters();
+    }
+
+    function applyFilters() {
+        const query = document.getElementById('search-input').value.trim().toLowerCase();
+        const cards = document.querySelectorAll('.lecture-card');
+        let shown = 0;
+
+        cards.forEach(card => {
+            const phase = card.getAttribute('data-phase');
+            const keywords = card.getAttribute('data-keywords');
+            const matchPhase = (currentPhase === 'all') || (currentPhase === phase);
+            const matchQuery = !query || keywords.includes(query);
+
+            if (matchPhase && matchQuery) {
+                card.style.display = 'flex';
+                shown++;
+            } else {
+                card.style.display = 'none';
+            }
+        });
+
+        document.getElementById('visible-count').textContent = `${shown} / ${LECTURES.length} bài giảng`;
+    }
+
+    renderLectures();
+</script>
+
+</body>
+</html>

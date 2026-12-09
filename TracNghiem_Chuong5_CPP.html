@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trắc nghiệm Chương 5 – Kiểu dữ liệu tự định nghĩa và Tập tin | Lập trình C++</title>
+<style>
+:root{
+  --bg:#f3f4f8; --surface:#ffffff; --ink:#1a2030; --muted:#566074; --line:#dde1ea;
+  --brand:#2a4bd7; --brand-ink:#ffffff; --brand-soft:#e9edff;
+  --ok:#136c41; --ok-soft:#e0f4e9; --bad:#b3261e; --bad-soft:#fdebea;
+  --warn:#8a5200; --warn-soft:#fff1d6;
+  --code-bg:#161b27; --code-ink:#e6eaf5;
+  --shadow:0 1px 2px rgba(20,30,60,.06),0 8px 24px rgba(20,30,60,.06);
+  --radius:12px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0e121a; --surface:#171c28; --ink:#e8ebf3; --muted:#9aa4b8; --line:#2a3245;
+    --brand:#86a0ff; --brand-ink:#0b1022; --brand-soft:#1d2744;
+    --ok:#5fd699; --ok-soft:#12301f; --bad:#ff948d; --bad-soft:#3b1b1a;
+    --warn:#ffc563; --warn-soft:#3a2b10;
+    --code-bg:#0a0d14; --code-ink:#dfe4f2;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+.mono,pre,code{font-family:"Cascadia Mono",Consolas,"SF Mono",Menlo,"Liberation Mono",monospace}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px max(16px,calc((100% - 1120px)/2));background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{flex:none;width:34px;height:34px;border-radius:9px;background:var(--brand);color:var(--brand-ink);
+  display:grid;place-items:center;font-weight:700;font-size:13px;letter-spacing:-.5px}
+.brand b{display:block;font-size:15px;line-height:1.2}
+.brand small{color:var(--muted);font-size:12.5px}
+#teacherBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pill{font-size:12.5px;padding:4px 10px;border-radius:99px;background:var(--warn-soft);color:var(--warn);font-weight:600}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--surface);
+  padding:9px 16px;border-radius:9px;cursor:pointer;font-weight:600;font-size:14.5px;transition:background .12s,border-color .12s,transform .05s}
+.btn:hover{background:var(--brand-soft);border-color:var(--brand)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.btn.primary:hover{filter:brightness(1.08);background:var(--brand)}
+.btn.lg{padding:12px 22px;font-size:16px;border-radius:10px}
+.btn.sm{padding:6px 12px;font-size:13px}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.link{background:none;border:0;color:var(--brand);cursor:pointer;padding:0;font-size:13.5px;text-decoration:underline}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--brand) 55%,transparent);outline-offset:2px}
+
+main{padding:24px max(16px,calc((100% - 1120px)/2)) 80px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+
+/* start */
+.start{max-width:760px;margin:12px auto 0;padding:32px}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--brand)}
+.start h1{margin:6px 0 4px;font-size:clamp(24px,4vw,32px);line-height:1.2;letter-spacing:-.01em}
+.start p.sub{margin:0 0 20px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px;padding:0;list-style:none}
+.chips li{padding:5px 12px;border-radius:99px;background:var(--brand-soft);color:var(--brand);font-size:13.5px;font-weight:600}
+.rules{margin:0 0 24px;padding:14px 18px 14px 36px;background:var(--bg);border-radius:10px;color:var(--muted);font-size:14.5px}
+.rules li{margin:3px 0}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.field input{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:9px;background:var(--surface)}
+.field input:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 25%,transparent)}
+.field .err{color:var(--bad);font-size:13px;min-height:18px;margin-top:4px}
+.field.invalid input{border-color:var(--bad)}
+.actions{margin-top:8px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.resume{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:12px 16px;margin-bottom:20px;font-size:14.5px}
+.resume .btn{color:var(--ink)}
+
+/* exam bar */
+.exam-bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  padding:10px 16px;margin:-8px 0 16px;background:color-mix(in srgb,var(--surface) 94%,transparent);
+  backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.who{min-width:0;flex:1 1 180px;line-height:1.25}
+.who b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who span{font-size:13px;color:var(--muted)}
+.prog{flex:1 1 200px;min-width:140px}
+.progbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.progbar i{display:block;height:100%;width:0;background:var(--brand);transition:width .2s}
+.prog span{font-size:12.5px;color:var(--muted)}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:20px;padding:4px 12px;border-radius:9px;background:var(--brand-soft);color:var(--brand)}
+.timer.low{background:var(--bad-soft);color:var(--bad)}
+.banner{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;
+  background:var(--warn-soft);color:var(--warn);padding:12px 16px;border-radius:10px;margin-bottom:16px;font-weight:600}
+
+.exam-grid{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:20px;align-items:start}
+.nav{position:sticky;top:86px;padding:16px}
+.nav summary{font-weight:700;font-size:14px;cursor:pointer;margin-bottom:10px;list-style:none}
+.nav summary::-webkit-details-marker{display:none}
+.nav:not([open]) summary{margin-bottom:0}
+@media (min-width:901px){.nav summary{pointer-events:none}}
+.navgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.navgrid button{padding:7px 0;min-width:0;border-radius:7px;border:1px solid var(--line);background:var(--surface);cursor:pointer;
+  font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.navgrid button:hover{border-color:var(--brand)}
+.navgrid button.done{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.navgrid button.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.navgrid button.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.navgrid button.blank{background:var(--bg);color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid var(--line)}
+.legend .a{background:var(--brand);border-color:var(--brand)}
+.legend .r{background:var(--ok-soft);border-color:var(--ok)}
+.legend .w{background:var(--bad-soft);border-color:var(--bad)}
+
+/* question card */
+#qlist,#reviewList{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;scroll-margin-top:92px}
+.qhead{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.qno{font-weight:700;color:var(--brand);font-size:14px;letter-spacing:.02em}
+.chip{font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px}
+.chip.right{background:var(--ok-soft);color:var(--ok)}
+.chip.wrong{background:var(--bad-soft);color:var(--bad)}
+.chip.blank{background:var(--bg);color:var(--muted)}
+.qtext{margin:0 0 12px;font-weight:600;font-size:16.5px}
+pre{margin:0 0 14px;padding:14px 16px;background:var(--code-bg);color:var(--code-ink);border-radius:10px;overflow:auto;font-size:14px;line-height:1.55}
+pre code{font-family:inherit;white-space:pre}
+.opts{display:grid;gap:8px}
+.opt{position:relative;display:flex;gap:12px;align-items:flex-start;padding:11px 14px;border:1.5px solid var(--line);
+  border-radius:10px;cursor:pointer;transition:border-color .12s,background .12s}
+.opt:hover{border-color:var(--brand);background:var(--brand-soft)}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt:focus-within{outline:3px solid color-mix(in srgb,var(--brand) 55%,transparent);outline-offset:1px}
+.key{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13.5px;
+  background:var(--bg);border:1.5px solid var(--line)}
+.txt{padding-top:2px;overflow-wrap:anywhere}
+.opt.chosen{border-color:var(--brand);background:var(--brand-soft)}
+.opt.chosen .key{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.right .key{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .key{background:var(--bad);border-color:var(--bad);color:var(--surface)}
+.opt.is-key{border-color:var(--ok);box-shadow:0 0 0 2px color-mix(in srgb,var(--ok) 30%,transparent)}
+.opt.is-key .key{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.keytag{margin-left:auto;flex:none;font-size:12px;font-weight:700;color:var(--ok);background:var(--ok-soft);padding:2px 9px;border-radius:99px;align-self:center}
+.readonly .opt{cursor:default}
+.readonly .opt:not(.chosen):not(.is-key):hover{border-color:var(--line);background:transparent}
+.explain{margin-top:12px;padding:11px 14px;border-radius:10px;background:var(--ok-soft);color:var(--ink);font-size:14.5px;border-left:4px solid var(--ok)}
+.qfoot{margin-top:10px;min-height:18px}
+
+/* key table */
+.keytable{padding:16px;margin-bottom:16px}
+.keytable h3{margin:0 0 10px;font-size:15px}
+.keygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px}
+.keygrid span{padding:6px 8px;border:1px solid var(--line);border-radius:7px;font-size:13.5px;text-align:center;background:var(--bg)}
+.keygrid b{color:var(--ok);margin-left:4px}
+
+/* result */
+.result{max-width:820px;margin:0 auto}
+.res-hero{padding:32px;text-align:center}
+.res-hero h2{margin:0 0 4px;font-size:15px;color:var(--muted);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.res-name{font-size:22px;font-weight:700}
+.res-id{color:var(--muted);margin-bottom:18px}
+.score{display:inline-flex;align-items:baseline;gap:6px;padding:10px 28px;border-radius:16px;background:var(--brand-soft);color:var(--brand)}
+.score b{font-size:56px;line-height:1.1;font-variant-numeric:tabular-nums}
+.score span{font-size:20px;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0 0}
+.stat{padding:14px 8px;border-radius:10px;background:var(--bg)}
+.stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.stat small{color:var(--muted);font-size:13px}
+.stat.ok b{color:var(--ok)} .stat.bad b{color:var(--bad)}
+.res-sec{padding:22px;margin-top:16px}
+.res-sec h3{margin:0 0 12px;font-size:16px}
+.res-note{color:var(--muted);font-size:14px;margin:0 0 12px}
+.res-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;justify-content:center}
+#resGrid{grid-template-columns:repeat(10,1fr)}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(10,14,24,.55);display:grid;place-items:center;padding:16px}
+.dialog{width:min(440px,100%);padding:24px}
+.dialog h3{margin:0 0 8px;font-size:18px}
+.dialog p{margin:0 0 14px;color:var(--muted)}
+.dialog input{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:9px;background:var(--surface)}
+.dialog .err{color:var(--bad);font-size:13.5px;min-height:20px;margin-top:6px}
+.dialog .row{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
+
+@media (max-width:900px){
+  .exam-grid{grid-template-columns:minmax(0,1fr)}
+  .nav{position:static;order:-1}
+  .navgrid{grid-template-columns:repeat(10,1fr)}
+  .exam-bar{position:sticky}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  #resGrid{grid-template-columns:repeat(5,1fr)}
+}
+@media (max-width:640px){
+  .start{padding:22px 18px}
+  .form{grid-template-columns:1fr}
+  .qcard{padding:16px}
+  .brand small{display:none}
+  .exam-bar{gap:8px 10px;padding:8px 12px}
+  .timer{font-size:17px}
+  .who{flex:1 1 calc(100% - 110px)}
+  .prog{flex:1 1 calc(100% - 130px);min-width:0}
+  .navgrid{grid-template-columns:repeat(5,1fr)}
+  .score b{font-size:46px}
+}
+@media print{
+  body{background:#fff;color:#000}
+  .top,.exam-bar,.res-actions,#reviewToggle,#view-start,#view-exam{display:none!important}
+  .card{box-shadow:none}
+  .opt.right{border-color:#136c41}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo">C++</div>
+    <div><b>Trắc nghiệm Chương 5 – Struct và Tập tin</b><small>Học phần Lập trình C++</small></div>
+  </div>
+  <div id="teacherBar"></div>
+  <div class="header-controls">
+    <!-- Thêm nút Quay về Trang chủ tại đây -->
+    <a href="Tracnghiem_CPP.html" 
+       onclick="return confirm('Bạn có chắc muốn quay về Trang chủ? Tiến trình làm bài hiện tại sẽ không được lưu.');"
+       style="background-color: rgba(0, 0, 0, 0.18); color: #ffffff; text-decoration: none; padding: 0.5rem 0.9rem; border-radius: 6px; font-weight: 600; font-size: 0.875rem; border: 1px solid rgba(255, 255, 255, 0.3); display: inline-flex; align-items: center; gap: 0.4rem; transition: background 0.2s;"
+       onmouseover="this.style.backgroundColor='rgba(0, 0, 0, 0.28)'"
+       onmouseout="this.style.backgroundColor='rgba(0, 0, 0, 0.18)'">
+        🏠 Trang chủ
+    </a>
+
+    <!-- Các nút có sẵn bên dưới giữ nguyên -->
+    <span class="badge-info" id="timer-display" style="display:none;">⏱ 60:00</span>
+    <button class="btn btn-teacher" id="btn-toggle-teacher" onclick="handleTeacherToggle()">
+        🔒 Chế độ Giáo viên (Ẩn/Hiện Đáp án)
+    </button>
+</div>
+</header>
+
+<main>
+  <!-- MÀN HÌNH BẮT ĐẦU -->
+  <section id="view-start">
+    <div class="card start">
+      <div class="eyebrow">Bài kiểm tra trắc nghiệm</div>
+      <h1>Chương 5: Kiểu dữ liệu tự định nghĩa &amp; Tập tin trong C++</h1>
+      <p class="sub">Nhập thông tin cá nhân để bắt đầu làm bài.</p>
+
+      <ul class="chips" id="chips"></ul>
+
+      <div class="resume" id="resumeBox" hidden>
+        <span id="resumeText"></span>
+        <button class="btn sm" id="btnResume" type="button">Tiếp tục làm bài</button>
+      </div>
+
+      <ol class="rules">
+        <li>Mỗi câu có 4 phương án A, B, C, D và chỉ có <b>một</b> đáp án đúng.</li>
+        <li>Không trừ điểm câu sai. Câu bỏ trống được tính 0 điểm.</li>
+        <li>Bài làm được lưu tạm trên trình duyệt; nếu lỡ tải lại trang vẫn có thể làm tiếp.</li>
+        <li>Hệ thống tự động nộp bài khi hết giờ.</li>
+      </ol>
+
+      <form id="startForm" class="form" novalidate autocomplete="off">
+        <div class="field" id="fName">
+          <label for="inName">Họ và tên</label>
+          <input id="inName" name="name" placeholder="Ví dụ: Nguyễn Văn An" maxlength="60">
+          <div class="err" id="eName"></div>
+        </div>
+        <div class="field" id="fId">
+          <label for="inId">Mã sinh viên</label>
+          <input id="inId" name="sid" placeholder="Ví dụ: 2251012345" maxlength="20" inputmode="text">
+          <div class="err" id="eId"></div>
+        </div>
+        <div class="actions" style="grid-column:1/-1">
+          <button class="btn primary lg" type="submit">Bắt đầu làm bài</button>
+          <button class="btn lg" type="button" id="btnPreview" hidden>Xem đề kèm đáp án</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- MÀN HÌNH LÀM BÀI -->
+  <section id="view-exam" hidden>
+    <div class="exam-bar" id="examBar">
+      <div class="who"><b id="whoName"></b><span id="whoId"></span></div>
+      <div class="prog"><div class="progbar"><i id="progFill"></i></div><span id="progText"></span></div>
+      <div class="timer" id="timer" aria-live="off">--:--</div>
+      <button class="btn primary" id="btnSubmit" type="button">Nộp bài</button>
+    </div>
+    <div class="banner" id="previewBar" hidden>
+      <span>Chế độ xem đề dành cho giáo viên (không tính giờ, không chấm điểm).</span>
+      <button class="btn sm" id="btnExitPreview" type="button">Thoát xem đề</button>
+    </div>
+    <div class="card keytable" id="keyTable" hidden></div>
+    <div class="exam-grid">
+      <div id="qlist"></div>
+      <details class="card nav" id="navBox" open>
+        <summary>Danh sách câu hỏi</summary>
+        <div class="navgrid" id="navGrid"></div>
+        <div class="legend"><span><i class="a"></i>Đã trả lời</span><span><i></i>Chưa trả lời</span></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- MÀN HÌNH KẾT QUẢ -->
+  <section id="view-result" class="result" hidden>
+    <div class="card res-hero">
+      <h2>Kết quả bài làm</h2>
+      <div class="res-name" id="rName"></div>
+      <div class="res-id" id="rId"></div>
+      <div class="score"><b id="rScore">0</b><span>/ 10 điểm</span></div>
+      <div class="stats">
+        <div class="stat ok"><b id="rRight">0</b><small>Câu đúng</small></div>
+        <div class="stat bad"><b id="rWrong">0</b><small>Câu sai</small></div>
+        <div class="stat"><b id="rBlank">0</b><small>Bỏ trống</small></div>
+        <div class="stat"><b id="rTime">0</b><small>Thời gian làm bài</small></div>
+      </div>
+      <div class="res-actions">
+        <button class="btn primary" id="btnDownload" type="button">Tải kết quả (.txt)</button>
+        <button class="btn" id="btnPrint" type="button">In / Lưu PDF</button>
+      </div>
+    </div>
+    <div class="card res-sec">
+      <h3>Chi tiết từng câu</h3>
+      <p class="res-note" id="resNote"></p>
+      <div class="navgrid" id="resGrid"></div>
+      <div class="legend"><span><i class="r"></i>Đúng</span><span><i class="w"></i>Sai</span><span><i></i>Bỏ trống</span></div>
+      <div class="res-actions" style="justify-content:flex-start"><button class="btn" id="reviewToggle" type="button">Xem lại bài làm</button></div>
+    </div>
+    <div id="reviewList" class="readonly" style="margin-top:16px" hidden></div>
+  </section>
+</main>
+
+<div class="modal" id="modal" hidden>
+  <div class="card dialog" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <h3 id="mTitle"></h3>
+    <div id="mBody"></div>
+    <div class="row" id="mActions"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ======= DỮ LIỆU (đã mã hóa phần đáp án) ======= */
+const DATA = {"salt": "c5cpp-2b8e64", "iter": 20000, "chk": "13291bf62ee4ef942a707d78628c967e541a108d198c798765f3a08ae5653b88", "enc": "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", "q": [{"q": "Struct trong C++ là gì?", "code": "", "o": ["Kiểu dữ liệu chỉ chứa các phần tử cùng kiểu như mảng", "Một hàm đặc biệt trả về nhiều giá trị", "Kiểu dữ liệu có sẵn của C++ dùng để lưu chuỗi", "Kiểu dữ liệu do người dùng định nghĩa, gom nhiều thành phần (có thể khác kiểu) vào một đơn vị"], "h": "6343d50225509d4c"}, {"q": "Với khai báo sau, câu lệnh nào gán tuổi cho biến sv?", "code": "struct SinhVien { string ten; int tuoi; float gpa; };\nSinhVien sv;", "o": ["sv.tuoi = 20;", "sv->tuoi = 20;", "SinhVien.tuoi = 20;", "sv[tuoi] = 20;"], "h": "8729e6a1d917c998"}, {"q": "Đoạn mã sau in ra giá trị nào?", "code": "struct Diem { int x, y; };\nDiem p = {3, 4};\ncout << p.x + p.y;", "o": ["34", "12", "7", "Lỗi biên dịch"], "h": "b24521eb34d9f67b"}, {"q": "Cho struct SV { int ma; }; và SV* p = new SV; Câu lệnh nào gán ma thông qua con trỏ?", "code": "", "o": ["p.ma = 5;", "p->ma = 5;", "*p->ma = 5;", "p::ma = 5;"], "h": "971027baa19763b2"}, {"q": "Khác biệt mặc định giữa struct và class trong C++ là gì?", "code": "", "o": ["struct không thể có hàm thành viên", "Thành viên của struct mặc định là public, của class mặc định là private", "class không thể có thành viên dữ liệu", "struct chỉ chứa được kiểu int"], "h": "e57e8026c32c81ee"}, {"q": "sizeof(S) thường lớn hơn sizeof(char) + sizeof(int) vì:", "code": "struct S { char c; int i; };", "o": ["Lỗi biên dịch", "struct luôn thêm một con trỏ ẩn", "Ký tự kết thúc '\\0'", "Căn lề bộ nhớ (padding/alignment)"], "h": "532157cc011c099a"}, {"q": "Đoạn mã sau in ra giá trị nào?", "code": "struct P { int a; int b; };\nP x = {1, 2};\nP y = x;\ny.a = 9;\ncout << x.a;", "o": ["1", "9", "2", "Lỗi biên dịch"], "h": "a13d785acbf3d1f3"}, {"q": "Khi truyền struct vào hàm theo giá trị (void f(SV s)), điều gì xảy ra?", "code": "", "o": ["Hàm nhận địa chỉ nên sửa được struct gốc", "Chương trình báo lỗi vì struct không truyền được", "Hàm nhận một bản sao; thay đổi trong hàm không ảnh hưởng struct gốc", "Chỉ thành viên đầu tiên được sao chép"], "h": "65acd89ff7956fab"}, {"q": "Cách truyền một struct lớn vào hàm chỉ để đọc, hiệu quả và an toàn nhất là:", "code": "", "o": ["const SV& s", "SV s", "SV* s rồi delete trong hàm", "static SV s"], "h": "b62614ecbfd44151"}, {"q": "Đoạn mã sau in ra gì?", "code": "struct SV { string ten; float diem; };\nSV ds[3] = {{\"An\", 8.0f}, {\"Binh\", 6.5f}, {\"Chi\", 9.0f}};\ncout << ds[1].ten;", "o": ["An", "Binh", "Chi", "6.5"], "h": "263fd67d68b61588"}, {"q": "Với các struct lồng nhau sau, câu lệnh nào gán năm sinh cho s?", "code": "struct NgaySinh { int d, m, y; };\nstruct SV { NgaySinh ns; };\nSV s;", "o": ["s.y = 2005;", "s->ns->y = 2005;", "s.ns.y = 2005;", "SV.ns.y = 2005;"], "h": "1b615d0795142471"}, {"q": "Phát biểu nào đúng về hàm trả về struct theo giá trị?", "code": "", "o": ["Không hợp lệ, hàm chỉ trả về kiểu cơ bản", "Chỉ hợp lệ khi trả về con trỏ", "Chỉ hợp lệ khi struct không chứa string", "Hợp lệ; giá trị trả về được sao chép/di chuyển cho nơi gọi"], "h": "9139200a6786ad56"}, {"q": "Có thể so sánh hai struct bằng s1 == s2 không?", "code": "", "o": ["Có, trình biên dịch tự so sánh từng byte", "Có, nhưng chỉ khi struct chỉ chứa int", "Không mặc định; cần tự định nghĩa operator== hoặc so sánh từng thành viên (C++20 cho phép default hóa)", "Không bao giờ so sánh được dù định nghĩa thế nào"], "h": "c6365011f6802e14"}, {"q": "Đoạn mã sau in ra giá trị nào?", "code": "struct C { int n = 5; };\nC c;\ncout << c.n;", "o": ["5", "0", "Giá trị rác", "Lỗi biên dịch"], "h": "76fa75ece9f0f16a"}, {"q": "Đoạn mã sau in ra giá trị nào?", "code": "enum Mau { DO, XANH, VANG };\ncout << XANH;", "o": ["0", "2", "XANH", "1"], "h": "4c0fce7556761a41"}, {"q": "enum class khác enum thường ở điểm nào?", "code": "", "o": ["Các enumerator tràn ra phạm vi ngoài và tự chuyển sang int", "Có phạm vi riêng (scoped) và không tự động chuyển sang int", "Không thể có giá trị", "Chỉ dùng được với kiểu chuỗi"], "h": "f6919182e2de3b5f"}, {"q": "Biết int và float đều 4 byte, sizeof(U) là:", "code": "union U { int i; float f; };", "o": ["4 byte — các thành viên dùng chung một vùng nhớ", "8 byte", "1 byte", "Phụ thuộc giá trị đã gán"], "h": "fbdef39807c22f1e"}, {"q": "Đặc điểm nào đúng với union?", "code": "", "o": ["Mọi thành viên lưu độc lập nhau", "Không thể chứa kiểu int", "Tại một thời điểm chỉ lưu hợp lệ giá trị của một thành viên", "Luôn lớn hơn tổng kích thước các thành viên"], "h": "932f9a1a1292e747"}, {"q": "Cú pháp nào tạo bí danh kiểu trong C++ hiện đại?", "code": "", "o": ["alias int SoNguyen;", "define SoNguyen = int;", "typename int -> SoNguyen;", "using SoNguyen = int;"], "h": "22daee4210e848e9"}, {"q": "Đoạn mã sau có tác dụng gì?", "code": "typedef struct { int x; } P;", "o": ["Tạo biến toàn cục tên P", "Đặt tên P cho một kiểu struct vô danh để có thể khai báo P a;", "Tạo một hàm tên P", "Lỗi biên dịch trong C++"], "h": "06b1f2d3f943933d"}, {"q": "Cách giải phóng đúng mảng struct được cấp phát bằng SV* p = new SV[3];", "code": "", "o": ["delete[] p;", "delete p;", "free(p);", "p = nullptr; là đủ"], "h": "12730beec87ee211"}, {"q": "Đoạn mã sau in ra giá trị nào?", "code": "struct SV { int ma; float d; };\nvoid tang(SV& s) { s.d += 1; }\n// ...\nSV a = {1, 5.0f};\ntang(a);\ncout << a.d;", "o": ["5", "6", "1", "Lỗi biên dịch"], "h": "689fc150f2c7fe60"}, {"q": "Để sắp xếp mảng struct SV ds[n] theo điểm giảm dần bằng std::sort cần:", "code": "", "o": ["Không cần gì, sort tự biết cách so sánh", "Chuyển sang mảng int", "Dùng qsort mà không có hàm so sánh", "Truyền hàm so sánh (hoặc lambda) theo thành viên diem"], "h": "3e5e8c6a0ac0b221"}, {"q": "Cho SV* p; với struct SV { string ten; }; biểu thức p->ten.size() tương đương:", "code": "", "o": ["*p.ten.size()", "p.ten->size()", "(*p).ten.size()", "&p->ten.size()"], "h": "b6a370190b61944e"}, {"q": "Con trỏ this trong hàm thành viên của struct trỏ tới:", "code": "", "o": ["Đối tượng đang gọi hàm", "Thành viên đầu tiên của struct", "Struct kế tiếp trong mảng", "Hàm đang chạy"], "h": "9a5f35645af14037"}, {"q": "Đoạn mã sau in ra giá trị nào?", "code": "struct HCN {\n    int d, r;\n    int dienTich() { return d * r; }\n};\nHCN h{3, 4};\ncout << h.dienTich();", "o": ["7", "34", "Lỗi vì struct không có hàm thành viên", "12"], "h": "51088a6c449a0cbc"}, {"q": "Constructor của struct được gọi khi nào?", "code": "", "o": ["Khi struct bị hủy", "Khi một đối tượng struct được tạo", "Khi một thành viên được gán giá trị", "Khi hàm main kết thúc"], "h": "c9f1c1a8b8885ac4"}, {"q": "Hàm cần trả về hai giá trị liên quan (số lượng và tổng). Giải pháp phù hợp là:", "code": "", "o": ["Dùng hai lệnh return liên tiếp", "Trả về địa chỉ mảng cục bộ", "Trả về một struct hoặc std::pair", "Chỉ có thể dùng biến toàn cục"], "h": "4b0024fc94db2f67"}, {"q": "Thư viện nào cần include để đọc/ghi tập tin bằng stream?", "code": "", "o": ["<iostream>", "<fstream>", "<string>", "<iomanip>"], "h": "1c008979aae49211"}, {"q": "Lớp nào dùng để GHI dữ liệu ra tập tin?", "code": "", "o": ["ofstream", "ifstream", "istream", "filewriter"], "h": "6c073e0fea997b1f"}, {"q": "Nếu out.txt đã có nội dung cũ, sau khi chạy đoạn mã sau thì:", "code": "ofstream f(\"out.txt\");\nf << \"Xin chao\" << endl;\nf.close();", "o": ["Nội dung mới được nối vào cuối", "Chương trình báo lỗi", "File được đổi tên thành out.txt.bak", "Nội dung cũ bị xóa (ghi đè) vì mặc định mở với chế độ trunc"], "h": "241122bc0a555406"}, {"q": "Chế độ mở file để GHI NỐI TIẾP vào cuối file là:", "code": "", "o": ["ios::in", "ios::trunc", "ios::app", "ios::binary"], "h": "b507d7e95712f1b8"}, {"q": "Sau khi mở file, cách kiểm tra mở thành công là:", "code": "", "o": ["Dùng f.is_open() (hoặc kiểm tra if (f))", "File luôn mở thành công nên không cần kiểm tra", "Dùng f.exists()", "Dùng f.size() > 0"], "h": "44cd8452bf80ae1f"}, {"q": "Nếu data.txt chứa \"1 2 3\" rồi xuống dòng và \"4\", biến s sau đoạn mã là:", "code": "ifstream f(\"data.txt\");\nint x, s = 0;\nwhile (f >> x) s += x;", "o": ["6", "10", "4", "Lỗi khi chạy"], "h": "e34abf256a446336"}, {"q": "Vì sao vòng lặp while (!f.eof()) hay xử lý thừa một lần cuối?", "code": "", "o": ["eof() luôn đúng ngay khi mới mở file", "eof() chỉ dùng được với file nhị phân", "Do chưa gọi f.close()", "eof() chỉ bật sau khi một lần đọc thất bại; nên dùng while (getline(f, s)) hoặc while (f >> x)"], "h": "9fd4bdf568fc25ef"}, {"q": "Hàm nào đọc nguyên một dòng (có cả khoảng trắng) từ file vào string s?", "code": "", "o": ["f >> s", "f.get(s)", "getline(f, s)", "f.readline(s)"], "h": "d1330abb2f5b9f2f"}, {"q": "Với dòng \"Nguyen Van An\" trong file, f >> s và getline(f, s) khác nhau thế nào?", "code": "", "o": ["Hai cách cho kết quả giống hệt nhau", "f >> s đọc cả dòng, getline chỉ đọc một từ", "Cả hai đều báo lỗi", "f >> s chỉ đọc \"Nguyen\" (dừng ở khoảng trắng); getline đọc cả dòng"], "h": "3db5284c3a5b2aae"}, {"q": "Cách mở file nhị phân để ĐỌC là:", "code": "", "o": ["ifstream f(\"d.bin\", ios::binary);", "ifstream f(\"d.bin\", ios::text);", "ifstream f(\"d.bin\", ios::bin);", "ofstream f(\"d.bin\", ios::binary);"], "h": "72deb7e520b37138"}, {"q": "Câu lệnh sau làm gì?", "code": "SV s;\nf.write(reinterpret_cast<char*>(&s), sizeof(s));", "o": ["Ghi s dưới dạng văn bản dễ đọc", "Ghi sizeof(s) byte thô của biến s vào file nhị phân", "Đọc s từ file", "Chuyển s thành chuỗi JSON"], "h": "404f7cc67f9fa3d2"}, {"q": "Ghi struct có chứa std::string trực tiếp bằng write(&s, sizeof(s)) có vấn đề gì?", "code": "", "o": ["Không có vấn đề gì", "Lỗi biên dịch", "string chứa con trỏ nội bộ nên chỉ ghi được con trỏ chứ không phải nội dung; dữ liệu đọc lại không hợp lệ", "File luôn bị rỗng"], "h": "c2ef6137bf0543e5"}, {"q": "seekg và seekp dùng để:", "code": "", "o": ["Xóa nội dung file", "Di chuyển vị trí đọc (get) / ghi (put) trong file", "Đóng file", "Đổi tên file"], "h": "b461e15ef991fd83"}, {"q": "Hàm nào cho biết vị trí ĐỌC hiện tại trong file?", "code": "", "o": ["tellg()", "tellp()", "pos()", "where()"], "h": "ace66cac2a3d3da0"}, {"q": "Vai trò của close() (hoặc việc hủy đối tượng stream) là:", "code": "", "o": ["Xóa file", "Tăng tốc cho lần đọc sau", "Không có vai trò vì file tự đóng khi tắt máy", "Đẩy (flush) dữ liệu còn trong bộ đệm xuống file và giải phóng tài nguyên"], "h": "b86579b7b1be1157"}, {"q": "Sau khi đọc chữ vào biến int làm stream lỗi, muốn đọc tiếp cần:", "code": "", "o": ["Chỉ cần đọc lại, cờ lỗi tự xóa", "Không thể đọc tiếp được nữa", "Gọi f.clear() để xóa cờ lỗi và bỏ ký tự gây lỗi (ignore)", "Gọi f.reset()"], "h": "20564e51287c0c6e"}, {"q": "Đoạn mã sau in ra giá trị nào?", "code": "ofstream f(\"a.txt\");\nf << 12 << ' ' << 3.5;\nf.close();\nifstream g(\"a.txt\");\nint a; double b;\ng >> a >> b;\ncout << a + b;", "o": ["15.5", "15", "123.5", "Lỗi biên dịch"], "h": "b1a5af7ef651c3ac"}, {"q": "Vì sao định dạng CSV phù hợp để lưu danh sách sinh viên?", "code": "", "o": ["Là định dạng nhị phân nén", "Là văn bản, mỗi dòng một bản ghi, các trường ngăn cách bằng dấu phẩy, dễ đọc bằng getline và tách chuỗi", "Chỉ đọc được bằng Excel", "Không thể chứa chuỗi"], "h": "ede0bde89ff75adb"}, {"q": "RAII với ifstream/ofstream có nghĩa là:", "code": "", "o": ["Phải luôn gọi close() thủ công", "File tự bị xóa khi hết phạm vi", "Chỉ áp dụng cho ofstream", "File tự đóng khi đối tượng stream ra khỏi phạm vi, kể cả khi có ngoại lệ"], "h": "b6c2162a4df2f17c"}, {"q": "std::filesystem (C++17) dùng để:", "code": "", "o": ["Đọc từng dòng nội dung của file", "Mã hóa nội dung file", "Thao tác đường dẫn, kiểm tra tồn tại, liệt kê, sao chép, xóa tập tin/thư mục", "Chỉ chạy được trên Windows"], "h": "bc9d8f51919bceb2"}, {"q": "AI sinh mã đọc file nhưng không kiểm tra mở file thành công và dùng while (!f.eof()). Cách review đúng là:", "code": "", "o": ["Chấp nhận vì mã do AI sinh ra luôn đúng", "Chỉ cần thêm f.close()", "Xóa mọi kiểm tra lỗi cho gọn", "Thêm kiểm tra lỗi mở file, đổi vòng lặp sang while (getline(...)), rồi kiểm thử với file rỗng và file không tồn tại"], "h": "928d31ccd89054ac"}, {"q": "Khi nhờ AI sinh dữ liệu mẫu để kiểm thử chương trình xử lý file, bạn nên:", "code": "", "o": ["Dùng ngay vì AI đã đảm bảo đủ mọi trường hợp", "Kiểm tra dữ liệu có bao gồm trường hợp biên (rỗng, thiếu trường, ký tự đặc biệt/Unicode) và tự xác minh kết quả mong đợi", "Chỉ kiểm thử với dữ liệu đúng định dạng", "Không cần kiểm thử nếu chương trình biên dịch được"], "h": "7d76f3a9b99c101d"}]};
+
+/* ======= CẤU HÌNH — có thể chỉnh ======= */
+const CFG = {
+  DURATION_MIN: 60,               // thời gian làm bài (phút)
+  SHOW_PER_QUESTION_RESULT: true, // true: sinh viên thấy câu nào đúng/sai (không lộ đáp án đúng); false: chỉ thấy tổng điểm
+  STORE_KEY: 'ch5_cpp_quiz_v1'
+};
+const TOTAL = DATA.q.length;
+const L = ['A','B','C','D'];
+
+/* ======= TIỆN ÍCH ======= */
+const $ = s => document.querySelector(s);
+const h = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
+const pad = n => String(n).padStart(2,'0');
+const fmtDur = ms => { const s = Math.max(0, Math.round(ms/1000)); return pad(Math.floor(s/60)) + ':' + pad(s%60); };
+const fmtScore = n => n.toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+/* ======= SHA-256 thuần JS (không phụ thuộc HTTPS / thư viện) ======= */
+const sha256 = (function(){
+  const K = [], H0 = [];
+  for (let c = 2, n = 0; n < 64; c++) {
+    let p = true; for (let d = 2; d*d <= c; d++) if (c % d === 0) { p = false; break; }
+    if (p) { if (n < 8) H0[n] = (Math.pow(c, .5) * 4294967296) | 0; K[n++] = (Math.pow(c, 1/3) * 4294967296) | 0; }
+  }
+  return function(msg){
+    const l = msg.length, hi = Math.floor(l / 536870912), lo = (l << 3) >>> 0;
+    const len = ((l + 9 + 63) >> 6) << 6;
+    const buf = new Uint8Array(len); buf.set(msg); buf[l] = 0x80;
+    const dv = new DataView(buf.buffer); dv.setUint32(len - 8, hi); dv.setUint32(len - 4, lo);
+    let hs = H0.slice(); const w = new Int32Array(64);
+    for (let o = 0; o < len; o += 64) {
+      for (let i = 0; i < 16; i++) w[i] = dv.getInt32(o + i*4);
+      for (let i = 16; i < 64; i++) {
+        const a = w[i-15], b = w[i-2];
+        const s0 = ((a>>>7)|(a<<25)) ^ ((a>>>18)|(a<<14)) ^ (a>>>3);
+        const s1 = ((b>>>17)|(b<<15)) ^ ((b>>>19)|(b<<13)) ^ (b>>>10);
+        w[i] = (w[i-16] + s0 + w[i-7] + s1) | 0;
+      }
+      let a = hs[0], b = hs[1], c = hs[2], d = hs[3], e = hs[4], f = hs[5], g = hs[6], hh = hs[7];
+      for (let i = 0; i < 64; i++) {
+        const S1 = ((e>>>6)|(e<<26)) ^ ((e>>>11)|(e<<21)) ^ ((e>>>25)|(e<<7));
+        const ch = (e & f) ^ (~e & g);
+        const t1 = (hh + S1 + ch + K[i] + w[i]) | 0;
+        const S0 = ((a>>>2)|(a<<30)) ^ ((a>>>13)|(a<<19)) ^ ((a>>>22)|(a<<10));
+        const mj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + mj) | 0;
+        hh = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      hs = [(hs[0]+a)|0,(hs[1]+b)|0,(hs[2]+c)|0,(hs[3]+d)|0,(hs[4]+e)|0,(hs[5]+f)|0,(hs[6]+g)|0,(hs[7]+hh)|0];
+    }
+    const out = new Uint8Array(32), od = new DataView(out.buffer);
+    hs.forEach((v,i) => od.setInt32(i*4, v));
+    return out;
+  };
+})();
+const enc = s => new TextEncoder().encode(s);
+const hex = u8 => Array.from(u8, b => pad(b.toString(16))).join('');
+const cat = (a, b) => { const o = new Uint8Array(a.length + b.length); o.set(a); o.set(b, a.length); return o; };
+const hashAns = (i, letter) => hex(sha256(enc(DATA.salt + '|' + i + '|' + letter))).slice(0, 16);
+function deriveKey(pw){ let k = enc(pw + '|' + DATA.salt); for (let i = 0; i < DATA.iter; i++) k = sha256(k); return k; }
+function keystream(key, len){
+  const out = new Uint8Array(len);
+  for (let c = 0, o = 0; o < len; c++) { const blk = sha256(cat(key, enc('#' + c))); for (let j = 0; j < 32 && o < len; j++) out[o++] = blk[j]; }
+  return out;
+}
+function tryUnlock(pw){
+  const key = deriveKey(pw);
+  if (hex(sha256(cat(key, enc('check')))) !== DATA.chk) return null;
+  const raw = Uint8Array.from(atob(DATA.enc), c => c.charCodeAt(0));
+  const ks = keystream(key, raw.length);
+  for (let i = 0; i < raw.length; i++) raw[i] ^= ks[i];
+  return JSON.parse(new TextDecoder().decode(raw));
+}
+
+/* ======= TRẠNG THÁI ======= */
+const S = { mode:'start', student:null, start:0, answers:{}, timerId:null, result:null, reviewOpen:false };
+const T = { unlocked:false, show:true, ans:null, exp:null };
+
+function save(){
+  try { localStorage.setItem(CFG.STORE_KEY, JSON.stringify({ student:S.student, start:S.start, answers:S.answers })); } catch(e){}
+}
+function load(){
+  try { const v = JSON.parse(localStorage.getItem(CFG.STORE_KEY) || 'null'); return v && v.student && v.start ? v : null; } catch(e){ return null; }
+}
+function clearSaved(){ try { localStorage.removeItem(CFG.STORE_KEY); } catch(e){} }
+
+/* ======= HIỂN THỊ MÀN HÌNH ======= */
+function showView(name){
+  S.mode = name;
+  $('#view-start').hidden  = name !== 'start';
+  $('#view-exam').hidden   = !(name === 'exam' || name === 'preview');
+  $('#view-result').hidden = name !== 'result';
+  $('#examBar').hidden = name !== 'exam';
+  $('#previewBar').hidden = name !== 'preview';
+  window.scrollTo(0, 0);
+}
+
+/* ======= MODAL ======= */
+let modalClose = null;
+function openModal(title, bodyNode, buttons){
+  $('#mTitle').textContent = title;
+  const b = $('#mBody'); b.textContent = ''; b.appendChild(bodyNode);
+  const a = $('#mActions'); a.textContent = '';
+  buttons.forEach(bt => { const x = h('button','btn' + (bt.primary ? ' primary' : '')); x.type = 'button'; x.textContent = bt.label; x.addEventListener('click', bt.onClick); a.appendChild(x); });
+  $('#modal').hidden = false;
+  modalClose = () => { $('#modal').hidden = true; modalClose = null; };
+  return modalClose;
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && modalClose) modalClose(); });
+
+/* ======= GIÁO VIÊN ======= */
+function renderTeacherBar(){
+  const b = $('#teacherBar'); b.textContent = '';
+  if (!T.unlocked) {
+    const x = h('button','btn sm'); x.type = 'button'; x.textContent = 'Giáo viên'; x.addEventListener('click', askPassword); b.appendChild(x);
+  } else {
+    const p = h('span','pill'); p.textContent = 'Chế độ giáo viên'; b.appendChild(p);
+    const t = h('button','btn sm'); t.type = 'button'; t.textContent = T.show ? 'Ẩn đáp án' : 'Hiện đáp án';
+    t.addEventListener('click', () => { T.show = !T.show; renderTeacherBar(); refreshLists(); }); b.appendChild(t);
+    const k = h('button','btn sm ghost'); k.type = 'button'; k.textContent = 'Khóa'; k.addEventListener('click', lockTeacher); b.appendChild(k);
+  }
+  $('#btnPreview').hidden = !T.unlocked;
+}
+function askPassword(){
+  const wrap = h('div');
+  const p = h('p'); p.textContent = 'Nhập mật khẩu để xem đáp án và lời giải.'; wrap.appendChild(p);
+  const inp = h('input'); inp.type = 'password'; inp.autocomplete = 'off'; inp.setAttribute('aria-label','Mật khẩu giáo viên'); wrap.appendChild(inp);
+  const err = h('div','err'); err.setAttribute('role','alert'); wrap.appendChild(err);
+  const go = () => {
+    const pw = inp.value.trim(); if (!pw) { err.textContent = 'Vui lòng nhập mật khẩu.'; return; }
+    err.textContent = 'Đang kiểm tra…';
+    setTimeout(() => {
+      let res = null; try { res = tryUnlock(pw); } catch(e){}
+      if (!res) { err.textContent = 'Mật khẩu không đúng.'; inp.select(); return; }
+      T.unlocked = true; T.show = true; T.ans = res.ans.split(''); T.exp = res.exp;
+      modalClose && modalClose(); renderTeacherBar(); refreshLists();
+    }, 20);
+  };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+  openModal('Đăng nhập giáo viên', wrap, [
+    { label:'Hủy', onClick:() => modalClose() },
+    { label:'Mở khóa', primary:true, onClick:go }
+  ]);
+  setTimeout(() => inp.focus(), 30);
+}
+function lockTeacher(){
+  T.unlocked = false; T.ans = null; T.exp = null;
+  if (S.mode === 'preview') { showView('start'); }
+  renderTeacherBar(); refreshLists();
+}
+
+/* ======= VẼ CÂU HỎI ======= */
+function renderQuestions(host, prefix, mode){
+  host.textContent = '';
+  const graded = mode === 'review' && CFG.SHOW_PER_QUESTION_RESULT && S.result;
+  DATA.q.forEach((q, i) => {
+    const a = S.answers[i];
+    const card = h('article','qcard'); card.id = prefix + i;
+
+    const head = h('div','qhead');
+    const no = h('span','qno'); no.textContent = 'Câu ' + (i + 1); head.appendChild(no);
+    if (graded) {
+      const st = S.result.detail[i];
+      const c = h('span','chip ' + st); c.textContent = st === 'right' ? 'Đúng' : st === 'wrong' ? 'Sai' : 'Bỏ trống'; head.appendChild(c);
+    }
+    card.appendChild(head);
+
+    const qt = h('p','qtext'); qt.textContent = q.q; card.appendChild(qt);
+    if (q.code) { const pre = h('pre'); const code = h('code'); code.textContent = q.code; pre.appendChild(code); pre.tabIndex = 0; card.appendChild(pre); }
+
+    const opts = h('div','opts'); opts.setAttribute('role','radiogroup'); opts.setAttribute('aria-label','Câu ' + (i+1));
+    q.o.forEach((txt, k) => {
+      const lab = h('label','opt');
+      const inp = h('input'); inp.type = 'radio'; inp.name = prefix + i; inp.value = L[k]; inp.checked = a === L[k]; inp.disabled = mode !== 'exam';
+      const key = h('span','key'); key.textContent = L[k];
+      const tx = h('span','txt'); tx.textContent = txt;
+      lab.append(inp, key, tx);
+      if (a === L[k]) { lab.classList.add('chosen'); if (graded) lab.classList.add(S.result.detail[i] === 'right' ? 'right' : 'wrong'); }
+      if (T.unlocked && T.show && T.ans[i] === L[k]) {
+        lab.classList.add('is-key');
+        const tag = h('span','keytag'); tag.textContent = 'Đáp án đúng'; lab.appendChild(tag);
+      }
+      if (mode === 'exam') inp.addEventListener('change', () => { S.answers[i] = L[k]; onAnswer(i, card); });
+      opts.appendChild(lab);
+    });
+    card.appendChild(opts);
+
+    if (mode === 'exam') {
+      const foot = h('div','qfoot');
+      const clr = h('button','link'); clr.type = 'button'; clr.textContent = 'Bỏ chọn'; clr.hidden = !a;
+      clr.addEventListener('click', () => { delete S.answers[i]; card.querySelectorAll('input').forEach(x => x.checked = false); onAnswer(i, card); });
+      foot.appendChild(clr); card.appendChild(foot);
+    }
+    if (T.unlocked && T.show) {
+      const ex = h('div','explain'); const b = h('b'); b.textContent = 'Đáp án ' + T.ans[i] + '. ';
+      ex.append(b, document.createTextNode(T.exp[i])); card.appendChild(ex);
+    }
+    host.appendChild(card);
+  });
+}
+function onAnswer(i, card){
+  card.querySelectorAll('.opt').forEach(l => l.classList.toggle('chosen', l.querySelector('input').checked));
+  const clr = card.querySelector('.qfoot .link'); if (clr) clr.hidden = !S.answers[i];
+  save(); updateProgress();
+}
+function buildNav(host, onClick){
+  host.textContent = '';
+  for (let i = 0; i < TOTAL; i++) {
+    const b = h('button'); b.type = 'button'; b.textContent = i + 1; b.title = 'Câu ' + (i + 1);
+    b.addEventListener('click', () => onClick(i)); host.appendChild(b);
+  }
+}
+function updateProgress(){
+  const n = Object.keys(S.answers).length;
+  $('#progFill').style.width = (n / TOTAL * 100) + '%';
+  $('#progText').textContent = 'Đã trả lời ' + n + '/' + TOTAL + ' câu';
+  $('#navGrid').querySelectorAll('button').forEach((b, i) => b.classList.toggle('done', !!S.answers[i]));
+}
+function renderKeyTable(){
+  const box = $('#keyTable');
+  const show = S.mode === 'preview' && T.unlocked && T.show;
+  box.hidden = !show; if (!show) return;
+  box.textContent = '';
+  const t = h('h3'); t.textContent = 'Bảng đáp án'; box.appendChild(t);
+  const g = h('div','keygrid');
+  T.ans.forEach((a, i) => { const s = h('span'); s.textContent = (i+1) + ' '; const b = h('b'); b.textContent = a; s.appendChild(b); g.appendChild(s); });
+  box.appendChild(g);
+}
+function refreshLists(){
+  if (S.mode === 'exam' || S.mode === 'preview') { renderQuestions($('#qlist'), 'exam-q', S.mode === 'exam' ? 'exam' : 'preview'); renderKeyTable(); }
+  if (S.mode === 'result' && S.reviewOpen) renderQuestions($('#reviewList'), 'rev-q', 'review');
+}
+function scrollToCard(id){ const e = document.getElementById(id); if (e) e.scrollIntoView({ behavior:'smooth', block:'start' }); }
+
+/* ======= BẮT ĐẦU / LÀM BÀI ======= */
+function enterExam(){
+  $('#navBox').open = window.innerWidth > 900;
+  $('#whoName').textContent = S.student.name;
+  $('#whoId').textContent = 'MSSV: ' + S.student.id;
+  buildNav($('#navGrid'), i => scrollToCard('exam-q' + i));
+  showView('exam');
+  renderQuestions($('#qlist'), 'exam-q', 'exam');
+  renderKeyTable();
+  updateProgress();
+  tick(); clearInterval(S.timerId); S.timerId = setInterval(tick, 1000);
+}
+function tick(){
+  const left = S.start + CFG.DURATION_MIN * 60000 - Date.now();
+  const t = $('#timer'); t.textContent = fmtDur(left); t.classList.toggle('low', left < 5 * 60000);
+  if (left <= 0) { clearInterval(S.timerId); doSubmit(true); }
+}
+function validate(){
+  const name = $('#inName').value.replace(/\s+/g,' ').trim();
+  const sid = $('#inId').value.trim();
+  let ok = true;
+  const eN = $('#eName'), eI = $('#eId');
+  eN.textContent = ''; eI.textContent = '';
+  $('#fName').classList.remove('invalid'); $('#fId').classList.remove('invalid');
+  if (name.length < 2 || !/\S+\s+\S+/.test(name)) { eN.textContent = 'Vui lòng nhập đầy đủ họ và tên.'; $('#fName').classList.add('invalid'); ok = false; }
+  if (!/^[A-Za-z0-9._-]{4,20}$/.test(sid)) { eI.textContent = 'Mã sinh viên gồm 4–20 ký tự chữ/số, không dấu cách.'; $('#fId').classList.add('invalid'); ok = false; }
+  return ok ? { name, id:sid } : null;
+}
+$('#startForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const st = validate(); if (!st) return;
+  S.student = st; S.answers = {}; S.start = Date.now(); S.result = null; S.reviewOpen = false;
+  save(); enterExam();
+});
+$('#btnPreview').addEventListener('click', () => {
+  S.answers = {}; showView('preview');
+  buildNav($('#navGrid'), i => scrollToCard('exam-q' + i));
+  $('#progText').textContent = ''; $('#progFill').style.width = '0';
+  renderQuestions($('#qlist'), 'exam-q', 'preview'); renderKeyTable();
+  $('#navGrid').querySelectorAll('button').forEach(b => b.classList.remove('done'));
+});
+$('#btnExitPreview').addEventListener('click', () => showView('start'));
+$('#btnResume').addEventListener('click', () => {
+  const v = load(); if (!v) return;
+  S.student = v.student; S.start = v.start; S.answers = v.answers || {}; S.result = null;
+  enterExam();
+});
+
+/* ======= NỘP BÀI & CHẤM ======= */
+$('#btnSubmit').addEventListener('click', () => {
+  const n = Object.keys(S.answers).length, left = TOTAL - n;
+  const p = h('p'); p.textContent = left > 0
+    ? 'Bạn còn ' + left + ' câu chưa trả lời (đã làm ' + n + '/' + TOTAL + '). Bạn vẫn muốn nộp bài?'
+    : 'Bạn đã trả lời đủ ' + TOTAL + ' câu. Sau khi nộp sẽ không thể sửa bài.';
+  openModal('Xác nhận nộp bài', p, [
+    { label:'Tiếp tục làm bài', onClick:() => modalClose() },
+    { label:'Nộp bài', primary:true, onClick:() => { modalClose(); doSubmit(false); } }
+  ]);
+});
+function doSubmit(auto){
+  if (S.mode !== 'exam') return;
+  clearInterval(S.timerId);
+  const detail = []; let right = 0, wrong = 0, blank = 0;
+  DATA.q.forEach((q, i) => {
+    const a = S.answers[i];
+    if (!a) { blank++; detail.push('blank'); }
+    else if (hashAns(i, a) === q.h) { right++; detail.push('right'); }
+    else { wrong++; detail.push('wrong'); }
+  });
+  const now = Date.now();
+  const used = Math.min(now - S.start, CFG.DURATION_MIN * 60000);
+  S.result = { right, wrong, blank, detail, score: right * 10 / TOTAL, used, at: now, auto: !!auto, answers: Object.assign({}, S.answers) };
+  clearSaved();
+  modalClose && modalClose();
+  showResult(auto);
+}
+function showResult(auto){
+  const r = S.result;
+  showView('result');
+  $('#rName').textContent = S.student.name;
+  $('#rId').textContent = 'MSSV: ' + S.student.id + ' · Nộp lúc ' + new Date(r.at).toLocaleString('vi-VN');
+  $('#rScore').textContent = fmtScore(r.score);
+  $('#rRight').textContent = r.right; $('#rWrong').textContent = r.wrong; $('#rBlank').textContent = r.blank;
+  $('#rTime').textContent = fmtDur(r.used);
+  $('#resNote').textContent = (auto ? 'Hết giờ — hệ thống đã tự động nộp bài. ' : '') +
+    (CFG.SHOW_PER_QUESTION_RESULT ? 'Đáp án đúng sẽ do giáo viên công bố.' : 'Chi tiết từng câu và đáp án do giáo viên công bố.');
+  const g = $('#resGrid'); buildNav(g, i => { openReview(); setTimeout(() => scrollToCard('rev-q' + i), 30); });
+  const showDetail = CFG.SHOW_PER_QUESTION_RESULT;
+  g.querySelectorAll('button').forEach((b, i) => { if (showDetail) b.classList.add(r.detail[i]); else b.disabled = true; });
+  $('#reviewToggle').hidden = !showDetail;
+  $('#reviewList').hidden = true; S.reviewOpen = false; $('#reviewToggle').textContent = 'Xem lại bài làm';
+}
+function openReview(){
+  S.reviewOpen = true; $('#reviewList').hidden = false; $('#reviewToggle').textContent = 'Ẩn bài làm';
+  renderQuestions($('#reviewList'), 'rev-q', 'review');
+}
+$('#reviewToggle').addEventListener('click', () => {
+  if (S.reviewOpen) { S.reviewOpen = false; $('#reviewList').hidden = true; $('#reviewToggle').textContent = 'Xem lại bài làm'; }
+  else openReview();
+});
+$('#btnPrint').addEventListener('click', () => window.print());
+$('#btnDownload').addEventListener('click', () => {
+  const r = S.result, lines = [
+    'KẾT QUẢ TRẮC NGHIỆM – LẬP TRÌNH C++ – CHƯƠNG 5: KIỂU DỮ LIỆU TỰ ĐỊNH NGHĨA VÀ TẬP TIN',
+    'Họ và tên: ' + S.student.name,
+    'Mã sinh viên: ' + S.student.id,
+    'Thời điểm nộp: ' + new Date(r.at).toLocaleString('vi-VN') + (r.auto ? ' (tự động nộp do hết giờ)' : ''),
+    'Thời gian làm bài: ' + fmtDur(r.used),
+    'Số câu đúng: ' + r.right + '/' + TOTAL + ' | Sai: ' + r.wrong + ' | Bỏ trống: ' + r.blank,
+    'Điểm (thang 10): ' + fmtScore(r.score),
+    '',
+    'Bài làm: ' + DATA.q.map((q, i) => (i + 1) + ':' + (r.answers[i] || '-')).join(' ')
+  ];
+  const blob = new Blob(['﻿' + lines.join('\r\n')], { type:'text/plain;charset=utf-8' });
+  const a = h('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'KetQua_' + S.student.id.replace(/[^A-Za-z0-9._-]/g,'') + '.txt';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+
+window.addEventListener('beforeunload', e => { if (S.mode === 'exam') { e.preventDefault(); e.returnValue = ''; } });
+
+/* ======= KHỞI TẠO ======= */
+$('#chips').innerHTML = '';
+[TOTAL + ' câu trắc nghiệm', CFG.DURATION_MIN + ' phút', 'Thang điểm 10 (' + fmtScore(10 / TOTAL) + ' điểm/câu)'].forEach(t => { const li = h('li'); li.textContent = t; $('#chips').appendChild(li); });
+renderTeacherBar();
+const saved = load();
+if (saved) {
+  $('#resumeBox').hidden = false;
+  $('#resumeText').textContent = 'Có bài làm đang dở của ' + saved.student.name + ' (' + saved.student.id + ').';
+  $('#inName').value = saved.student.name; $('#inId').value = saved.student.id;
+}
+})();
+</script>
+</body>
+</html>

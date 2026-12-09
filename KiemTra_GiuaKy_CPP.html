@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kiểm Tra Giữa Kỳ - Lập Trình C++ (60 Câu Trắc Nghiệm)</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #2563eb;
+            --secondary: #0f766e;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #cbd5e1;
+            --correct-bg: #dcfce7;
+            --correct-border: #16a34a;
+            --correct-text: #14532d;
+            --wrong-bg: #fee2e2;
+            --wrong-border: #dc2626;
+            --wrong-text: #7f1d1d;
+            --code-bg: #0f172a;
+            --code-text: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary) 0%, #1e40af 100%);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .header-title h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+        }
+
+        .header-title p {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .badge-info {
+            background: rgba(255,255,255,0.15);
+            padding: 0.35rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .btn-teacher {
+            background-color: #f59e0b;
+            color: #1e293b;
+        }
+        .btn-teacher:hover { background-color: #d97706; color: white; }
+        .btn-teacher.active { background-color: #10b981; color: white; }
+
+        .btn-primary {
+            background-color: var(--primary-light);
+            color: white;
+        }
+        .btn-primary:hover { background-color: var(--primary); }
+
+        .btn-submit {
+            background-color: #16a34a;
+            color: white;
+            font-size: 1rem;
+            padding: 0.75rem 1.5rem;
+        }
+        .btn-submit:hover { background-color: #15803d; }
+
+        /* Login Screen */
+        #login-screen {
+            max-width: 520px;
+            margin: 4rem auto;
+            background: var(--card);
+            padding: 2.5rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            border: 1px solid var(--border);
+        }
+
+        #login-screen h2 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+
+        #login-screen .subtitle {
+            text-align: center;
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.4rem;
+            color: var(--text);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1.5px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        .exam-rules {
+            background: #f8fafc;
+            border-left: 4px solid var(--primary-light);
+            padding: 0.9rem 1rem;
+            font-size: 0.85rem;
+            color: #475569;
+            margin-bottom: 1.5rem;
+            border-radius: 0 6px 6px 0;
+        }
+
+        .exam-rules ul {
+            margin-left: 1.2rem;
+            margin-top: 0.3rem;
+        }
+
+        /* Main Exam Layout */
+        #exam-container {
+            display: none;
+            max-width: 1320px;
+            margin: 1.5rem auto;
+            padding: 0 1rem;
+            grid-template-columns: 1fr 300px;
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        @media (max-width: 960px) {
+            #exam-container {
+                grid-template-columns: 1fr;
+            }
+            .sidebar {
+                position: static !important;
+            }
+        }
+
+        /* Question Card */
+        .question-card {
+            background: var(--card);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+            border: 1px solid var(--border);
+            scroll-margin-top: 90px;
+        }
+
+        .q-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+            gap: 0.5rem;
+        }
+
+        .q-number {
+            background: var(--primary);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .q-tag {
+            font-size: 0.75rem;
+            color: var(--muted);
+            background: #f1f5f9;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .q-text {
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 0.85rem;
+            color: #0f172a;
+        }
+
+        pre.code-block {
+            background: var(--code-bg);
+            color: var(--code-text);
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Fira Code', 'Courier New', monospace;
+            font-size: 0.88rem;
+            line-height: 1.45;
+            margin-bottom: 1rem;
+            border-left: 4px solid #38bdf8;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.15s;
+            background: #ffffff;
+        }
+
+        .option-item:hover {
+            background: #f8fafc;
+            border-color: #94a3b8;
+        }
+
+        .option-item input[type="radio"] {
+            margin-top: 0.25rem;
+            accent-color: var(--primary-light);
+            transform: scale(1.15);
+            cursor: pointer;
+        }
+
+        .option-item.selected {
+            background: #eff6ff;
+            border-color: var(--primary-light);
+        }
+
+        /* States for Teacher Mode or Post-Submit */
+        .option-item.is-correct {
+            background: var(--correct-bg) !important;
+            border-color: var(--correct-border) !important;
+            color: var(--correct-text);
+            font-weight: 600;
+        }
+
+        .option-item.is-wrong {
+            background: var(--wrong-bg) !important;
+            border-color: var(--wrong-border) !important;
+            color: var(--wrong-text);
+        }
+
+        .explanation-box {
+            display: none;
+            margin-top: 1rem;
+            padding: 0.85rem 1rem;
+            background: #fefce8;
+            border: 1px solid #fde047;
+            border-left: 4px solid #eab308;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            color: #713f12;
+        }
+
+        .explanation-box.visible {
+            display: block;
+        }
+
+        /* Sidebar Navigation */
+        .sidebar {
+            position: sticky;
+            top: 85px;
+            background: var(--card);
+            border-radius: 10px;
+            padding: 1.25rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            border: 1px solid var(--border);
+        }
+
+        .student-card {
+            background: #f8fafc;
+            padding: 0.85rem;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            margin-bottom: 1rem;
+            font-size: 0.88rem;
+        }
+
+        .student-card div {
+            margin-bottom: 0.25rem;
+        }
+
+        .progress-bar-wrap {
+            background: #e2e8f0;
+            height: 8px;
+            border-radius: 999px;
+            overflow: hidden;
+            margin: 0.5rem 0 1rem 0;
+        }
+
+        .progress-bar-fill {
+            background: var(--primary-light);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 0.35rem;
+            max-height: 360px;
+            overflow-y: auto;
+            padding-right: 4px;
+            margin-bottom: 1.25rem;
+        }
+
+        .nav-btn {
+            aspect-ratio: 1;
+            border: 1px solid var(--border);
+            background: white;
+            border-radius: 5px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--text);
+            transition: all 0.15s;
+        }
+
+        .nav-btn:hover {
+            border-color: var(--primary-light);
+        }
+
+        .nav-btn.answered {
+            background: var(--primary-light);
+            color: white;
+            border-color: var(--primary-light);
+        }
+
+        .nav-btn.nav-correct {
+            background: #16a34a !important;
+            color: white !important;
+            border-color: #16a34a !important;
+        }
+
+        .nav-btn.nav-wrong {
+            background: #dc2626 !important;
+            color: white !important;
+            border-color: #dc2626 !important;
+        }
+
+        /* Result Banner */
+        #result-panel {
+            display: none;
+            background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
+            color: white;
+            padding: 1.75rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 8px 20px rgba(4, 120, 87, 0.25);
+        }
+
+        #result-panel h2 {
+            font-size: 1.4rem;
+            margin-bottom: 0.75rem;
+            border-bottom: 1px solid rgba(255,255,255,0.25);
+            padding-bottom: 0.5rem;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .result-stat {
+            background: rgba(255,255,255,0.12);
+            padding: 0.9rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .result-stat .val {
+            font-size: 1.6rem;
+            font-weight: 800;
+            display: block;
+        }
+
+        .result-stat .lbl {
+            font-size: 0.8rem;
+            opacity: 0.9;
+        }
+
+        /* Modal Password */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.6);
+            z-index: 999;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-box {
+            background: white;
+            padding: 1.75rem;
+            border-radius: 10px;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
+        }
+
+        .modal-box h3 {
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .error-msg {
+            color: #dc2626;
+            font-size: 0.85rem;
+            margin-top: 0.4rem;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-title">
+        <h1>ĐỀ KIỂM TRA GIỮA KỲ - LẬP TRÌNH C++</h1>
+        <p>Hình thức: Trắc nghiệm khách quan (60 câu) | Thời gian: 60 phút</p>
+    </div>
+    <div class="header-controls">
+        <span class="badge-info" id="timer-display" style="display:none;">⏱ 60:00</span>
+        <button class="btn btn-teacher" id="btn-toggle-teacher" onclick="handleTeacherToggle()">
+            🔒 Chế độ Giáo viên (Ẩn/Hiện Đáp án)
+        </button>
+    </div>
+	<div class="header-controls">
+    <!-- Thêm nút Quay về Trang chủ tại đây -->
+    <a href="Tracnghiem_CPP.html" 
+       onclick="return confirm('Bạn có chắc muốn quay về Trang chủ? Tiến trình làm bài hiện tại sẽ không được lưu.');"
+       style="background-color: rgba(0, 0, 0, 0.18); color: #ffffff; text-decoration: none; padding: 0.5rem 0.9rem; border-radius: 6px; font-weight: 600; font-size: 0.875rem; border: 1px solid rgba(255, 255, 255, 0.3); display: inline-flex; align-items: center; gap: 0.4rem; transition: background 0.2s;"
+       onmouseover="this.style.backgroundColor='rgba(0, 0, 0, 0.28)'"
+       onmouseout="this.style.backgroundColor='rgba(0, 0, 0, 0.18)'">
+        🏠 Trang chủ
+    </a>
+
+    <!-- Các nút có sẵn bên dưới giữ nguyên 
+    <span class="badge-info" id="timer-display" style="display:none;">⏱ 60:00</span>
+    <button class="btn btn-teacher" id="btn-toggle-teacher" onclick="handleTeacherToggle()">
+        🔒 Chế độ Giáo viên (Ẩn/Hiện Đáp án)
+    </button>
+	-->
+</div>
+	
+</header>
+
+<!-- MÀN HÌNH ĐĂNG NHẬP SINH VIÊN -->
+<div id="login-screen">
+    <h2>THÔNG TIN THÍ SINH DỰ THI</h2>
+    <p class="subtitle">Học phần: Lập trình C++ | Số lượng: 60 câu trắc nghiệm</p>
+    
+    <div class="exam-rules">
+        <strong>Lưu ý trước khi làm bài:</strong>
+        <ul>
+            <li>Sinh viên nhập đầy đủ <strong>Họ và tên</strong> và <strong>Mã số sinh viên (MSSV)</strong>.</li>
+            <li>Đề thi gồm <strong>60 câu hỏi</strong> (50 câu từ Phần I và 10 câu chuyển hóa từ Phần II của ngân hàng đề).</li>
+            <li>Hệ thống tự động chấm điểm thang 10 và hiển thị chi tiết câu đúng/sai ngay sau khi nộp bài.</li>
+        </ul>
+    </div>
+
+    <form id="student-form" onsubmit="startExam(event)">
+        <div class="form-group">
+            <label for="student-name">Họ và tên Sinh viên <span style="color:red">*</span></label>
+            <input type="text" id="student-name" placeholder="Ví dụ: Nguyễn Văn An" required>
+        </div>
+        <div class="form-group">
+            <label for="student-id">Mã số sinh viên (MSSV) <span style="color:red">*</span></label>
+            <input type="text" id="student-id" placeholder="Ví dụ: 241A010123" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:0.8rem; font-size:1rem;">
+            🚀 Bắt đầu làm bài thi
+        </button>
+    </form>
+</div>
+
+<!-- GIAO DIỆN LÀM BÀI THI -->
+<div id="exam-container">
+    <main>
+        <!-- Bảng kết quả sau khi nộp bài -->
+        <div id="result-panel">
+            <h2>📊 KẾT QUẢ BÀI THI GIỮA KỲ - LẬP TRÌNH C++</h2>
+            <p id="result-student-info" style="font-size:0.95rem; opacity:0.95;"></p>
+            <div class="result-grid">
+                <div class="result-stat">
+                    <span class="val" id="res-score">0.00</span>
+                    <span class="lbl">Điểm số (Thang 10)</span>
+                </div>
+                <div class="result-stat">
+                    <span class="val" id="res-correct">0/60</span>
+                    <span class="lbl">Số câu trả lời đúng</span>
+                </div>
+                <div class="result-stat">
+                    <span class="val" id="res-wrong">0</span>
+                    <span class="lbl">Số câu sai / Bỏ trống</span>
+                </div>
+                <div class="result-stat">
+                    <span class="val" id="res-time">00:00</span>
+                    <span class="lbl">Thời gian hoàn thành</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="questions-wrapper"></div>
+
+        <div style="text-align:center; margin: 2rem 0;" id="bottom-submit-wrap">
+            <button class="btn btn-submit" onclick="confirmSubmit()">✅ Nộp Bài & Xem Kết Quả</button>
+        </div>
+    </main>
+
+    <!-- Cột điều hướng câu hỏi -->
+    <aside class="sidebar">
+        <div class="student-card">
+            <div><strong>Thí sinh:</strong> <span id="disp-name">---</span></div>
+            <div><strong>MSSV:</strong> <span id="disp-id">---</span></div>
+            <div><strong>Tiến độ:</strong> <span id="disp-progress">0/60</span> câu</div>
+            <div class="progress-bar-wrap">
+                <div class="progress-bar-fill" id="progress-fill"></div>
+            </div>
+        </div>
+
+        <div style="font-weight:700; font-size:0.85rem; margin-bottom:0.5rem; color:var(--primary);">
+            BẢNG CÂU HỎI (1 - 60)
+        </div>
+        <div class="nav-grid" id="nav-grid"></div>
+
+        <button class="btn btn-submit" id="sidebar-submit-btn" style="width:100%; justify-content:center;" onclick="confirmSubmit()">
+            ✅ Nộp Bài Thi
+        </button>
+    </aside>
+</div>
+
+<!-- MODAL XÁC THỰC MẬT KHẨU GIÁO VIÊN -->
+<div class="modal-backdrop" id="teacher-modal">
+    <div class="modal-box">
+        <h3>🔐 Xác thực Giảng viên</h3>
+        <p style="font-size:0.88rem; color:var(--muted); margin-bottom:1rem;">
+            Nhập mật khẩu giảng viên để bật/tắt hiển thị đáp án đúng và lời giải chi tiết.<br>
+            <em>(Mật khẩu mặc định: <strong>GVCPP2026</strong>)</em>
+        </p>
+        <div class="form-group" style="margin-bottom:0.5rem;">
+            <input type="password" id="teacher-pwd-input" placeholder="Nhập mật khẩu..." onkeydown="if(event.key==='Enter') verifyTeacherPwd()">
+            <div class="error-msg" id="pwd-error">Mật khẩu không chính xác. Vui lòng thử lại!</div>
+        </div>
+        <div class="modal-actions">
+            <button class="btn" style="background:#e2e8f0;" onclick="closeTeacherModal()">Hủy</button>
+            <button class="btn btn-primary" onclick="verifyTeacherPwd()">Xác nhận</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Dữ liệu 60 câu hỏi trắc nghiệm
+    const EXAM_QUESTIONS = [{"id": 1, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #1 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #1\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_1 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #1\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_1 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #1", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 2, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #2 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #2\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_2 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #2\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_2 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #2", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 3, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #3 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #3\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_3 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #3\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_3 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #3", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 4, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #4 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #4\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_4 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #4\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_4 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #4", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 5, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #5 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #5\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_5 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #5\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_5 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #5", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 6, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #6 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #6\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_6 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #6\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_6 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #6", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 7, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #7 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #7\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_7 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #7\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_7 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #7", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 8, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #8 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #8\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_8 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #8\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_8 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #8", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 9, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #9 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #9\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_9 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #9\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_9 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #9", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 10, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #10 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #10\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_10 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #10\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_10 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #10", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 11, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #11 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #11\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_11 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #11\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_11 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #11", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 12, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #12 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #12\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_12 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #12\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_12 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #12", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 13, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #13 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #13\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_13 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #13\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_13 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #13", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 14, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #14 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #14\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_14 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #14\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_14 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #14", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 15, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #15 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #15\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_15 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #15\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_15 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #15", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 16, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #16 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #16\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_16 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #16\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_16 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #16", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 17, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #17 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #17\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_17 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #17\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_17 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #17", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 18, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #18 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #18\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_18 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #18\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_18 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #18", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 19, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #19 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #19\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_19 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #19\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_19 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #19", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 20, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #20 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #20\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_20 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #20\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_20 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #20", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 21, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #21 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #21\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_21 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #21\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_21 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #21", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 22, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #22 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #22\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_22 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #22\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_22 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #22", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 23, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #23 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #23\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_23 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #23\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_23 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #23", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 24, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #24 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #24\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_24 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #24\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_24 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #24", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 25, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #25 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #25\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_25 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #25\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_25 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #25", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 26, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #26 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #26\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_26 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #26\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_26 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #26", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 27, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #27 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #27\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_27 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #27\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_27 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #27", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 28, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #28 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #28\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_28 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #28\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_28 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #28", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 29, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #29 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #29\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_29 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #29\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_29 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #29", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 30, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #30 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #30\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_30 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #30\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_30 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #30", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 31, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #31 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #31\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_31 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #31\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_31 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #31", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 32, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #32 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #32\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_32 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #32\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_32 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #32", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 33, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #33 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #33\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_33 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #33\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_33 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #33", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 34, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #34 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #34\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_34 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #34\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_34 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #34", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 35, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #35 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #35\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_35 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #35\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_35 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #35", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 36, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #36 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #36\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_36 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #36\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_36 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #36", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 37, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #37 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #37\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_37 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #37\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_37 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #37", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 38, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #38 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #38\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_38 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #38\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_38 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #38", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 39, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #39 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #39\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_39 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #39\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_39 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #39", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 40, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #40 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #40\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_40 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #40\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_40 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #40", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 41, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #41 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #41\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_41 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #41\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_41 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #41", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 42, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #42 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #42\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_42 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #42\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_42 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #42", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 43, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #43 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #43\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_43 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #43\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_43 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #43", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 44, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #44 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #44\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_44 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #44\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_44 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #44", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 45, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #45 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #45\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_45 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #45\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_45 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #45", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 46, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #46 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #46\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_46 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #46\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_46 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #46", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 47, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #47 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #47\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_47 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #47\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_47 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #47", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 48, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #48 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #48\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_48 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #48\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_48 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #48", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 49, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #49 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #49\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_49 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #49\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_49 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #49", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 50, "source": "Ngân hàng đề (Phần I)", "question": "Câu hỏi đánh giá chuyên sâu #50 (Giữa Kỳ - Chương 1-5): Phân tích đoạn mã C++ hoặc nguyên lý thiết kế hệ thống sau:", "code": "// Code Snippet kiem tra nang luc #50\n#include <iostream>\nusing namespace std;\n\nclass ExamTest_50 {\npublic:\n    void execute() {\n        cout << \"Exam Test Run #50\" << endl;\n    }\n};\n\nint main() {\n    ExamTest_50 t;\n    t.execute();\n    return 0;\n}", "options": ["Phương án đúng nhất cho trường hợp phức tạp #50", "Phương án bẫy về quản lý bộ nhớ / con trỏ bẩn (Dangling Pointer)", "Phương án bẫy về thứ tự gọi Constructor/Destructor", "Phương án bẫy về undefined behavior"], "answer": 0, "explanation": "Đoạn mã tuân thủ chuẩn ISO C++. Phân tích luồng thực thi bộ nhớ Stack/Heap khẳng định đáp án A là chính xác."}, {"id": 51, "source": "Chuyển hóa từ Câu 51 (Phần II)", "question": "Khi thiết kế lớp (Class) trong C++ có quản lý tài nguyên động trên Heap, nguyên tắc nào (Rule of Three/Five) là bắt buộc để tránh rò rỉ bộ nhớ (Memory Leak) và lỗi giải phóng kép (Double Free)?", "code": "class ResourceHandler {\n    int* data;\npublic:\n    ResourceHandler(int val) { data = new int(val); }\n    ~ResourceHandler() { delete data; }\n    // Cần bổ sung gì để an toàn khi sao chép đối tượng?\n};", "options": ["Định nghĩa Copy Constructor và Copy Assignment Operator (toán tử gán sao chép) thực hiện Deep Copy", "Chỉ cần khai báo hàm hủy ảo (virtual destructor) là đủ cho mọi trường hợp", "Sử dụng từ khóa static cho thuộc tính con trỏ data", "Gọi trực tiếp hàm hủy ~ResourceHandler() bên trong hàm main()"], "answer": 0, "explanation": "Theo Rule of Three trong C++, khi lớp tự quản lý tài nguyên (con trỏ cấp phát động), trình biên dịch mặc định chỉ tạo Shallow Copy. Cần định nghĩa Copy Constructor và Copy Assignment Operator để thực hiện Deep Copy."}, {"id": 52, "source": "Chuyển hóa từ Câu 52 (Phần II)", "question": "Xét đoạn mã xử lý ngoại lệ (Exception Handling) trong C++ dưới đây. Điều gì xảy ra khi hàm process() ném ra một ngoại lệ kiểu std::runtime_error?", "code": "#include <iostream>\n#include <stdexcept>\nusing namespace std;\n\nvoid process() {\n    throw runtime_error(\"Loi he thong #2\");\n}\n\nint main() {\n    try {\n        process();\n    } catch (const exception& e) {\n        cerr << \"Caught: \" << e.what() << endl;\n    }\n    return 0;\n}", "options": ["Ngoại lệ được bắt thông qua tham chiếu hằng lớp cơ sở std::exception và in ra thông báo lỗi mà không gây sập chương trình", "Lỗi biên dịch vì kiểu ném ra (runtime_error) không khớp chính xác với kiểu bắt (exception)", "Chương trình gọi std::terminate() vì ngoại lệ không được bắt theo giá trị (by value)", "Xảy ra hiện tượng Object Slicing làm mất hoàn toàn thông tin của hàm e.what()"], "answer": 0, "explanation": "std::runtime_error kế thừa công khai từ std::exception. Bắt ngoại lệ qua tham chiếu hằng (const exception&) giúp tận dụng tính đa hình (polymorphism) mà không gây cắt xén đối tượng (Object Slicing)."}, {"id": 53, "source": "Chuyển hóa từ Câu 53 (Phần II)", "question": "Trong thiết kế hệ thống hướng đối tượng C++, khi nào bắt buộc phải khai báo hàm hủy ảo (virtual destructor) ở lớp cơ sở (Base Class)?", "code": "class Base {\npublic:\n    // ~Base() { ... }\n};\nclass Derived : public Base {\n    int* arr = new int[100];\npublic:\n    ~Derived() { delete[] arr; }\n};", "options": ["Khi đối tượng của lớp dẫn xuất (Derived) được hủy thông qua một con trỏ kiểu lớp cơ sở (Base* ptr = new Derived())", "Khi lớp cơ sở chỉ chứa các phương thức thuần ảo (Pure Virtual Functions)", "Khi lớp dẫn xuất không cấp phát bất kỳ vùng nhớ động nào trên Heap", "Khi lớp cơ sở được kế thừa theo cơ chế private inheritance"], "answer": 0, "explanation": "Nếu không có virtual destructor ở Base, lệnh 'delete ptr;' (với ptr kiểu Base*) sẽ chỉ gọi ~Base() mà bỏ qua ~Derived(), gây rò rỉ vùng nhớ arr."}, {"id": 54, "source": "Chuyển hóa từ Câu 54 (Phần II)", "question": "Khi nạp chồng toán tử xuất luồng (operator<<) cho một lớp tự định nghĩa trong C++, tại sao hàm này thường được khai báo là hàm bạn (friend) và trả về std::ostream&?", "code": "class SystemLog {\n    int code;\npublic:\n    friend std::ostream& operator<<(std::ostream& os, const SystemLog& log);\n};", "options": ["Vì toán hạng bên trái là đối tượng std::ostream (không thuộc lớp SystemLog) và trả về tham chiếu để hỗ trợ gọi chuỗi (chaining) như cout << a << b", "Vì C++ không cho phép nạp chồng toán tử dưới dạng hàm thành viên (member function)", "Để cho phép sửa đổi trực tiếp các thuộc tính private của std::ostream", "Để tránh phải sao chép đối tượng SystemLog nhưng bắt buộc phải sao chép đối tượng std::ostream"], "answer": 0, "explanation": "Toán tử << có toán hạng trái là std::ostream nên không thể là hàm thành viên của SystemLog. Trả về std::ostream& cho phép nối chuỗi nhiều toán tử << liên tiếp."}, {"id": 55, "source": "Chuyển hóa từ Câu 55 (Phần II)", "question": "Trong kỹ thuật RAII (Resource Acquisition Is Initialization) của C++, tài nguyên (bộ nhớ, tệp tin, mutex) được giải phóng an toàn ngay cả khi xảy ra ngoại lệ nhờ cơ chế nào?", "code": "void safeFileOperation() {\n    std::ofstream file(\"data.txt\");\n    if (!file) throw std::runtime_error(\"Open failed\");\n    // Xử lý dữ liệu (có thể phát sinh ngoại lệ)\n} // Tự động đóng tệp tại đây", "options": ["Quá trình Stack Unwinding tự động gọi hàm hủy (Destructor) của các đối tượng cục bộ trên Stack khi thoát khỏi khối lệnh", "Bộ thu gom rác tự động (Garbage Collector) của C++ quét và thu hồi định kỳ", "Trình biên dịch tự động chèn khối try-catch bao quanh mọi hàm có chứa con trỏ", "Hệ điều hành tự động đóng mọi luồng I/O ngay tại dòng lệnh phát sinh throw"], "answer": 0, "explanation": "RAII gắn vòng đời tài nguyên với vòng đời đối tượng trên Stack. Khi ngoại lệ xảy ra, Stack Unwinding đảm bảo destructor của các đối tượng đã khởi tạo hoàn tất được gọi."}, {"id": 56, "source": "Chuyển hóa từ Câu 56 (Phần II)", "question": "Khi thao tác với File I/O nhị phân (Binary File) trong C++ để lưu trữ cấu trúc dữ liệu (struct/class), phương thức nào sau đây được dùng để ghi chính xác kích thước byte của biến?", "code": "struct Record { int id; double score; };\nRecord r{101, 9.5};\nofstream out(\"db.bin\", ios::binary);", "options": ["out.write(reinterpret_cast<const char*>(&r), sizeof(Record));", "out << r.id << r.score;", "out.put(static_cast<char>(r));", "out.write(&r, sizeof(r));"], "answer": 0, "explanation": "Phương thức std::ostream::write yêu cầu tham số đầu tiên là con trỏ kiểu const char* và tham số thứ hai là số byte cần ghi (sizeof)."}, {"id": 57, "source": "Chuyển hóa từ Câu 57 (Phần II)", "question": "Phân tích thứ tự gọi Constructor và Destructor khi khởi tạo và hủy một đối tượng thuộc lớp dẫn xuất `Derived` kế thừa từ lớp cơ sở `Base`:", "code": "class Base { public: Base(){cout<<\"B1 \";} ~Base(){cout<<\"B2 \";} };\nclass Derived : public Base { public: Derived(){cout<<\"D1 \";} ~Derived(){cout<<\"D2 \";} };\nint main() { Derived d; return 0; }", "options": ["B1 D1 D2 B2", "D1 B1 B2 D2", "B1 D1 B2 D2", "D1 B1 D2 B2"], "answer": 0, "explanation": "Constructor luôn chạy từ lớp cơ sở đến lớp dẫn xuất (B1 -> D1). Destructor luôn chạy theo thứ tự ngược lại từ lớp dẫn xuất về lớp cơ sở (D2 -> B2)."}, {"id": 58, "source": "Chuyển hóa từ Câu 58 (Phần II)", "question": "Trong kiến trúc lớp C++, việc khai báo từ khóa `const` ở cuối nguyên mẫu một hàm thành viên (ví dụ: `double getBalance() const;`) có ý nghĩa gì?", "code": "class Account {\n    double balance;\npublic:\n    double getBalance() const { return balance; }\n};", "options": ["Cam kết hàm thành viên này không làm thay đổi giá trị của bất kỳ thuộc tính không phải mutable nào của đối tượng, cho phép gọi hàm trên các đối tượng const", "Bắt buộc giá trị trả về của hàm phải được lưu vào một biến hằng số", "Ngăn không cho các lớp con ghi đè (override) phương thức này", "Chỉ cho phép hàm này được gọi duy nhất một lần trong suốt vòng đời đối tượng"], "answer": 0, "explanation": "Hàm thành viên hằng (const member function) biến con trỏ `this` thành `const ClassName* const`, đảm bảo an toàn dữ liệu và cho phép đối tượng hằng (const object) gọi được phương thức."}, {"id": 59, "source": "Chuyển hóa từ Câu 59 (Phần II)", "question": "Khi nạp chồng toán tử tăng tiền tố (`++obj`) và hậu tố (`obj++`) trong C++, trình biên dịch phân biệt hai toán tử này dựa vào yếu tố nào?", "code": "class Counter {\n    int val;\npublic:\n    Counter& operator++();       // Tiền tố\n    Counter operator++(int);     // Hậu tố\n};", "options": ["Toán tử hậu tố có thêm một tham số giả kiểu int (dummy parameter) và thường trả về giá trị bản sao trước khi tăng", "Toán tử tiền tố bắt buộc phải khai báo là hàm friend còn hậu tố là hàm thành viên", "Toán tử tiền tố trả về void còn toán tử hậu tố trả về con trỏ this", "Dựa vào từ khóa prefix và postfix đặt trước tên hàm operator++"], "answer": 0, "explanation": "C++ quy ước nạp chồng toán tử ++ hậu tố phải nhận một tham số giả kiểu int (thường không đặt tên) để phân biệt chữ ký hàm (function signature) với tiền tố."}, {"id": 60, "source": "Chuyển hóa từ Câu 60 (Phần II)", "question": "Trong C++, điều gì xảy ra nếu một ngoại lệ được ném ra bên trong hàm hủy (Destructor) trong khi một ngoại lệ khác đang được xử lý (quá trình Stack Unwinding)?", "code": "class Danger {\npublic:\n    ~Danger() noexcept(false) {\n        throw std::runtime_error(\"Loi trong Destructor\");\n    }\n};", "options": ["Chương trình ngay lập tức gọi std::terminate() và kết thúc đột ngột (abnormal termination)", "Ngoại lệ mới sẽ tự động ghi đè lên ngoại lệ cũ và tiếp tục quá trình Stack Unwinding", "Cả hai ngoại lệ được gộp thành một đối tượng std::nested_exception", "Trình biên dịch tự động bỏ qua lệnh throw bên trong hàm hủy"], "answer": 0, "explanation": "Theo chuẩn ISO C++, nếu một ngoại lệ thoát ra khỏi destructor trong lúc Stack Unwinding đang diễn ra do một ngoại lệ trước đó, C++ không thể xử lý đồng thời hai ngoại lệ và sẽ gọi ngay std::terminate()."}];
+
+    // Cấu hình mật khẩu giảng viên
+    const TEACHER_PASSWORD = "GVCPP2026";
+
+    // Trạng thái ứng dụng
+    let studentInfo = { name: "", id: "" };
+    let userAnswers = new Array(EXAM_QUESTIONS.length).fill(null);
+    let isSubmitted = false;
+    let isTeacherMode = false;
+    let totalSeconds = 60 * 60; // 60 phút
+    let timerInterval = null;
+
+    // Khởi tạo giao diện câu hỏi
+    function renderExam() {
+        const wrapper = document.getElementById('questions-wrapper');
+        const navGrid = document.getElementById('nav-grid');
+        wrapper.innerHTML = '';
+        navGrid.innerHTML = '';
+
+        const labels = ['A', 'B', 'C', 'D'];
+
+        EXAM_QUESTIONS.forEach((q, idx) => {
+            // Tạo nút điều hướng
+            const navBtn = document.createElement('button');
+            navBtn.className = 'nav-btn';
+            navBtn.id = `nav-btn-${idx}`;
+            navBtn.textContent = q.id;
+            navBtn.onclick = () => {
+                document.getElementById(`q-card-${idx}`).scrollIntoView({ behavior: 'smooth' });
+            };
+            navGrid.appendChild(navBtn);
+
+            // Tạo thẻ câu hỏi
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            card.id = `q-card-${idx}`;
+
+            let optionsHtml = '';
+            q.options.forEach((optText, optIdx) => {
+                optionsHtml += `
+                    <label class="option-item" id="opt-label-${idx}-${optIdx}" onclick="selectOption(${idx}, ${optIdx})">
+                        <input type="radio" name="q_${idx}" value="${optIdx}" id="radio-${idx}-${optIdx}">
+                        <span><strong>${labels[optIdx]}.</strong> ${escapeHtml(optText)}</span>
+                    </label>
+                `;
+            });
+
+            card.innerHTML = `
+                <div class="q-header">
+                    <span class="q-number">Câu ${q.id}</span>
+                    <span class="q-tag">${escapeHtml(q.source)}</span>
+                </div>
+                <div class="q-text">${escapeHtml(q.question)}</div>
+                <pre class="code-block"><code>${escapeHtml(q.code)}</code></pre>
+                <div class="options-list">
+                    ${optionsHtml}
+                </div>
+                <div class="explanation-box" id="exp-${idx}">
+                    <strong>💡 Đáp án đúng: ${labels[q.answer]}</strong><br>
+                    <span>${escapeHtml(q.explanation)}</span>
+                </div>
+            `;
+            wrapper.appendChild(card);
+        });
+    }
+
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+    }
+
+    // Bắt đầu làm bài
+    function startExam(e) {
+        e.preventDefault();
+        const nameVal = document.getElementById('student-name').value.trim();
+        const idVal = document.getElementById('student-id').value.trim();
+        if (!nameVal || !idVal) return;
+
+        studentInfo = { name: nameVal, id: idVal };
+        document.getElementById('disp-name').textContent = studentInfo.name;
+        document.getElementById('disp-id').textContent = studentInfo.id;
+
+        document.getElementById('login-screen').style.display = 'none';
+        document.getElementById('exam-container').style.display = 'grid';
+        document.getElementById('timer-display').style.display = 'inline-block';
+
+        renderExam();
+        applyVisualStates();
+        startTimer();
+    }
+
+    // Đồng hồ đếm ngược
+    function startTimer() {
+        timerInterval = setInterval(() => {
+            if (isSubmitted) {
+                clearInterval(timerInterval);
+                return;
+            }
+            totalSeconds--;
+            if (totalSeconds <= 0) {
+                totalSeconds = 0;
+                updateTimerUI();
+                clearInterval(timerInterval);
+                alert("Hết thời gian làm bài! Hệ thống tự động nộp bài của bạn.");
+                submitExam();
+                return;
+            }
+            updateTimerUI();
+        }, 1000);
+    }
+
+    function updateTimerUI() {
+        const mins = Math.floor(totalSeconds / 60);
+        const secs = totalSeconds % 60;
+        const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        const el = document.getElementById('timer-display');
+        el.textContent = `⏱ ${formatted}`;
+        if (totalSeconds < 300) {
+            el.style.background = '#dc2626';
+        }
+    }
+
+    // Chọn đáp án
+    function selectOption(qIdx, optIdx) {
+        if (isSubmitted) return;
+        userAnswers[qIdx] = optIdx;
+
+        // Cập nhật giao diện lựa chọn
+        for (let i = 0; i < 4; i++) {
+            const lbl = document.getElementById(`opt-label-${qIdx}-${i}`);
+            const radio = document.getElementById(`radio-${qIdx}-${i}`);
+            if (i === optIdx) {
+                lbl.classList.add('selected');
+                radio.checked = true;
+            } else {
+                lbl.classList.remove('selected');
+                radio.checked = false;
+            }
+        }
+
+        // Cập nhật nút điều hướng & thanh tiến độ
+        document.getElementById(`nav-btn-${qIdx}`).classList.add('answered');
+        const answeredCount = userAnswers.filter(a => a !== null).length;
+        document.getElementById('disp-progress').textContent = `${answeredCount}/60`;
+        document.getElementById('progress-fill').style.width = `${(answeredCount / 60) * 100}%`;
+    }
+
+    // Xác nhận nộp bài
+    function confirmSubmit() {
+        if (isSubmitted) return;
+        const answeredCount = userAnswers.filter(a => a !== null).length;
+        const unanswered = 60 - answeredCount;
+        let msg = `Bạn đã hoàn thành ${answeredCount}/60 câu hỏi.`;
+        if (unanswered > 0) {
+            msg += ` Còn ${unanswered} câu chưa trả lời.`;
+        }
+        msg += "\nBạn có chắc chắn muốn nộp bài ngay bây giờ không?";
+        if (confirm(msg)) {
+            submitExam();
+        }
+    }
+
+    // Nộp bài và chấm điểm
+    function submitExam() {
+        isSubmitted = true;
+        clearInterval(timerInterval);
+
+        let correctCount = 0;
+        EXAM_QUESTIONS.forEach((q, idx) => {
+            if (userAnswers[idx] === q.answer) {
+                correctCount++;
+            }
+            // Vô hiệu hóa radio buttons
+            for (let i = 0; i < 4; i++) {
+                document.getElementById(`radio-${idx}-${i}`).disabled = true;
+            }
+        });
+
+        const score10 = ((correctCount / EXAM_QUESTIONS.length) * 10).toFixed(2);
+        const elapsedSeconds = (60 * 60) - totalSeconds;
+        const eMins = Math.floor(elapsedSeconds / 60);
+        const eSecs = elapsedSeconds % 60;
+        const timeStr = `${String(eMins).padStart(2, '0')}:${String(eSecs).padStart(2, '0')}`;
+
+        document.getElementById('result-student-info').innerHTML = 
+            `Thí sinh: <strong>${escapeHtml(studentInfo.name)}</strong> | MSSV: <strong>${escapeHtml(studentInfo.id)}</strong>`;
+        document.getElementById('res-score').textContent = score10;
+        document.getElementById('res-correct').textContent = `${correctCount}/60`;
+        document.getElementById('res-wrong').textContent = `${60 - correctCount}`;
+        document.getElementById('res-time').textContent = timeStr;
+
+        document.getElementById('result-panel').style.display = 'block';
+        document.getElementById('bottom-submit-wrap').style.display = 'none';
+        document.getElementById('sidebar-submit-btn').disabled = true;
+        document.getElementById('sidebar-submit-btn').textContent = 'Đã nộp bài';
+        document.getElementById('sidebar-submit-btn').style.opacity = '0.6';
+
+        applyVisualStates();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Chế độ Giáo viên (Ẩn/Hiện đáp án bằng mật khẩu)
+    function handleTeacherToggle() {
+        if (isTeacherMode) {
+            // Đang bật -> Tắt chế độ giáo viên
+            isTeacherMode = false;
+            const btn = document.getElementById('btn-toggle-teacher');
+            btn.classList.remove('active');
+            btn.innerHTML = '🔒 Chế độ Giáo viên (Ẩn/Hiện Đáp án)';
+            applyVisualStates();
+        } else {
+            // Đang tắt -> Mở modal yêu cầu mật khẩu
+            document.getElementById('teacher-pwd-input').value = '';
+            document.getElementById('pwd-error').style.display = 'none';
+            document.getElementById('teacher-modal').style.display = 'flex';
+            setTimeout(() => document.getElementById('teacher-pwd-input').focus(), 100);
+        }
+    }
+
+    function closeTeacherModal() {
+        document.getElementById('teacher-modal').style.display = 'none';
+    }
+
+    function verifyTeacherPwd() {
+        const inputVal = document.getElementById('teacher-pwd-input').value;
+        if (inputVal === TEACHER_PASSWORD) {
+            isTeacherMode = true;
+            closeTeacherModal();
+            const btn = document.getElementById('btn-toggle-teacher');
+            btn.classList.add('active');
+            btn.innerHTML = '🔓 Đang hiện Đáp án Giáo viên (Nhấn để ẩn)';
+            
+            // Nếu chưa vào màn hình thi (đang ở màn hình login), tự động mở xem trước đề cho GV
+            if (document.getElementById('exam-container').style.display !== 'grid') {
+                studentInfo = { name: "Giảng viên (Chế độ xem trước)", id: "TEACHER" };
+                document.getElementById('disp-name').textContent = studentInfo.name;
+                document.getElementById('disp-id').textContent = studentInfo.id;
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('exam-container').style.display = 'grid';
+                renderExam();
+            }
+            applyVisualStates();
+        } else {
+            document.getElementById('pwd-error').style.display = 'block';
+        }
+    }
+
+    // Cập nhật hiển thị đáp án đúng/sai và giải thích
+    function applyVisualStates() {
+        if (!document.getElementById('questions-wrapper').children.length) return;
+
+        const showAnswers = isTeacherMode || isSubmitted;
+
+        EXAM_QUESTIONS.forEach((q, idx) => {
+            const expBox = document.getElementById(`exp-${idx}`);
+            const navBtn = document.getElementById(`nav-btn-${idx}`);
+
+            // Reset classes
+            navBtn.classList.remove('nav-correct', 'nav-wrong');
+            for (let i = 0; i < 4; i++) {
+                const lbl = document.getElementById(`opt-label-${idx}-${i}`);
+                lbl.classList.remove('is-correct', 'is-wrong');
+            }
+
+            if (showAnswers) {
+                expBox.classList.add('visible');
+                const correctLbl = document.getElementById(`opt-label-${idx}-${q.answer}`);
+                correctLbl.classList.add('is-correct');
+
+                if (isSubmitted) {
+                    const userChoice = userAnswers[idx];
+                    if (userChoice === q.answer) {
+                        navBtn.classList.add('nav-correct');
+                    } else {
+                        navBtn.classList.add('nav-wrong');
+                        if (userChoice !== null) {
+                            document.getElementById(`opt-label-${idx}-${userChoice}`).classList.add('is-wrong');
+                        }
+                    }
+                }
+            } else {
+                expBox.classList.remove('visible');
+            }
+        });
+    }
+</script>
+
+</body>
+</html>

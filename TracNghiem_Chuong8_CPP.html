@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trắc nghiệm Chương 8 – Kế thừa và Đa hình | Lập trình C++</title>
+<style>
+:root{
+  --bg:#f3f4f8; --surface:#ffffff; --ink:#1a2030; --muted:#566074; --line:#dde1ea;
+  --brand:#2a4bd7; --brand-ink:#ffffff; --brand-soft:#e9edff;
+  --ok:#136c41; --ok-soft:#e0f4e9; --bad:#b3261e; --bad-soft:#fdebea;
+  --warn:#8a5200; --warn-soft:#fff1d6;
+  --code-bg:#161b27; --code-ink:#e6eaf5;
+  --shadow:0 1px 2px rgba(20,30,60,.06),0 8px 24px rgba(20,30,60,.06);
+  --radius:12px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0e121a; --surface:#171c28; --ink:#e8ebf3; --muted:#9aa4b8; --line:#2a3245;
+    --brand:#86a0ff; --brand-ink:#0b1022; --brand-soft:#1d2744;
+    --ok:#5fd699; --ok-soft:#12301f; --bad:#ff948d; --bad-soft:#3b1b1a;
+    --warn:#ffc563; --warn-soft:#3a2b10;
+    --code-bg:#0a0d14; --code-ink:#dfe4f2;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.3);
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+.mono,pre,code{font-family:"Cascadia Mono",Consolas,"SF Mono",Menlo,"Liberation Mono",monospace}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px max(16px,calc((100% - 1120px)/2));background:var(--surface);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{flex:none;width:34px;height:34px;border-radius:9px;background:var(--brand);color:var(--brand-ink);
+  display:grid;place-items:center;font-weight:700;font-size:13px;letter-spacing:-.5px}
+.brand b{display:block;font-size:15px;line-height:1.2}
+.brand small{color:var(--muted);font-size:12.5px}
+#teacherBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pill{font-size:12.5px;padding:4px 10px;border-radius:99px;background:var(--warn-soft);color:var(--warn);font-weight:600}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--surface);
+  padding:9px 16px;border-radius:9px;cursor:pointer;font-weight:600;font-size:14.5px;transition:background .12s,border-color .12s,transform .05s}
+.btn:hover{background:var(--brand-soft);border-color:var(--brand)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+.btn.primary:hover{filter:brightness(1.08);background:var(--brand)}
+.btn.lg{padding:12px 22px;font-size:16px;border-radius:10px}
+.btn.sm{padding:6px 12px;font-size:13px}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.link{background:none;border:0;color:var(--brand);cursor:pointer;padding:0;font-size:13.5px;text-decoration:underline}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--brand) 55%,transparent);outline-offset:2px}
+
+main{padding:24px max(16px,calc((100% - 1120px)/2)) 80px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+
+/* start */
+.start{max-width:760px;margin:12px auto 0;padding:32px}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--brand)}
+.start h1{margin:6px 0 4px;font-size:clamp(24px,4vw,32px);line-height:1.2;letter-spacing:-.01em}
+.start p.sub{margin:0 0 20px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px;padding:0;list-style:none}
+.chips li{padding:5px 12px;border-radius:99px;background:var(--brand-soft);color:var(--brand);font-size:13.5px;font-weight:600}
+.rules{margin:0 0 24px;padding:14px 18px 14px 36px;background:var(--bg);border-radius:10px;color:var(--muted);font-size:14.5px}
+.rules li{margin:3px 0}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.field label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+.field input{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:9px;background:var(--surface)}
+.field input:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 25%,transparent)}
+.field .err{color:var(--bad);font-size:13px;min-height:18px;margin-top:4px}
+.field.invalid input{border-color:var(--bad)}
+.actions{margin-top:8px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.resume{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:12px 16px;margin-bottom:20px;font-size:14.5px}
+.resume .btn{color:var(--ink)}
+
+/* exam bar */
+.exam-bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  padding:10px 16px;margin:-8px 0 16px;background:color-mix(in srgb,var(--surface) 94%,transparent);
+  backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.who{min-width:0;flex:1 1 180px;line-height:1.25}
+.who b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who span{font-size:13px;color:var(--muted)}
+.prog{flex:1 1 200px;min-width:140px}
+.progbar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.progbar i{display:block;height:100%;width:0;background:var(--brand);transition:width .2s}
+.prog span{font-size:12.5px;color:var(--muted)}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:20px;padding:4px 12px;border-radius:9px;background:var(--brand-soft);color:var(--brand)}
+.timer.low{background:var(--bad-soft);color:var(--bad)}
+.banner{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;
+  background:var(--warn-soft);color:var(--warn);padding:12px 16px;border-radius:10px;margin-bottom:16px;font-weight:600}
+
+.exam-grid{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:20px;align-items:start}
+.nav{position:sticky;top:86px;padding:16px}
+.nav summary{font-weight:700;font-size:14px;cursor:pointer;margin-bottom:10px;list-style:none}
+.nav summary::-webkit-details-marker{display:none}
+.nav:not([open]) summary{margin-bottom:0}
+@media (min-width:901px){.nav summary{pointer-events:none}}
+.navgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.navgrid button{padding:7px 0;min-width:0;border-radius:7px;border:1px solid var(--line);background:var(--surface);cursor:pointer;
+  font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+.navgrid button:hover{border-color:var(--brand)}
+.navgrid button.done{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.navgrid button.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.navgrid button.wrong{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.navgrid button.blank{background:var(--bg);color:var(--muted)}
+.legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;font-size:12.5px;color:var(--muted)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid var(--line)}
+.legend .a{background:var(--brand);border-color:var(--brand)}
+.legend .r{background:var(--ok-soft);border-color:var(--ok)}
+.legend .w{background:var(--bad-soft);border-color:var(--bad)}
+
+/* question card */
+#qlist,#reviewList{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;scroll-margin-top:92px}
+.qhead{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.qno{font-weight:700;color:var(--brand);font-size:14px;letter-spacing:.02em}
+.chip{font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px}
+.chip.right{background:var(--ok-soft);color:var(--ok)}
+.chip.wrong{background:var(--bad-soft);color:var(--bad)}
+.chip.blank{background:var(--bg);color:var(--muted)}
+.qtext{margin:0 0 12px;font-weight:600;font-size:16.5px}
+pre{margin:0 0 14px;padding:14px 16px;background:var(--code-bg);color:var(--code-ink);border-radius:10px;overflow:auto;font-size:14px;line-height:1.55}
+pre code{font-family:inherit;white-space:pre}
+.opts{display:grid;gap:8px}
+.opt{position:relative;display:flex;gap:12px;align-items:flex-start;padding:11px 14px;border:1.5px solid var(--line);
+  border-radius:10px;cursor:pointer;transition:border-color .12s,background .12s}
+.opt:hover{border-color:var(--brand);background:var(--brand-soft)}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt:focus-within{outline:3px solid color-mix(in srgb,var(--brand) 55%,transparent);outline-offset:1px}
+.key{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13.5px;
+  background:var(--bg);border:1.5px solid var(--line)}
+.txt{padding-top:2px;overflow-wrap:anywhere}
+.opt.chosen{border-color:var(--brand);background:var(--brand-soft)}
+.opt.chosen .key{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.right .key{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .key{background:var(--bad);border-color:var(--bad);color:var(--surface)}
+.opt.is-key{border-color:var(--ok);box-shadow:0 0 0 2px color-mix(in srgb,var(--ok) 30%,transparent)}
+.opt.is-key .key{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
+.keytag{margin-left:auto;flex:none;font-size:12px;font-weight:700;color:var(--ok);background:var(--ok-soft);padding:2px 9px;border-radius:99px;align-self:center}
+.readonly .opt{cursor:default}
+.readonly .opt:not(.chosen):not(.is-key):hover{border-color:var(--line);background:transparent}
+.explain{margin-top:12px;padding:11px 14px;border-radius:10px;background:var(--ok-soft);color:var(--ink);font-size:14.5px;border-left:4px solid var(--ok)}
+.qfoot{margin-top:10px;min-height:18px}
+
+/* key table */
+.keytable{padding:16px;margin-bottom:16px}
+.keytable h3{margin:0 0 10px;font-size:15px}
+.keygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:6px}
+.keygrid span{padding:6px 8px;border:1px solid var(--line);border-radius:7px;font-size:13.5px;text-align:center;background:var(--bg)}
+.keygrid b{color:var(--ok);margin-left:4px}
+
+/* result */
+.result{max-width:820px;margin:0 auto}
+.res-hero{padding:32px;text-align:center}
+.res-hero h2{margin:0 0 4px;font-size:15px;color:var(--muted);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.res-name{font-size:22px;font-weight:700}
+.res-id{color:var(--muted);margin-bottom:18px}
+.score{display:inline-flex;align-items:baseline;gap:6px;padding:10px 28px;border-radius:16px;background:var(--brand-soft);color:var(--brand)}
+.score b{font-size:56px;line-height:1.1;font-variant-numeric:tabular-nums}
+.score span{font-size:20px;font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0 0}
+.stat{padding:14px 8px;border-radius:10px;background:var(--bg)}
+.stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.stat small{color:var(--muted);font-size:13px}
+.stat.ok b{color:var(--ok)} .stat.bad b{color:var(--bad)}
+.res-sec{padding:22px;margin-top:16px}
+.res-sec h3{margin:0 0 12px;font-size:16px}
+.res-note{color:var(--muted);font-size:14px;margin:0 0 12px}
+.res-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;justify-content:center}
+#resGrid{grid-template-columns:repeat(10,1fr)}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(10,14,24,.55);display:grid;place-items:center;padding:16px}
+.dialog{width:min(440px,100%);padding:24px}
+.dialog h3{margin:0 0 8px;font-size:18px}
+.dialog p{margin:0 0 14px;color:var(--muted)}
+.dialog input{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:9px;background:var(--surface)}
+.dialog .err{color:var(--bad);font-size:13.5px;min-height:20px;margin-top:6px}
+.dialog .row{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}
+
+@media (max-width:900px){
+  .exam-grid{grid-template-columns:minmax(0,1fr)}
+  .nav{position:static;order:-1}
+  .navgrid{grid-template-columns:repeat(10,1fr)}
+  .exam-bar{position:sticky}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  #resGrid{grid-template-columns:repeat(5,1fr)}
+}
+@media (max-width:640px){
+  .start{padding:22px 18px}
+  .form{grid-template-columns:1fr}
+  .qcard{padding:16px}
+  .brand small{display:none}
+  .exam-bar{gap:8px 10px;padding:8px 12px}
+  .timer{font-size:17px}
+  .who{flex:1 1 calc(100% - 110px)}
+  .prog{flex:1 1 calc(100% - 130px);min-width:0}
+  .navgrid{grid-template-columns:repeat(5,1fr)}
+  .score b{font-size:46px}
+}
+@media print{
+  body{background:#fff;color:#000}
+  .top,.exam-bar,.res-actions,#reviewToggle,#view-start,#view-exam{display:none!important}
+  .card{box-shadow:none}
+  .opt.right{border-color:#136c41}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo">C++</div>
+    <div><b>Trắc nghiệm Chương 8 – Kế thừa và Đa hình</b><small>Học phần Lập trình C++</small></div>
+  </div>
+  <div id="teacherBar"></div>
+  <div class="header-controls">
+    <!-- Thêm nút Quay về Trang chủ tại đây -->
+    <a href="Tracnghiem_CPP.html" 
+       onclick="return confirm('Bạn có chắc muốn quay về Trang chủ? Tiến trình làm bài hiện tại sẽ không được lưu.');"
+       style="background-color: rgba(0, 0, 0, 0.18); color: #ffffff; text-decoration: none; padding: 0.5rem 0.9rem; border-radius: 6px; font-weight: 600; font-size: 0.875rem; border: 1px solid rgba(255, 255, 255, 0.3); display: inline-flex; align-items: center; gap: 0.4rem; transition: background 0.2s;"
+       onmouseover="this.style.backgroundColor='rgba(0, 0, 0, 0.28)'"
+       onmouseout="this.style.backgroundColor='rgba(0, 0, 0, 0.18)'">
+        🏠 Trang chủ
+    </a>
+
+    <!-- Các nút có sẵn bên dưới giữ nguyên -->
+    <span class="badge-info" id="timer-display" style="display:none;">⏱ 60:00</span>
+    <button class="btn btn-teacher" id="btn-toggle-teacher" onclick="handleTeacherToggle()">
+        🔒 Chế độ Giáo viên (Ẩn/Hiện Đáp án)
+    </button>
+</div>
+</header>
+
+<main>
+  <!-- MÀN HÌNH BẮT ĐẦU -->
+  <section id="view-start">
+    <div class="card start">
+      <div class="eyebrow">Bài kiểm tra trắc nghiệm</div>
+      <h1>Chương 8: Kế thừa &amp; Tính đa hình trong C++</h1>
+      <p class="sub">Nhập thông tin cá nhân để bắt đầu làm bài.</p>
+
+      <ul class="chips" id="chips"></ul>
+
+      <div class="resume" id="resumeBox" hidden>
+        <span id="resumeText"></span>
+        <button class="btn sm" id="btnResume" type="button">Tiếp tục làm bài</button>
+      </div>
+
+      <ol class="rules">
+        <li>Mỗi câu có 4 phương án A, B, C, D và chỉ có <b>một</b> đáp án đúng.</li>
+        <li>Không trừ điểm câu sai. Câu bỏ trống được tính 0 điểm.</li>
+        <li>Bài làm được lưu tạm trên trình duyệt; nếu lỡ tải lại trang vẫn có thể làm tiếp.</li>
+        <li>Hệ thống tự động nộp bài khi hết giờ.</li>
+      </ol>
+
+      <form id="startForm" class="form" novalidate autocomplete="off">
+        <div class="field" id="fName">
+          <label for="inName">Họ và tên</label>
+          <input id="inName" name="name" placeholder="Ví dụ: Nguyễn Văn An" maxlength="60">
+          <div class="err" id="eName"></div>
+        </div>
+        <div class="field" id="fId">
+          <label for="inId">Mã sinh viên</label>
+          <input id="inId" name="sid" placeholder="Ví dụ: 2251012345" maxlength="20" inputmode="text">
+          <div class="err" id="eId"></div>
+        </div>
+        <div class="actions" style="grid-column:1/-1">
+          <button class="btn primary lg" type="submit">Bắt đầu làm bài</button>
+          <button class="btn lg" type="button" id="btnPreview" hidden>Xem đề kèm đáp án</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- MÀN HÌNH LÀM BÀI -->
+  <section id="view-exam" hidden>
+    <div class="exam-bar" id="examBar">
+      <div class="who"><b id="whoName"></b><span id="whoId"></span></div>
+      <div class="prog"><div class="progbar"><i id="progFill"></i></div><span id="progText"></span></div>
+      <div class="timer" id="timer" aria-live="off">--:--</div>
+      <button class="btn primary" id="btnSubmit" type="button">Nộp bài</button>
+    </div>
+    <div class="banner" id="previewBar" hidden>
+      <span>Chế độ xem đề dành cho giáo viên (không tính giờ, không chấm điểm).</span>
+      <button class="btn sm" id="btnExitPreview" type="button">Thoát xem đề</button>
+    </div>
+    <div class="card keytable" id="keyTable" hidden></div>
+    <div class="exam-grid">
+      <div id="qlist"></div>
+      <details class="card nav" id="navBox" open>
+        <summary>Danh sách câu hỏi</summary>
+        <div class="navgrid" id="navGrid"></div>
+        <div class="legend"><span><i class="a"></i>Đã trả lời</span><span><i></i>Chưa trả lời</span></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- MÀN HÌNH KẾT QUẢ -->
+  <section id="view-result" class="result" hidden>
+    <div class="card res-hero">
+      <h2>Kết quả bài làm</h2>
+      <div class="res-name" id="rName"></div>
+      <div class="res-id" id="rId"></div>
+      <div class="score"><b id="rScore">0</b><span>/ 10 điểm</span></div>
+      <div class="stats">
+        <div class="stat ok"><b id="rRight">0</b><small>Câu đúng</small></div>
+        <div class="stat bad"><b id="rWrong">0</b><small>Câu sai</small></div>
+        <div class="stat"><b id="rBlank">0</b><small>Bỏ trống</small></div>
+        <div class="stat"><b id="rTime">0</b><small>Thời gian làm bài</small></div>
+      </div>
+      <div class="res-actions">
+        <button class="btn primary" id="btnDownload" type="button">Tải kết quả (.txt)</button>
+        <button class="btn" id="btnPrint" type="button">In / Lưu PDF</button>
+      </div>
+    </div>
+    <div class="card res-sec">
+      <h3>Chi tiết từng câu</h3>
+      <p class="res-note" id="resNote"></p>
+      <div class="navgrid" id="resGrid"></div>
+      <div class="legend"><span><i class="r"></i>Đúng</span><span><i class="w"></i>Sai</span><span><i></i>Bỏ trống</span></div>
+      <div class="res-actions" style="justify-content:flex-start"><button class="btn" id="reviewToggle" type="button">Xem lại bài làm</button></div>
+    </div>
+    <div id="reviewList" class="readonly" style="margin-top:16px" hidden></div>
+  </section>
+</main>
+
+<div class="modal" id="modal" hidden>
+  <div class="card dialog" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <h3 id="mTitle"></h3>
+    <div id="mBody"></div>
+    <div class="row" id="mActions"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ======= DỮ LIỆU (đã mã hóa phần đáp án) ======= */
+const DATA = {"salt": "c8cpp-3a60d9", "iter": 20000, "chk": "13f1ed2d8f7d8daca067f2eb1919c1faf47f5cc9db7de51a7097e453cf912483", "enc": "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", "q": [{"q": "Kế thừa (inheritance) trong OOP dùng để làm gì?", "code": "", "o": ["Gộp nhiều đối tượng thành một mảng", "Cho phép lớp con tái sử dụng và mở rộng thành viên của lớp cha, biểu diễn quan hệ \"là một\" (is-a)", "Che giấu dữ liệu private", "Tạo nhiều hàm cùng tên"], "h": "a496b9f331ff290f"}, {"q": "Cú pháp khai báo lớp SinhVien kế thừa công khai từ lớp Nguoi là:", "code": "", "o": ["class SinhVien extends Nguoi", "class SinhVien -> public Nguoi", "class SinhVien inherits Nguoi", "class SinhVien : public Nguoi"], "h": "d079bd60c1b84170"}, {"q": "Thành viên private của lớp cha khi kế thừa public sẽ:", "code": "", "o": ["Tồn tại trong đối tượng con nhưng lớp con không truy cập trực tiếp được", "Trở thành public trong lớp con", "Trở thành protected trong lớp con", "Bị loại khỏi đối tượng con"], "h": "44e3db38885b6112"}, {"q": "Thành viên protected có thể được truy cập từ:", "code": "", "o": ["Mọi nơi trong chương trình", "Chỉ chính lớp đó", "Chính lớp đó và các lớp dẫn xuất, không truy cập được từ bên ngoài", "Chỉ các hàm friend của lớp con"], "h": "5c0dcb95551870dd"}, {"q": "Đoạn mã sau cho kết quả gì?", "code": "class B { public: int x; };\nclass D : private B {};\nD d;\nd.x = 1;", "o": ["Lỗi biên dịch: với kế thừa private, x trở thành private trong D", "Hợp lệ, x vẫn là public", "Hợp lệ, x trở thành protected", "Chỉ cảnh báo nhưng vẫn chạy được"], "h": "5f42803c16dfa600"}, {"q": "Đoạn mã sau in ra:", "code": "class A {\npublic:\n    A()  { cout << \"A\"; }\n    ~A() { cout << \"a\"; }\n};\nclass B : public A {\npublic:\n    B()  { cout << \"B\"; }\n    ~B() { cout << \"b\"; }\n};\nint main() { B obj; }", "o": ["BAab", "ABab", "BAba", "ABba"], "h": "07f8e0a47baeaecc"}, {"q": "Cách gọi constructor có tham số của lớp cha từ constructor lớp con là:", "code": "", "o": ["Gọi Cha(a); trong thân constructor lớp con", "Dùng danh sách khởi tạo: Con(int a) : Cha(a) {}", "Dùng từ khóa super(a);", "Constructor lớp cha luôn tự được gọi với tham số 0"], "h": "cae97b8c4ef29980"}, {"q": "Đoạn mã sau cho kết quả gì?", "code": "class Cha {\npublic:\n    Cha(int) {}\n};\nclass Con : public Cha {\npublic:\n    Con() {}\n};", "o": ["Biên dịch được, Cha(0) được gọi", "Biên dịch được, phần Cha không được khởi tạo", "Lỗi biên dịch: Cha không có constructor mặc định và Con không gọi Cha(int) tường minh", "Chỉ có cảnh báo, vẫn chạy được"], "h": "d7506db75bb1e92f"}, {"q": "Nếu lớp con định nghĩa f(int) trùng tên với f() của lớp cha, thì:", "code": "", "o": ["f() của lớp cha bị che khuất khi gọi qua đối tượng lớp con (trừ khi dùng using Cha::f; hoặc Cha::f())", "Cả hai f cùng được nạp chồng tự động", "Lỗi biên dịch", "f() của lớp cha bị xóa khỏi chương trình"], "h": "3a001497332f728a"}, {"q": "Từ khóa virtual đặt trước hàm của lớp cha nhằm:", "code": "", "o": ["Bắt buộc lớp con phải ghi đè", "Cấm lớp con định nghĩa lại hàm", "Làm hàm chạy nhanh hơn", "Chọn phiên bản hàm theo kiểu thực sự của đối tượng lúc chạy (đa hình động)"], "h": "71f4550896079de1"}, {"q": "Đoạn mã sau in ra:", "code": "class A { public: virtual void f() { cout << \"A\"; } };\nclass B : public A { public: void f() override { cout << \"B\"; } };\nA* p = new B;\np->f();", "o": ["A", "AB", "B", "Lỗi biên dịch"], "h": "b8b7c3853481f159"}, {"q": "Đoạn mã sau in ra:", "code": "class A { public: void f() { cout << \"A\"; } };\nclass B : public A { public: void f() { cout << \"B\"; } };\nA* p = new B;\np->f();", "o": ["B", "A", "AB", "Lỗi biên dịch"], "h": "32cec9dc061b29c5"}, {"q": "Từ khóa override (C++11) có lợi ích gì?", "code": "", "o": ["Trình biên dịch báo lỗi nếu hàm không thực sự ghi đè một hàm virtual của lớp cha (ví dụ sai chữ ký)", "Làm hàm trở thành virtual mà không cần khai báo ở lớp cha", "Làm tăng tốc việc gọi hàm", "Cho phép ghi đè cả hàm private không virtual"], "h": "90a953907940dfed"}, {"q": "Từ khóa final đặt sau hàm virtual của lớp con có nghĩa là:", "code": "", "o": ["Hàm không thể được gọi", "Hàm bắt buộc phải được ghi đè", "Hàm được gọi sau cùng khi hủy đối tượng", "Các lớp dẫn xuất tiếp theo không được ghi đè hàm đó"], "h": "6901212258fb89d6"}, {"q": "Hiện tượng cắt lát đối tượng (object slicing) xảy ra khi:", "code": "", "o": ["Con trỏ lớp cha trỏ tới đối tượng lớp con", "Xóa đối tượng bằng delete[]", "Gán/truyền đối tượng lớp con theo giá trị cho biến kiểu lớp cha, phần riêng của lớp con bị mất", "Gọi hàm virtual trong constructor"], "h": "defaca229d7865b5"}, {"q": "Đoạn mã sau in ra:", "code": "class A { public: virtual void f() { cout << \"A\"; } };\nclass B : public A { public: void f() override { cout << \"B\"; } };\nB b;\nA a = b;\na.f();", "o": ["A", "B", "AB", "Lỗi biên dịch"], "h": "d2b02ffbd54f1008"}, {"q": "Để tránh cắt lát mà vẫn có đa hình, nên:", "code": "", "o": ["Truyền đối tượng theo giá trị", "Dùng con trỏ hoặc tham chiếu tới lớp cha (hoặc smart pointer)", "Chuyển hết thành viên sang public", "Dùng #define"], "h": "7b526426dd792041"}, {"q": "Vì sao lớp cha có hàm virtual thì destructor của nó nên là virtual?", "code": "", "o": ["Để destructor chạy nhanh hơn", "Vì destructor không thể là không virtual", "Để cho phép nạp chồng destructor", "Để delete qua con trỏ lớp cha gọi đúng destructor của lớp con, tránh rò rỉ/hành vi không xác định"], "h": "a0b32cba85833c4c"}, {"q": "Với destructor lớp cha không virtual, câu lệnh delete p; (p là A* trỏ tới B) dẫn đến:", "code": "class A { public: ~A() { cout << \"a\"; } };\nclass B : public A { public: ~B() { cout << \"b\"; } };\nA* p = new B;\ndelete p;", "o": ["Luôn gọi ~B rồi ~A", "Hành vi không xác định (thực tế thường chỉ gọi ~A)", "Lỗi biên dịch", "Không gọi destructor nào và không có vấn đề gì"], "h": "a4e8b114f4ca138e"}, {"q": "Hàm thuần ảo (pure virtual) được khai báo như thế nào?", "code": "", "o": ["virtual void f() = null;", "pure void f();", "virtual void f() = 0;", "virtual void f() {} = 0;"], "h": "a62c4b3abbcbe8e7"}, {"q": "Lớp trừu tượng (abstract class) là lớp:", "code": "", "o": ["Không có thành viên dữ liệu", "Chỉ có hàm static", "Không thể làm lớp cha", "Có ít nhất một hàm thuần ảo; không thể tạo đối tượng trực tiếp từ lớp này"], "h": "dc729c3c6ebe6a1a"}, {"q": "Đoạn mã sau cho kết quả gì?", "code": "class Shape {\npublic:\n    virtual double dt() const = 0;\n};\nShape s;", "o": ["Lỗi biên dịch: không thể khởi tạo đối tượng của lớp trừu tượng", "Hợp lệ, dt() trả về 0", "Hợp lệ nhưng gây lỗi khi chạy", "Hợp lệ nếu thêm override"], "h": "295570f12ace6a02"}, {"q": "Lớp con của lớp trừu tượng nếu không ghi đè hết các hàm thuần ảo thì:", "code": "", "o": ["Tự động ghi đè bằng hàm rỗng", "Lỗi biên dịch ngay khi khai báo lớp con", "Vẫn là lớp trừu tượng và không thể tạo đối tượng", "Vẫn tạo được đối tượng bình thường"], "h": "4a4556852a53a52b"}, {"q": "Đoạn mã sau in ra giá trị nào?", "code": "class Shape {\npublic:\n    virtual double dt() const = 0;\n    virtual ~Shape() = default;\n};\nclass HV : public Shape {\n    double a;\npublic:\n    HV(double x) : a(x) {}\n    double dt() const override { return a * a; }\n};\nclass HCN : public Shape {\n    double d, r;\npublic:\n    HCN(double x, double y) : d(x), r(y) {}\n    double dt() const override { return d * r; }\n};\nShape* ds[2] = { new HV(3), new HCN(2, 5) };\ndouble t = 0;\nfor (auto p : ds) t += p->dt();\ncout << t;", "o": ["9", "19", "10", "Lỗi biên dịch"], "h": "bcc0a9265efbc2a2"}, {"q": "Đa hình (polymorphism) trong OOP có nghĩa là:", "code": "", "o": ["Một lớp có nhiều thành viên dữ liệu", "Một đối tượng được sao chép nhiều lần", "Nhiều lớp dùng chung tên biến", "Cùng một lời gọi (giao diện) có thể cho hành vi khác nhau tùy kiểu thực sự của đối tượng"], "h": "fac236c76ed928d4"}, {"q": "Cơ chế thường được dùng để cài đặt việc gọi hàm virtual là:", "code": "", "o": ["Bảng hàm ảo (vtable) và con trỏ vptr nằm trong mỗi đối tượng", "Sao chép mã hàm vào từng đối tượng", "Tìm tên hàm bằng chuỗi lúc chạy", "Biên dịch lại chương trình khi chạy"], "h": "e38d50fc47596629"}, {"q": "Chi phí điển hình của hàm virtual so với hàm thường là:", "code": "", "o": ["Không có chi phí nào", "Gấp nhiều lần do phải biên dịch lại", "Thêm một lần gián tiếp qua vtable khi gọi và thêm con trỏ vptr trong đối tượng", "Chỉ tốn thêm khi hủy đối tượng"], "h": "225fdc0bede2699b"}, {"q": "Đoạn mã sau in ra:", "code": "class A {\npublic:\n    A() { f(); }\n    virtual void f() { cout << \"A\"; }\n};\nclass B : public A {\npublic:\n    void f() override { cout << \"B\"; }\n};\nB b;", "o": ["B", "A", "AB", "BA"], "h": "f263f9eb46175c0a"}, {"q": "Toán tử nào kiểm tra kiểu lúc chạy khi ép từ Cha* xuống Con* (trả về nullptr nếu sai)?", "code": "", "o": ["dynamic_cast", "static_cast", "reinterpret_cast", "const_cast"], "h": "faf0715ae9902652"}, {"q": "dynamic_cast trên con trỏ yêu cầu lớp cha:", "code": "", "o": ["Có constructor private", "Không có thành viên dữ liệu", "Là lớp template", "Là lớp đa hình (có ít nhất một hàm virtual)"], "h": "b98e065bc256548b"}, {"q": "Đoạn mã sau in ra:", "code": "class A { public: virtual ~A() {} };\nclass B : public A {};\nA* p = new A;\nB* q = dynamic_cast<B*>(p);\ncout << (q == nullptr);", "o": ["0", "1", "Lỗi biên dịch", "Ném ngoại lệ std::bad_cast"], "h": "5158c652d4af2216"}, {"q": "Kế thừa đa (multiple inheritance) là:", "code": "", "o": ["Nhiều lớp cùng kế thừa một lớp cơ sở", "Một lớp có nhiều constructor", "Một lớp kế thừa từ hai hay nhiều lớp cơ sở", "Kế thừa lặp lại qua nhiều thế hệ"], "h": "5f658c060e8762da"}, {"q": "Vấn đề \"kim cương\" (diamond problem) xảy ra khi:", "code": "", "o": ["Hai lớp con có cùng tên", "Lớp cha có hai constructor", "Lớp con kế thừa private", "Một lớp kế thừa từ hai lớp cùng dẫn xuất từ một lớp cơ sở chung, khiến có hai bản sao thành viên của lớp cơ sở"], "h": "674d55ca7e747b4c"}, {"q": "Cách giải quyết bài toán kim cương trong C++ là:", "code": "", "o": ["Dùng kế thừa ảo (virtual inheritance): class B : virtual public A", "Dùng friend", "Đổi tên mọi thành viên", "Dùng kế thừa private"], "h": "db9a5bdc232ba4a5"}, {"q": "Với kế thừa public, điều nào sau đây đúng?", "code": "", "o": ["Lớp cha có thể dùng thay cho lớp con", "Đối tượng lớp con có thể dùng ở mọi nơi cần lớp cha (nguyên tắc thay thế Liskov)", "Lớp con không thể thay thế lớp cha", "Hai lớp hoàn toàn không liên quan"], "h": "a65666836d95023f"}, {"q": "Khi nào nên dùng composition (\"có một\") thay vì kế thừa?", "code": "", "o": ["Khi muốn dùng đa hình", "Khi lớp cha có hàm virtual", "Khi quan hệ là \"có một/sử dụng\" chứ không phải \"là một\"", "Luôn luôn nên dùng kế thừa"], "h": "a983de5308343e2c"}, {"q": "Cho Hình vuông kế thừa Hình chữ nhật có thể vi phạm nguyên tắc nào?", "code": "", "o": ["Nguyên tắc thay thế Liskov (LSP)", "Nguyên tắc đóng gói", "Nguyên tắc DRY", "Rule of Three"], "h": "3ca44ae33fbe3402"}, {"q": "Kế thừa private hoặc protected khác kế thừa public ở điểm nào?", "code": "", "o": ["Lớp con không thừa hưởng thành viên nào", "Chỉ khác về tốc độ chạy", "Không thể có hàm virtual", "Thành viên public của lớp cha trở thành private/protected trong lớp con, không còn quan hệ \"là một\" với bên ngoài"], "h": "a3f8b99484955e00"}, {"q": "Cách gọi phiên bản của lớp cha đã bị ghi đè từ trong lớp con là:", "code": "", "o": ["super.f();", "Dùng toán tử phạm vi: Cha::f();", "Cha->f();", "this.Cha.f();"], "h": "40637d3d4e155f12"}, {"q": "Đoạn mã sau in ra:", "code": "class A { public: virtual void f(int x = 1) { cout << \"A\" << x; } };\nclass B : public A { public: void f(int x = 2) override { cout << \"B\" << x; } };\nA* p = new B;\np->f();", "o": ["B1", "B2", "A1", "A2"], "h": "bc7e48490d996a38"}, {"q": "Câu lệnh using Cha::f; trong lớp con dùng để:", "code": "", "o": ["Xóa hàm f khỏi lớp cha", "Cho phép f gọi như hàm toàn cục", "Đưa các phiên bản f của lớp cha trở lại phạm vi lớp con, tránh bị che khuất", "Kế thừa private hàm f"], "h": "dba6013efb7bfb0f"}, {"q": "Kiểu trả về hiệp biến (covariant return type) cho phép:", "code": "", "o": ["Hàm ghi đè trả về void", "Hai hàm khác kiểu trả về nhưng cùng tên và tham số", "Trả về nhiều giá trị", "Hàm ghi đè trả về con trỏ/tham chiếu tới lớp dẫn xuất thay vì lớp cơ sở"], "h": "b5b5f13c4e46f05c"}, {"q": "Dùng std::unique_ptr<Cha> để giữ đối tượng Con có lợi gì cho đa hình?", "code": "", "o": ["Tự giải phóng đúng đối tượng khi hết phạm vi (với destructor virtual), tránh rò rỉ", "Không cần hàm virtual nữa", "Đối tượng được sao chép nông tự động", "Cho phép delete hai lần"], "h": "92e90b01326fb039"}, {"q": "Vì sao dùng vector<Shape> để lưu các hình khác nhau là sai (với Shape là lớp cha)?", "code": "", "o": ["Vì vector không chứa được lớp", "vector<Shape> lưu đối tượng theo giá trị nên bị cắt lát (và không tạo được nếu Shape là lớp trừu tượng)", "Vì unique_ptr nhanh hơn", "Vì lớp cha phải là template"], "h": "d6acb4fbd75628c0"}, {"q": "Hàm nào sau đây KHÔNG thể là virtual?", "code": "", "o": ["Destructor", "Hàm thành viên thông thường", "Toán tử gán operator=", "Constructor"], "h": "bec36f70f0512984"}, {"q": "Interface trong C++ thường được mô phỏng bằng:", "code": "", "o": ["Từ khóa interface", "Lớp chỉ có dữ liệu static", "Lớp trừu tượng chỉ chứa các hàm thuần ảo (và destructor virtual)", "Namespace"], "h": "0cb5c1edb00294dc"}, {"q": "Đoạn mã sau in ra:", "code": "class A { public: virtual void f() { cout << \"A\"; } };\nclass B : public A { public: void f() { cout << \"B\"; } };\nclass C : public B { public: void f() { cout << \"C\"; } };\nA* p = new C;\np->f();", "o": ["A", "C", "B", "Lỗi biên dịch vì thiếu override"], "h": "172094bd56979aae"}, {"q": "Cây kế thừa sâu có thể gây lỗi \"lớp cơ sở mong manh\" (fragile base class). Cách giảm rủi ro là:", "code": "", "o": ["Ưu tiên composition, giữ lớp cha ổn định, nhỏ gọn và dùng override/final rõ ràng", "Đặt mọi thành viên của lớp cha là public", "Tạo cây kế thừa càng sâu càng tốt", "Tránh dùng virtual trong mọi trường hợp"], "h": "8e3e9bb5ebf1e5e9"}, {"q": "AI sinh mã Cha* p = new Con; delete p; nhưng lớp Cha có hàm virtual và destructor không virtual. Khi review nên:", "code": "", "o": ["Bỏ qua vì chương trình vẫn chạy", "Xóa các hàm virtual", "Đổi delete thành free", "Chỉ ra nguy cơ hành vi không xác định, khai báo virtual ~Cha() (hoặc dùng smart pointer) và kiểm thử bằng sanitizer"], "h": "a2fa12382acdcfee"}, {"q": "Khi dùng AI để thiết kế cây kế thừa cho bài toán quản lý nhân sự, bạn nên:", "code": "", "o": ["Chấp nhận nguyên cây lớp AI đề xuất", "Luôn dùng kế thừa đa cho mọi quan hệ", "Kiểm tra quan hệ \"là một\" có thực sự đúng, tránh cây kế thừa sâu không cần thiết và tự đánh giá lại thiết kế", "Chỉ cần mã biên dịch được là thiết kế tốt"], "h": "b498af60f1e16331"}]};
+
+/* ======= CẤU HÌNH — có thể chỉnh ======= */
+const CFG = {
+  DURATION_MIN: 60,               // thời gian làm bài (phút)
+  SHOW_PER_QUESTION_RESULT: true, // true: sinh viên thấy câu nào đúng/sai (không lộ đáp án đúng); false: chỉ thấy tổng điểm
+  STORE_KEY: 'ch8_cpp_quiz_v1'
+};
+const TOTAL = DATA.q.length;
+const L = ['A','B','C','D'];
+
+/* ======= TIỆN ÍCH ======= */
+const $ = s => document.querySelector(s);
+const h = (tag, cls) => { const e = document.createElement(tag); if (cls) e.className = cls; return e; };
+const pad = n => String(n).padStart(2,'0');
+const fmtDur = ms => { const s = Math.max(0, Math.round(ms/1000)); return pad(Math.floor(s/60)) + ':' + pad(s%60); };
+const fmtScore = n => n.toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+/* ======= SHA-256 thuần JS (không phụ thuộc HTTPS / thư viện) ======= */
+const sha256 = (function(){
+  const K = [], H0 = [];
+  for (let c = 2, n = 0; n < 64; c++) {
+    let p = true; for (let d = 2; d*d <= c; d++) if (c % d === 0) { p = false; break; }
+    if (p) { if (n < 8) H0[n] = (Math.pow(c, .5) * 4294967296) | 0; K[n++] = (Math.pow(c, 1/3) * 4294967296) | 0; }
+  }
+  return function(msg){
+    const l = msg.length, hi = Math.floor(l / 536870912), lo = (l << 3) >>> 0;
+    const len = ((l + 9 + 63) >> 6) << 6;
+    const buf = new Uint8Array(len); buf.set(msg); buf[l] = 0x80;
+    const dv = new DataView(buf.buffer); dv.setUint32(len - 8, hi); dv.setUint32(len - 4, lo);
+    let hs = H0.slice(); const w = new Int32Array(64);
+    for (let o = 0; o < len; o += 64) {
+      for (let i = 0; i < 16; i++) w[i] = dv.getInt32(o + i*4);
+      for (let i = 16; i < 64; i++) {
+        const a = w[i-15], b = w[i-2];
+        const s0 = ((a>>>7)|(a<<25)) ^ ((a>>>18)|(a<<14)) ^ (a>>>3);
+        const s1 = ((b>>>17)|(b<<15)) ^ ((b>>>19)|(b<<13)) ^ (b>>>10);
+        w[i] = (w[i-16] + s0 + w[i-7] + s1) | 0;
+      }
+      let a = hs[0], b = hs[1], c = hs[2], d = hs[3], e = hs[4], f = hs[5], g = hs[6], hh = hs[7];
+      for (let i = 0; i < 64; i++) {
+        const S1 = ((e>>>6)|(e<<26)) ^ ((e>>>11)|(e<<21)) ^ ((e>>>25)|(e<<7));
+        const ch = (e & f) ^ (~e & g);
+        const t1 = (hh + S1 + ch + K[i] + w[i]) | 0;
+        const S0 = ((a>>>2)|(a<<30)) ^ ((a>>>13)|(a<<19)) ^ ((a>>>22)|(a<<10));
+        const mj = (a & b) ^ (a & c) ^ (b & c);
+        const t2 = (S0 + mj) | 0;
+        hh = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0;
+      }
+      hs = [(hs[0]+a)|0,(hs[1]+b)|0,(hs[2]+c)|0,(hs[3]+d)|0,(hs[4]+e)|0,(hs[5]+f)|0,(hs[6]+g)|0,(hs[7]+hh)|0];
+    }
+    const out = new Uint8Array(32), od = new DataView(out.buffer);
+    hs.forEach((v,i) => od.setInt32(i*4, v));
+    return out;
+  };
+})();
+const enc = s => new TextEncoder().encode(s);
+const hex = u8 => Array.from(u8, b => pad(b.toString(16))).join('');
+const cat = (a, b) => { const o = new Uint8Array(a.length + b.length); o.set(a); o.set(b, a.length); return o; };
+const hashAns = (i, letter) => hex(sha256(enc(DATA.salt + '|' + i + '|' + letter))).slice(0, 16);
+function deriveKey(pw){ let k = enc(pw + '|' + DATA.salt); for (let i = 0; i < DATA.iter; i++) k = sha256(k); return k; }
+function keystream(key, len){
+  const out = new Uint8Array(len);
+  for (let c = 0, o = 0; o < len; c++) { const blk = sha256(cat(key, enc('#' + c))); for (let j = 0; j < 32 && o < len; j++) out[o++] = blk[j]; }
+  return out;
+}
+function tryUnlock(pw){
+  const key = deriveKey(pw);
+  if (hex(sha256(cat(key, enc('check')))) !== DATA.chk) return null;
+  const raw = Uint8Array.from(atob(DATA.enc), c => c.charCodeAt(0));
+  const ks = keystream(key, raw.length);
+  for (let i = 0; i < raw.length; i++) raw[i] ^= ks[i];
+  return JSON.parse(new TextDecoder().decode(raw));
+}
+
+/* ======= TRẠNG THÁI ======= */
+const S = { mode:'start', student:null, start:0, answers:{}, timerId:null, result:null, reviewOpen:false };
+const T = { unlocked:false, show:true, ans:null, exp:null };
+
+function save(){
+  try { localStorage.setItem(CFG.STORE_KEY, JSON.stringify({ student:S.student, start:S.start, answers:S.answers })); } catch(e){}
+}
+function load(){
+  try { const v = JSON.parse(localStorage.getItem(CFG.STORE_KEY) || 'null'); return v && v.student && v.start ? v : null; } catch(e){ return null; }
+}
+function clearSaved(){ try { localStorage.removeItem(CFG.STORE_KEY); } catch(e){} }
+
+/* ======= HIỂN THỊ MÀN HÌNH ======= */
+function showView(name){
+  S.mode = name;
+  $('#view-start').hidden  = name !== 'start';
+  $('#view-exam').hidden   = !(name === 'exam' || name === 'preview');
+  $('#view-result').hidden = name !== 'result';
+  $('#examBar').hidden = name !== 'exam';
+  $('#previewBar').hidden = name !== 'preview';
+  window.scrollTo(0, 0);
+}
+
+/* ======= MODAL ======= */
+let modalClose = null;
+function openModal(title, bodyNode, buttons){
+  $('#mTitle').textContent = title;
+  const b = $('#mBody'); b.textContent = ''; b.appendChild(bodyNode);
+  const a = $('#mActions'); a.textContent = '';
+  buttons.forEach(bt => { const x = h('button','btn' + (bt.primary ? ' primary' : '')); x.type = 'button'; x.textContent = bt.label; x.addEventListener('click', bt.onClick); a.appendChild(x); });
+  $('#modal').hidden = false;
+  modalClose = () => { $('#modal').hidden = true; modalClose = null; };
+  return modalClose;
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && modalClose) modalClose(); });
+
+/* ======= GIÁO VIÊN ======= */
+function renderTeacherBar(){
+  const b = $('#teacherBar'); b.textContent = '';
+  if (!T.unlocked) {
+    const x = h('button','btn sm'); x.type = 'button'; x.textContent = 'Giáo viên'; x.addEventListener('click', askPassword); b.appendChild(x);
+  } else {
+    const p = h('span','pill'); p.textContent = 'Chế độ giáo viên'; b.appendChild(p);
+    const t = h('button','btn sm'); t.type = 'button'; t.textContent = T.show ? 'Ẩn đáp án' : 'Hiện đáp án';
+    t.addEventListener('click', () => { T.show = !T.show; renderTeacherBar(); refreshLists(); }); b.appendChild(t);
+    const k = h('button','btn sm ghost'); k.type = 'button'; k.textContent = 'Khóa'; k.addEventListener('click', lockTeacher); b.appendChild(k);
+  }
+  $('#btnPreview').hidden = !T.unlocked;
+}
+function askPassword(){
+  const wrap = h('div');
+  const p = h('p'); p.textContent = 'Nhập mật khẩu để xem đáp án và lời giải.'; wrap.appendChild(p);
+  const inp = h('input'); inp.type = 'password'; inp.autocomplete = 'off'; inp.setAttribute('aria-label','Mật khẩu giáo viên'); wrap.appendChild(inp);
+  const err = h('div','err'); err.setAttribute('role','alert'); wrap.appendChild(err);
+  const go = () => {
+    const pw = inp.value.trim(); if (!pw) { err.textContent = 'Vui lòng nhập mật khẩu.'; return; }
+    err.textContent = 'Đang kiểm tra…';
+    setTimeout(() => {
+      let res = null; try { res = tryUnlock(pw); } catch(e){}
+      if (!res) { err.textContent = 'Mật khẩu không đúng.'; inp.select(); return; }
+      T.unlocked = true; T.show = true; T.ans = res.ans.split(''); T.exp = res.exp;
+      modalClose && modalClose(); renderTeacherBar(); refreshLists();
+    }, 20);
+  };
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
+  openModal('Đăng nhập giáo viên', wrap, [
+    { label:'Hủy', onClick:() => modalClose() },
+    { label:'Mở khóa', primary:true, onClick:go }
+  ]);
+  setTimeout(() => inp.focus(), 30);
+}
+function lockTeacher(){
+  T.unlocked = false; T.ans = null; T.exp = null;
+  if (S.mode === 'preview') { showView('start'); }
+  renderTeacherBar(); refreshLists();
+}
+
+/* ======= VẼ CÂU HỎI ======= */
+function renderQuestions(host, prefix, mode){
+  host.textContent = '';
+  const graded = mode === 'review' && CFG.SHOW_PER_QUESTION_RESULT && S.result;
+  DATA.q.forEach((q, i) => {
+    const a = S.answers[i];
+    const card = h('article','qcard'); card.id = prefix + i;
+
+    const head = h('div','qhead');
+    const no = h('span','qno'); no.textContent = 'Câu ' + (i + 1); head.appendChild(no);
+    if (graded) {
+      const st = S.result.detail[i];
+      const c = h('span','chip ' + st); c.textContent = st === 'right' ? 'Đúng' : st === 'wrong' ? 'Sai' : 'Bỏ trống'; head.appendChild(c);
+    }
+    card.appendChild(head);
+
+    const qt = h('p','qtext'); qt.textContent = q.q; card.appendChild(qt);
+    if (q.code) { const pre = h('pre'); const code = h('code'); code.textContent = q.code; pre.appendChild(code); pre.tabIndex = 0; card.appendChild(pre); }
+
+    const opts = h('div','opts'); opts.setAttribute('role','radiogroup'); opts.setAttribute('aria-label','Câu ' + (i+1));
+    q.o.forEach((txt, k) => {
+      const lab = h('label','opt');
+      const inp = h('input'); inp.type = 'radio'; inp.name = prefix + i; inp.value = L[k]; inp.checked = a === L[k]; inp.disabled = mode !== 'exam';
+      const key = h('span','key'); key.textContent = L[k];
+      const tx = h('span','txt'); tx.textContent = txt;
+      lab.append(inp, key, tx);
+      if (a === L[k]) { lab.classList.add('chosen'); if (graded) lab.classList.add(S.result.detail[i] === 'right' ? 'right' : 'wrong'); }
+      if (T.unlocked && T.show && T.ans[i] === L[k]) {
+        lab.classList.add('is-key');
+        const tag = h('span','keytag'); tag.textContent = 'Đáp án đúng'; lab.appendChild(tag);
+      }
+      if (mode === 'exam') inp.addEventListener('change', () => { S.answers[i] = L[k]; onAnswer(i, card); });
+      opts.appendChild(lab);
+    });
+    card.appendChild(opts);
+
+    if (mode === 'exam') {
+      const foot = h('div','qfoot');
+      const clr = h('button','link'); clr.type = 'button'; clr.textContent = 'Bỏ chọn'; clr.hidden = !a;
+      clr.addEventListener('click', () => { delete S.answers[i]; card.querySelectorAll('input').forEach(x => x.checked = false); onAnswer(i, card); });
+      foot.appendChild(clr); card.appendChild(foot);
+    }
+    if (T.unlocked && T.show) {
+      const ex = h('div','explain'); const b = h('b'); b.textContent = 'Đáp án ' + T.ans[i] + '. ';
+      ex.append(b, document.createTextNode(T.exp[i])); card.appendChild(ex);
+    }
+    host.appendChild(card);
+  });
+}
+function onAnswer(i, card){
+  card.querySelectorAll('.opt').forEach(l => l.classList.toggle('chosen', l.querySelector('input').checked));
+  const clr = card.querySelector('.qfoot .link'); if (clr) clr.hidden = !S.answers[i];
+  save(); updateProgress();
+}
+function buildNav(host, onClick){
+  host.textContent = '';
+  for (let i = 0; i < TOTAL; i++) {
+    const b = h('button'); b.type = 'button'; b.textContent = i + 1; b.title = 'Câu ' + (i + 1);
+    b.addEventListener('click', () => onClick(i)); host.appendChild(b);
+  }
+}
+function updateProgress(){
+  const n = Object.keys(S.answers).length;
+  $('#progFill').style.width = (n / TOTAL * 100) + '%';
+  $('#progText').textContent = 'Đã trả lời ' + n + '/' + TOTAL + ' câu';
+  $('#navGrid').querySelectorAll('button').forEach((b, i) => b.classList.toggle('done', !!S.answers[i]));
+}
+function renderKeyTable(){
+  const box = $('#keyTable');
+  const show = S.mode === 'preview' && T.unlocked && T.show;
+  box.hidden = !show; if (!show) return;
+  box.textContent = '';
+  const t = h('h3'); t.textContent = 'Bảng đáp án'; box.appendChild(t);
+  const g = h('div','keygrid');
+  T.ans.forEach((a, i) => { const s = h('span'); s.textContent = (i+1) + ' '; const b = h('b'); b.textContent = a; s.appendChild(b); g.appendChild(s); });
+  box.appendChild(g);
+}
+function refreshLists(){
+  if (S.mode === 'exam' || S.mode === 'preview') { renderQuestions($('#qlist'), 'exam-q', S.mode === 'exam' ? 'exam' : 'preview'); renderKeyTable(); }
+  if (S.mode === 'result' && S.reviewOpen) renderQuestions($('#reviewList'), 'rev-q', 'review');
+}
+function scrollToCard(id){ const e = document.getElementById(id); if (e) e.scrollIntoView({ behavior:'smooth', block:'start' }); }
+
+/* ======= BẮT ĐẦU / LÀM BÀI ======= */
+function enterExam(){
+  $('#navBox').open = window.innerWidth > 900;
+  $('#whoName').textContent = S.student.name;
+  $('#whoId').textContent = 'MSSV: ' + S.student.id;
+  buildNav($('#navGrid'), i => scrollToCard('exam-q' + i));
+  showView('exam');
+  renderQuestions($('#qlist'), 'exam-q', 'exam');
+  renderKeyTable();
+  updateProgress();
+  tick(); clearInterval(S.timerId); S.timerId = setInterval(tick, 1000);
+}
+function tick(){
+  const left = S.start + CFG.DURATION_MIN * 60000 - Date.now();
+  const t = $('#timer'); t.textContent = fmtDur(left); t.classList.toggle('low', left < 5 * 60000);
+  if (left <= 0) { clearInterval(S.timerId); doSubmit(true); }
+}
+function validate(){
+  const name = $('#inName').value.replace(/\s+/g,' ').trim();
+  const sid = $('#inId').value.trim();
+  let ok = true;
+  const eN = $('#eName'), eI = $('#eId');
+  eN.textContent = ''; eI.textContent = '';
+  $('#fName').classList.remove('invalid'); $('#fId').classList.remove('invalid');
+  if (name.length < 2 || !/\S+\s+\S+/.test(name)) { eN.textContent = 'Vui lòng nhập đầy đủ họ và tên.'; $('#fName').classList.add('invalid'); ok = false; }
+  if (!/^[A-Za-z0-9._-]{4,20}$/.test(sid)) { eI.textContent = 'Mã sinh viên gồm 4–20 ký tự chữ/số, không dấu cách.'; $('#fId').classList.add('invalid'); ok = false; }
+  return ok ? { name, id:sid } : null;
+}
+$('#startForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const st = validate(); if (!st) return;
+  S.student = st; S.answers = {}; S.start = Date.now(); S.result = null; S.reviewOpen = false;
+  save(); enterExam();
+});
+$('#btnPreview').addEventListener('click', () => {
+  S.answers = {}; showView('preview');
+  buildNav($('#navGrid'), i => scrollToCard('exam-q' + i));
+  $('#progText').textContent = ''; $('#progFill').style.width = '0';
+  renderQuestions($('#qlist'), 'exam-q', 'preview'); renderKeyTable();
+  $('#navGrid').querySelectorAll('button').forEach(b => b.classList.remove('done'));
+});
+$('#btnExitPreview').addEventListener('click', () => showView('start'));
+$('#btnResume').addEventListener('click', () => {
+  const v = load(); if (!v) return;
+  S.student = v.student; S.start = v.start; S.answers = v.answers || {}; S.result = null;
+  enterExam();
+});
+
+/* ======= NỘP BÀI & CHẤM ======= */
+$('#btnSubmit').addEventListener('click', () => {
+  const n = Object.keys(S.answers).length, left = TOTAL - n;
+  const p = h('p'); p.textContent = left > 0
+    ? 'Bạn còn ' + left + ' câu chưa trả lời (đã làm ' + n + '/' + TOTAL + '). Bạn vẫn muốn nộp bài?'
+    : 'Bạn đã trả lời đủ ' + TOTAL + ' câu. Sau khi nộp sẽ không thể sửa bài.';
+  openModal('Xác nhận nộp bài', p, [
+    { label:'Tiếp tục làm bài', onClick:() => modalClose() },
+    { label:'Nộp bài', primary:true, onClick:() => { modalClose(); doSubmit(false); } }
+  ]);
+});
+function doSubmit(auto){
+  if (S.mode !== 'exam') return;
+  clearInterval(S.timerId);
+  const detail = []; let right = 0, wrong = 0, blank = 0;
+  DATA.q.forEach((q, i) => {
+    const a = S.answers[i];
+    if (!a) { blank++; detail.push('blank'); }
+    else if (hashAns(i, a) === q.h) { right++; detail.push('right'); }
+    else { wrong++; detail.push('wrong'); }
+  });
+  const now = Date.now();
+  const used = Math.min(now - S.start, CFG.DURATION_MIN * 60000);
+  S.result = { right, wrong, blank, detail, score: right * 10 / TOTAL, used, at: now, auto: !!auto, answers: Object.assign({}, S.answers) };
+  clearSaved();
+  modalClose && modalClose();
+  showResult(auto);
+}
+function showResult(auto){
+  const r = S.result;
+  showView('result');
+  $('#rName').textContent = S.student.name;
+  $('#rId').textContent = 'MSSV: ' + S.student.id + ' · Nộp lúc ' + new Date(r.at).toLocaleString('vi-VN');
+  $('#rScore').textContent = fmtScore(r.score);
+  $('#rRight').textContent = r.right; $('#rWrong').textContent = r.wrong; $('#rBlank').textContent = r.blank;
+  $('#rTime').textContent = fmtDur(r.used);
+  $('#resNote').textContent = (auto ? 'Hết giờ — hệ thống đã tự động nộp bài. ' : '') +
+    (CFG.SHOW_PER_QUESTION_RESULT ? 'Đáp án đúng sẽ do giáo viên công bố.' : 'Chi tiết từng câu và đáp án do giáo viên công bố.');
+  const g = $('#resGrid'); buildNav(g, i => { openReview(); setTimeout(() => scrollToCard('rev-q' + i), 30); });
+  const showDetail = CFG.SHOW_PER_QUESTION_RESULT;
+  g.querySelectorAll('button').forEach((b, i) => { if (showDetail) b.classList.add(r.detail[i]); else b.disabled = true; });
+  $('#reviewToggle').hidden = !showDetail;
+  $('#reviewList').hidden = true; S.reviewOpen = false; $('#reviewToggle').textContent = 'Xem lại bài làm';
+}
+function openReview(){
+  S.reviewOpen = true; $('#reviewList').hidden = false; $('#reviewToggle').textContent = 'Ẩn bài làm';
+  renderQuestions($('#reviewList'), 'rev-q', 'review');
+}
+$('#reviewToggle').addEventListener('click', () => {
+  if (S.reviewOpen) { S.reviewOpen = false; $('#reviewList').hidden = true; $('#reviewToggle').textContent = 'Xem lại bài làm'; }
+  else openReview();
+});
+$('#btnPrint').addEventListener('click', () => window.print());
+$('#btnDownload').addEventListener('click', () => {
+  const r = S.result, lines = [
+    'KẾT QUẢ TRẮC NGHIỆM – LẬP TRÌNH C++ – CHƯƠNG 8: KẾ THỪA VÀ TÍNH ĐA HÌNH',
+    'Họ và tên: ' + S.student.name,
+    'Mã sinh viên: ' + S.student.id,
+    'Thời điểm nộp: ' + new Date(r.at).toLocaleString('vi-VN') + (r.auto ? ' (tự động nộp do hết giờ)' : ''),
+    'Thời gian làm bài: ' + fmtDur(r.used),
+    'Số câu đúng: ' + r.right + '/' + TOTAL + ' | Sai: ' + r.wrong + ' | Bỏ trống: ' + r.blank,
+    'Điểm (thang 10): ' + fmtScore(r.score),
+    '',
+    'Bài làm: ' + DATA.q.map((q, i) => (i + 1) + ':' + (r.answers[i] || '-')).join(' ')
+  ];
+  const blob = new Blob(['﻿' + lines.join('\r\n')], { type:'text/plain;charset=utf-8' });
+  const a = h('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'KetQua_' + S.student.id.replace(/[^A-Za-z0-9._-]/g,'') + '.txt';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+
+window.addEventListener('beforeunload', e => { if (S.mode === 'exam') { e.preventDefault(); e.returnValue = ''; } });
+
+/* ======= KHỞI TẠO ======= */
+$('#chips').innerHTML = '';
+[TOTAL + ' câu trắc nghiệm', CFG.DURATION_MIN + ' phút', 'Thang điểm 10 (' + fmtScore(10 / TOTAL) + ' điểm/câu)'].forEach(t => { const li = h('li'); li.textContent = t; $('#chips').appendChild(li); });
+renderTeacherBar();
+const saved = load();
+if (saved) {
+  $('#resumeBox').hidden = false;
+  $('#resumeText').textContent = 'Có bài làm đang dở của ' + saved.student.name + ' (' + saved.student.id + ').';
+  $('#inName').value = saved.student.name; $('#inId').value = saved.student.id;
+}
+})();
+</script>
+</body>
+</html>

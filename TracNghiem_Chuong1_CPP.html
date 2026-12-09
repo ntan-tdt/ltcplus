@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài kiểm tra trắc nghiệm - Chương 1: Lập trình C++</title>
+  <style>
+    :root {
+      --primary: #1a56db;
+      --primary-dark: #1e40af;
+      --success: #059669;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+    header {
+      background: linear-gradient(135deg, #1e40af, #3b82f6);
+      color: white;
+      padding: 28px 20px;
+      text-align: center;
+      border-radius: 0 0 16px 16px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 12px rgba(30, 64, 175, 0.25);
+    }
+    header h1 { font-size: 1.55rem; font-weight: 700; margin-bottom: 6px; }
+    header p { opacity: 0.92; font-size: 0.95rem; }
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .hidden { display: none !important; }
+
+    /* Start screen */
+    #start-screen label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+    }
+    #start-screen input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      margin-bottom: 16px;
+      transition: border-color 0.2s;
+    }
+    #start-screen input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.15);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+    .btn-success:hover { background: #047857; }
+    .btn-outline {
+      background: white;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+    .btn-outline:hover { background: #eff6ff; }
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+    .btn-block { width: 100%; }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    /* Quiz header */
+    .quiz-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .student-info {
+      font-size: 0.92rem;
+      color: #475569;
+    }
+    .student-info strong { color: var(--text); }
+    .progress-wrap {
+      flex: 1;
+      min-width: 180px;
+      max-width: 280px;
+    }
+    .progress-bar {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #3b82f6, #1d4ed8);
+      border-radius: 99px;
+      transition: width 0.3s ease;
+      width: 0%;
+    }
+    .progress-text {
+      font-size: 0.82rem;
+      color: #64748b;
+      margin-top: 4px;
+      text-align: right;
+    }
+
+    /* Question */
+    .question-num {
+      display: inline-block;
+      background: #dbeafe;
+      color: #1e40af;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 3px 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+    .question-text {
+      font-size: 1.08rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      line-height: 1.55;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .option {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+      background: #fafafa;
+    }
+    .option:hover {
+      border-color: #93c5fd;
+      background: #f0f7ff;
+    }
+    .option.selected {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+    .option input {
+      margin-top: 3px;
+      accent-color: var(--primary);
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+    .option-label {
+      flex: 1;
+      font-size: 0.98rem;
+    }
+    .option-letter {
+      font-weight: 700;
+      color: var(--primary);
+      margin-right: 6px;
+    }
+
+    /* Navigation */
+    .nav-btns {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 22px;
+      flex-wrap: wrap;
+    }
+    .question-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .q-dot {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: white;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+    .q-dot:hover { border-color: #93c5fd; }
+    .q-dot.current {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+    .q-dot.answered {
+      background: #dbeafe;
+      border-color: #93c5fd;
+      color: #1e40af;
+    }
+    .q-dot.correct {
+      background: #d1fae5;
+      border-color: #34d399;
+      color: #065f46;
+    }
+    .q-dot.wrong {
+      background: #fee2e2;
+      border-color: #f87171;
+      color: #991b1b;
+    }
+
+    /* Result */
+    .score-box {
+      text-align: center;
+      padding: 28px 16px;
+      background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+      border-radius: 12px;
+      margin-bottom: 24px;
+    }
+    .score-box .score-num {
+      font-size: 3rem;
+      font-weight: 800;
+      color: var(--success);
+      line-height: 1.1;
+    }
+    .score-box .score-label {
+      font-size: 1.05rem;
+      color: #065f46;
+      margin-top: 4px;
+    }
+    .result-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    .result-table th,
+    .result-table td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    .result-table th {
+      background: #f8fafc;
+      font-weight: 600;
+      color: #475569;
+    }
+    .result-table tr:hover td { background: #f8fafc; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .badge-ok { background: #d1fae5; color: #065f46; }
+    .badge-err { background: #fee2e2; color: #991b1b; }
+    .badge-skip { background: #f1f5f9; color: #64748b; }
+
+    /* Teacher panel */
+    .teacher-bar {
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .teacher-bar input {
+      padding: 8px 12px;
+      border: 1.5px solid #fbbf24;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      width: 160px;
+    }
+    .answer-reveal {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #ecfdf5;
+      border-left: 4px solid var(--success);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.92rem;
+    }
+    .answer-reveal.hidden-ans { display: none; }
+
+    footer {
+      text-align: center;
+      margin-top: 32px;
+      font-size: 0.82rem;
+      color: #94a3b8;
+    }
+    @media (max-width: 560px) {
+      header h1 { font-size: 1.25rem; }
+      .card { padding: 16px; }
+      .q-dot { width: 32px; height: 32px; font-size: 0.8rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Bài kiểm tra trắc nghiệm</h1>
+    <p>Chương 1: Tổng quan về Lập trình, Thuật toán &amp; Ngôn ngữ C++</p>
+	<div class="header-controls">
+    <!-- Thêm nút Quay về Trang chủ tại đây -->
+    <a href="Tracnghiem_CPP.html" 
+       onclick="return confirm('Bạn có chắc muốn quay về Trang chủ? Tiến trình làm bài hiện tại sẽ không được lưu.');"
+       style="background-color: rgba(255, 255, 255, 0.18); color: #ffffff; text-decoration: none; padding: 0.5rem 0.9rem; border-radius: 6px; font-weight: 600; font-size: 0.875rem; border: 1px solid rgba(255, 255, 255, 0.3); display: inline-flex; align-items: center; gap: 0.4rem; transition: background 0.2s;"
+       onmouseover="this.style.backgroundColor='rgba(255, 255, 255, 0.28)'"
+       onmouseout="this.style.backgroundColor='rgba(255, 255, 255, 0.18)'">
+        🏠 Trang chủ
+    </a>
+
+    <!-- Các nút có sẵn bên dưới giữ nguyên -->
+    <span class="badge-info" id="timer-display" style="display:none;">⏱ 60:00</span>
+    <button class="btn btn-teacher" id="btn-toggle-teacher" onclick="handleTeacherToggle()">
+        🔒 Chế độ Giáo viên (Ẩn/Hiện Đáp án)
+    </button>
+</div>
+  </header>
+
+  <div class="container">
+    <!-- MÀN HÌNH BẮT ĐẦU -->
+    <div id="start-screen" class="card">
+      <h2 style="margin-bottom: 8px; font-size: 1.25rem;">Thông tin sinh viên</h2>
+      <p style="color:#64748b; margin-bottom: 20px; font-size: 0.95rem;">
+        Vui lòng nhập đầy đủ thông tin để bắt đầu làm bài. Bài thi gồm <strong>40 câu</strong> trắc nghiệm (A, B, C, D).
+      </p>
+      <label for="hoten">Họ và tên</label>
+      <input type="text" id="hoten" placeholder="Ví dụ: Nguyễn Văn A" autocomplete="name" />
+      <label for="masv">Mã sinh viên</label>
+      <input type="text" id="masv" placeholder="Ví dụ: 22123456" autocomplete="off" />
+      <button class="btn btn-primary btn-block" id="btn-start" onclick="startQuiz()">
+        Bắt đầu làm bài
+      </button>
+      <p style="margin-top: 16px; font-size: 0.85rem; color: #94a3b8; text-align: center;">
+        Thời gian làm bài không giới hạn. Nộp bài khi hoàn thành.
+      </p>
+    </div>
+
+    <!-- MÀN HÌNH LÀM BÀI -->
+    <div id="quiz-screen" class="hidden">
+      <div class="quiz-header card" style="padding: 16px 20px;">
+        <div class="student-info">
+          <div><strong id="display-name">—</strong></div>
+          <div>MSSV: <strong id="display-id">—</strong></div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+          <div class="progress-text" id="progress-text">0 / 40</div>
+        </div>
+      </div>
+
+      <!-- Teacher unlock -->
+      <div class="teacher-bar" id="teacher-bar">
+        <span style="font-weight:600; color:#92400e;">🔒 Chế độ Giáo viên:</span>
+        <input type="password" id="gv-pass" placeholder="Nhập mật khẩu GV" />
+        <button class="btn btn-outline" style="padding:8px 14px; font-size:0.9rem;" onclick="unlockTeacher()">Mở khóa đáp án</button>
+        <span id="gv-status" style="font-size:0.9rem; color:#92400e;"></span>
+      </div>
+
+      <div class="card" id="question-card">
+        <div class="question-num" id="q-num">Câu 1 / 40</div>
+        <div class="question-text" id="q-text"></div>
+        <div class="options" id="q-options"></div>
+        <div class="answer-reveal hidden-ans" id="answer-reveal"></div>
+        <div class="nav-btns">
+          <button class="btn btn-outline" id="btn-prev" onclick="prevQuestion()">← Câu trước</button>
+          <button class="btn btn-primary" id="btn-next" onclick="nextQuestion()">Câu sau →</button>
+        </div>
+        <div class="question-nav" id="q-nav"></div>
+        <div style="margin-top: 20px; text-align: center;">
+          <button class="btn btn-success" onclick="submitQuiz()" style="min-width: 200px;">
+            Nộp bài
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MÀN HÌNH KẾT QUẢ -->
+    <div id="result-screen" class="hidden">
+      <div class="score-box">
+        <div class="score-num" id="final-score">0</div>
+        <div class="score-label">/ 40 điểm</div>
+        <p style="margin-top:12px; color:#047857; font-weight:600;" id="score-msg"></p>
+        <p style="margin-top:6px; font-size:0.92rem; color:#475569;" id="result-info"></p>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:14px;">Chi tiết từng câu</h3>
+        <div style="overflow-x:auto;">
+          <table class="result-table" id="result-table">
+            <thead>
+              <tr>
+                <th>Câu</th>
+                <th>Đáp án bạn chọn</th>
+                <th>Đáp án đúng</th>
+                <th>Kết quả</th>
+              </tr>
+            </thead>
+            <tbody id="result-body"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:20px; display:flex; gap:12px; flex-wrap:wrap;">
+          <button class="btn btn-outline" onclick="location.reload()">Làm lại bài mới</button>
+          <button class="btn btn-primary" onclick="window.print()">In kết quả</button>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      Ngân hàng câu hỏi Chương 1 – Lập trình C++ · Dành cho giảng viên &amp; sinh viên
+    </footer>
+  </div>
+
+  <script>
+    // ===================== DỮ LIỆU CÂU HỎI =====================
+    const questions = [
+      {
+        id: 1,
+        text: "Thuật toán là gì?",
+        options: [
+          "Một chương trình máy tính viết bằng C++",
+          "Dãy hữu hạn các thao tác có thứ tự để giải quyết bài toán",
+          "Bộ nhớ lưu trữ dữ liệu của máy tính",
+          "Một thiết bị phần cứng"
+        ],
+        answer: 1,
+        explain: "Thuật toán là chuỗi thao tác xác định, hữu hạn nhằm biến đổi dữ liệu vào (Input) thành kết quả (Output)."
+      },
+      {
+        id: 2,
+        text: "Công thức kinh điển của Niklaus Wirth về chương trình máy tính là:",
+        options: [
+          "Chương trình = Biến + Hằng",
+          "Chương trình = Cú pháp + Bộ nhớ",
+          "Chương trình = Thuật toán + Cấu trúc dữ liệu",
+          "Chương trình = Hàm + Con trỏ"
+        ],
+        answer: 2,
+        explain: "Công thức Niklaus Wirth khẳng định Chương trình là kết hợp của Thuật toán và Cấu trúc dữ liệu."
+      },
+      {
+        id: 3,
+        text: "Chu trình xử lý dữ liệu chuẩn I-P-O bao gồm các giai đoạn nào?",
+        options: [
+          "Index - Process - Output",
+          "Input - Process - Output",
+          "Input - Print - Option",
+          "Import - Parse - Output"
+        ],
+        answer: 1,
+        explain: "Chu trình I-P-O đại diện cho Nhập (Input) → Xử lý (Process) → Xuất (Output)."
+      },
+      {
+        id: 4,
+        text: "Đặc điểm nào SAU ĐÂY KHÔNG PHẢI là tính chất của thuật toán?",
+        options: [
+          "Tính dừng (Hữu hạn)",
+          "Tính xác định",
+          "Tính vô hạn",
+          "Tính đúng đắn"
+        ],
+        answer: 2,
+        explain: "Thuật toán phải luôn có tính dừng (kết thúc sau hữu hạn bước), không được chạy vô hạn."
+      },
+      {
+        id: 5,
+        text: "Lưu đồ thuật toán (Flowchart) sử dụng hình nào để biểu diễn bước ra quyết định (điều kiện rẽ nhánh)?",
+        options: [
+          "Hình chữ nhật",
+          "Hình thoi",
+          "Hình tròn / Elip",
+          "Hình bình hành"
+        ],
+        answer: 1,
+        explain: "Hình thoi trong lưu đồ đại diện cho thao tác kiểm tra điều kiện rẽ nhánh (Đúng/Sai)."
+      },
+      {
+        id: 6,
+        text: "Hình chữ nhật trong lưu đồ thuật toán biểu diễn thao tác nào?",
+        options: [
+          "Bắt đầu / Kết thúc",
+          "Xử lý / Thao tác gán / Tính toán",
+          "Nhập / Xuất dữ liệu",
+          "Điều kiện rẽ nhánh"
+        ],
+        answer: 1,
+        explain: "Hình chữ nhật dùng cho các bước xử lý (Process), tính toán hoặc gán giá trị."
+      },
+      {
+        id: 7,
+        text: "Chương trình dịch (Compiler) của ngôn ngữ C++ có chức năng:",
+        options: [
+          "Chạy trực tiếp tệp hình ảnh",
+          "Dịch mã nguồn (Source Code) sang mã máy (Machine Code / Executable)",
+          "Tạo lưu đồ thuật toán tự động",
+          "Quản lý mạng internet"
+        ],
+        answer: 1,
+        explain: "Compiler C++ biên dịch mã nguồn C++ (.cpp) thành tệp thực thi mã máy (.exe / binary)."
+      },
+      {
+        id: 8,
+        text: "Thư viện chuẩn nào trong C++ dùng cho nhập xuất dữ liệu màn hình và bàn phím?",
+        options: [
+          "<cmath>",
+          "<iostream>",
+          "<fstream>",
+          "<string>"
+        ],
+        answer: 1,
+        explain: "<iostream> định nghĩa các đối tượng cin, cout, cerr, clog."
+      },
+      {
+        id: 9,
+        text: "Để xuống dòng trong C++, ta có thể sử dụng:",
+        options: [
+          "std::endl hoặc \\n",
+          "std::next",
+          "std::break",
+          "std::line"
+        ],
+        answer: 0,
+        explain: "std::endl và ký tự điều khiển \\n đều được dùng để chuyển dòng xuất."
+      },
+      {
+        id: 10,
+        text: "Đâu là tên biến HỢP LỆ trong C++?",
+        options: [
+          "2count",
+          "_student_age",
+          "float",
+          "total-mark"
+        ],
+        answer: 1,
+        explain: "Tên biến không được bắt đầu bằng số, không chứa dấu gạch ngang -, không trùng từ khóa (float)."
+      },
+      {
+        id: 11,
+        text: "Kiểu dữ liệu nào dùng để lưu trữ giá trị đúng/sai (True/False)?",
+        options: [
+          "char",
+          "int",
+          "bool",
+          "double"
+        ],
+        answer: 2,
+        explain: "bool lưu giá trị logic true (1) hoặc false (0)."
+      },
+      {
+        id: 12,
+        text: "Kích thước bộ nhớ chuẩn của kiểu int trên hầu hết hệ thống 32/64-bit hiện đại là:",
+        options: [
+          "1 Byte",
+          "2 Bytes",
+          "4 Bytes",
+          "8 Bytes"
+        ],
+        answer: 2,
+        explain: "Kiểu int thông thường chiếm 4 Bytes (32 bits)."
+      },
+      {
+        id: 13,
+        text: "Kết quả của phép toán 7 / 2 trong C++ là:",
+        options: [
+          "3.5",
+          "3",
+          "4",
+          "3.0"
+        ],
+        answer: 1,
+        explain: "Vì cả 7 và 2 đều là số nguyên (int), phép chia / thực hiện chia lấy phần nguyên."
+      },
+      {
+        id: 14,
+        text: "Để phép toán 7 / 2 trả về kết quả 3.5, ta cần viết:",
+        options: [
+          "(double)7 / 2 hoặc 7.0 / 2",
+          "int(7 / 2)",
+          "7 % 2",
+          "float(7 / 2)"
+        ],
+        answer: 0,
+        explain: "Ép kiểu 1 trong 2 toán hạng sang số thực (double / float) sẽ khiến phép chia trả về số thực."
+      },
+      {
+        id: 15,
+        text: "Toán tử chia lấy phần dư trong C++ là:",
+        options: [
+          "/",
+          "%",
+          "div",
+          "mod"
+        ],
+        answer: 1,
+        explain: "Toán tử % (Modulo) dùng để lấy phần dư của phép chia 2 số nguyên."
+      },
+      {
+        id: 16,
+        text: "Giá trị của x sau lệnh int x = 5; x += 3 * 2; là:",
+        options: [
+          "16",
+          "11",
+          "13",
+          "10"
+        ],
+        answer: 1,
+        explain: "Phép nhân 3 * 2 = 6 có độ ưu tiên cao hơn, sau đó x = 5 + 6 = 11."
+      },
+      {
+        id: 17,
+        text: "Toán tử tăng hậu tố x++ khác toán tử tăng tiền tố ++x ở điểm nào?",
+        options: [
+          "x++ tăng giá trị trước khi trả về giá trị trong biểu thức",
+          "++x sử dụng giá trị cũ rồi mới tăng",
+          "++x tăng giá trị trước, x++ sử dụng giá trị cũ trong biểu thức rồi mới tăng",
+          "Cả hai hoàn toàn giống nhau trong mọi trường hợp"
+        ],
+        answer: 2,
+        explain: "Tiền tố ++x tăng ngay lập tức; Hậu tố x++ trả về giá trị cũ rồi mới tăng x lên 1."
+      },
+      {
+        id: 18,
+        text: "Từ khóa nào dùng để khai báo một hằng số không thể thay đổi giá trị trong C++?",
+        options: [
+          "static",
+          "const",
+          "final",
+          "fixed"
+        ],
+        answer: 1,
+        explain: "Từ khóa const (hoặc constexpr trong C++11+) đánh dấu một biến là hằng số."
+      },
+      {
+        id: 19,
+        text: "Trong C++, cerr được sử dụng để làm gì?",
+        options: [
+          "Nhập dữ liệu từ tập tin",
+          "Xuất dữ liệu chuỗi chuẩn",
+          "Xuất thông báo lỗi không qua bộ đệm (Unbuffered Error Output)",
+          "Xóa bộ nhớ"
+        ],
+        answer: 2,
+        explain: "std::cerr dùng để xuất luồng lỗi chuẩn không dùng đệm (Immediate Error Logging)."
+      },
+      {
+        id: 20,
+        text: "Khái niệm Prompt Engineering trong ngữ cảnh lập trình C++ với AI nghĩa là:",
+        options: [
+          "Viết mã máy trực tiếp cho vi xử lý",
+          "Kỹ thuật thiết kế câu lệnh / yêu cầu đầu vào để công cụ AI (như Copilot, ChatGPT) tạo ra mã nguồn, testcase hoặc giải thích lỗi chính xác",
+          "Sửa lỗi phần cứng máy tính",
+          "Tự động biên dịch C++"
+        ],
+        answer: 1,
+        explain: "Prompt Engineering giúp lập trình viên điều khiển AI sinh ra mã C++ và testcase đạt chất lượng cao."
+      },
+      {
+        id: 21,
+        text: "Trợ lý AI Co-pilot hỗ trợ sinh viên lập trình C++ hiệu quả nhất ở việc:",
+        options: [
+          "Thay thế hoàn toàn tư duy của sinh viên",
+          "Gợi ý khung mã nguồn (boilerplate), giải thích thông báo lỗi biên dịch và sinh dữ liệu thử nghiệm",
+          "Tự động nộp bài thi",
+          "Xóa bỏ hoàn toàn ngôn ngữ C++"
+        ],
+        answer: 1,
+        explain: "AI đóng vai trò Co-pilot hỗ trợ sinh khung mã, đọc lỗi và sinh test cases."
+      },
+      {
+        id: 22,
+        text: "Khi dùng AI để hỗ trợ lập trình C++, thái độ đúng đắn của sinh viên là:",
+        options: [
+          "Chép hoàn toàn mã AI sinh ra mà không cần kiểm thử",
+          "Luôn đọc hiểu, kiểm thử (testing), đánh giá tính đúng đắn và bảo vệ được mã nguồn",
+          "Không bao giờ dùng AI",
+          "Chỉ dùng AI để giải bài thi trắc nghiệm"
+        ],
+        answer: 1,
+        explain: "Sinh viên phải đóng vai người kiểm duyệt (Reviewer) và kiểm thử mã nguồn do AI gợi ý."
+      },
+      {
+        id: 23,
+        text: "Ký tự nào được dùng để bắt đầu một dòng chú thích (comment) đơn trong C++?",
+        options: [
+          "#",
+          "//",
+          "/*",
+          "--"
+        ],
+        answer: 1,
+        explain: "// dùng cho comment 1 dòng; /* ... */ dùng cho comment nhiều dòng."
+      },
+      {
+        id: 24,
+        text: "Tệp tiêu đề (Header file) nào cung cấp các hàm toán học như sqrt(), pow(), abs()?",
+        options: [
+          "<iostream>",
+          "<cmath>",
+          "<algorithm>",
+          "<iomanip>"
+        ],
+        answer: 1,
+        explain: "<cmath> chứa các hàm toán học cơ bản trong C++."
+      },
+      {
+        id: 25,
+        text: "Để làm tròn và định dạng số thực xuất ra màn hình với 2 chữ số thập phân, ta dùng:",
+        options: [
+          "cout << fixed << setprecision(2); (cần bao hàm <iomanip>)",
+          "cout << setprecision(2);",
+          "printf(\"%.2f\", x);",
+          "cout << round(x, 2);"
+        ],
+        answer: 0,
+        explain: "std::setprecision(2) phối hợp với std::fixed trong <iomanip> định dạng số thập phân cố định."
+      },
+      {
+        id: 26,
+        text: "Trong C++, hàm main() trả về giá trị 0 có ý nghĩa gì?",
+        options: [
+          "Chương trình bị lỗi bộ nhớ",
+          "Chương trình thực thi thành công (Normal termination)",
+          "Chương trình lặp vô hạn",
+          "Chương trình chưa được dịch"
+        ],
+        answer: 1,
+        explain: "Return 0 từ main() thông báo cho Hệ điều hành rằng chương trình kết thúc thành công."
+      },
+      {
+        id: 27,
+        text: "Đâu là không gian tên chuẩn (Standard Namespace) trong C++?",
+        options: [
+          "sys",
+          "std",
+          "cpp",
+          "main"
+        ],
+        answer: 1,
+        explain: "std chứa toàn bộ các lớp, hàm và đối tượng thuộc thư viện chuẩn C++."
+      },
+      {
+        id: 28,
+        text: "Biểu thức !(5 > 3 && 2 < 4) có giá trị logic là:",
+        options: [
+          "true (1)",
+          "false (0)",
+          "Lỗi biên dịch",
+          "Không xác định"
+        ],
+        answer: 1,
+        explain: "5 > 3 (True) AND 2 < 4 (True) → True. Phủ định ! thành false."
+      },
+      {
+        id: 29,
+        text: "Nếu int a = 10, b = 20;, biểu thức điều kiện (a > b) ? a : b trả về giá trị:",
+        options: [
+          "10",
+          "20",
+          "true",
+          "false"
+        ],
+        answer: 1,
+        explain: "Toán tử điều kiện 3 ngôi: Vì a > b sai (10 > 20 là False) nên trả về b (20)."
+      },
+      {
+        id: 30,
+        text: "Phạm vi truy cập của một biến khai báo bên trong một khối lệnh {} là:",
+        options: [
+          "Toàn cục (Global)",
+          "Khối lệnh đó (Block Scope)",
+          "Toàn bộ tập tin",
+          "Không có phạm vi"
+        ],
+        answer: 1,
+        explain: "Biến khai báo trong khối {} chỉ tồn tại và được truy cập bên trong khối đó."
+      },
+      {
+        id: 31,
+        text: "Hàm cin.ignore() thường được sử dụng để làm gì?",
+        options: [
+          "Xóa toàn bộ tệp nguồn",
+          "Loại bỏ các ký tự thừa (như ký tự xuống dòng \\n) trong bộ đệm bàn phím",
+          "Bỏ qua các dòng lỗi",
+          "Dừng chương trình 5 giây"
+        ],
+        answer: 1,
+        explain: "cin.ignore() dọn dẹp bộ đệm bàn phím tránh trôi lệnh khi chuyển từ cin >> sang getline()."
+      },
+      {
+        id: 32,
+        text: "Đâu là cú pháp đúng để đọc trọn vẹn một dòng chuỗi ký tự có khoảng trắng từ bàn phím?",
+        options: [
+          "cin >> str;",
+          "getline(cin, str);",
+          "cin.read(str);",
+          "str.get();"
+        ],
+        answer: 1,
+        explain: "std::getline(cin, str) đọc cả dòng văn bản bao gồm khoảng trắng cho đến khi gặp \\n."
+      },
+      {
+        id: 33,
+        text: "Lỗi syntax error (Lỗi cú pháp) xảy ra khi nào?",
+        options: [
+          "Khi chương trình bị chia cho số 0 lúc chạy",
+          "Khi viết mã vi phạm quy tắc cú pháp của ngôn ngữ C++ (thiếu dấu ;, sai từ khóa) được phát hiện lúc biên dịch",
+          "Khi tràn bộ nhớ RAM",
+          "Khi bị mất kết nối mạng"
+        ],
+        answer: 1,
+        explain: "Lỗi cú pháp bị phát hiện bởi Compiler trong giai đoạn biên dịch mã nguồn."
+      },
+      {
+        id: 34,
+        text: "Lỗi Runtime error (Lỗi khi chạy) xảy ra khi nào?",
+        options: [
+          "Khi vi phạm cú pháp",
+          "Khi mã nguồn chạy nhưng gặp sự cố bất thường tại thời điểm thực thi (chia cho 0, truy cập ô nhớ bất hợp lệ)",
+          "Khi thiếu tệp tiêu đề",
+          "Khi sai tên biến"
+        ],
+        answer: 1,
+        explain: "Runtime error chỉ xuất hiện khi chương trình đang chạy thực tế."
+      },
+      {
+        id: 35,
+        text: "Khái niệm 'Clean Code' trong C++ nhấn mạnh điều gì?",
+        options: [
+          "Viết mã ngắn nhất có thể bất chấp khó đọc",
+          "Viết mã nguồn rõ ràng, dễ đọc, dễ bảo trì, đặt tên biến có ý nghĩa và tuân thủ chuẩn",
+          "Không dùng comment",
+          "Chỉ dùng 1 hàm main duy nhất"
+        ],
+        answer: 1,
+        explain: "Clean Code chú trọng tính sáng tỏ, dễ bảo trì và đặt tên tường minh."
+      },
+      {
+        id: 36,
+        text: "Trong C++, hằng chuỗi văn bản được bao bởi cặp dấu nào?",
+        options: [
+          "Cặp dấu nháy đơn ' '",
+          "Cặp dấu nháy kép \" \"",
+          "Cặp dấu ngoặc nhọn { }",
+          "Cặp dấu ngoặc vuông [ ]"
+        ],
+        answer: 1,
+        explain: "Hằng chuỗi ký tự (String literal) dùng \" \", hằng ký tự đơn (char) dùng ' '."
+      },
+      {
+        id: 37,
+        text: "Phép toán bitwise AND trong C++ được biểu diễn bằng toán tử:",
+        options: [
+          "&&",
+          "&",
+          "|",
+          "^"
+        ],
+        answer: 1,
+        explain: "& là toán tử AND trên từng bit (Bitwise AND), còn && là toán tử logic AND."
+      },
+      {
+        id: 38,
+        text: "Để lưu trữ một giá trị số thực có độ chính xác kép (Double precision 64-bit), ta dùng kiểu:",
+        options: [
+          "float",
+          "double",
+          "int",
+          "short"
+        ],
+        answer: 1,
+        explain: "double chiếm 8 bytes với 15-17 chữ số có nghĩa."
+      },
+      {
+        id: 39,
+        text: "Biểu thức sizeof(char) trong C++ luôn trả về giá trị bằng:",
+        options: [
+          "1",
+          "2",
+          "4",
+          "8"
+        ],
+        answer: 0,
+        explain: "Theo chuẩn ISO C++, sizeof(char) luôn đúng bằng 1 Byte."
+      },
+      {
+        id: 40,
+        text: "Chế độ biên dịch Debug khác Release ở điểm nào?",
+        options: [
+          "Debug chứa thông tin sửa lỗi và không tối ưu mã, Release tối ưu tốc độ/kích thước và loại bỏ thông tin sửa lỗi",
+          "Debug chạy nhanh hơn Release",
+          "Release không sinh ra file exe",
+          "Cả hai giống hệt nhau"
+        ],
+        answer: 0,
+        explain: "Debug phục vụ gỡ lỗi (có nhúng PDB/symbol), Release phục vụ đóng gói chạy thực tế."
+      }
+    ];
+
+    // ===================== STATE =====================
+    let current = 0;
+    let answers = new Array(questions.length).fill(null); // index of selected option
+    let teacherUnlocked = false;
+    const TEACHER_PASSWORD = "giaovien123";
+    let studentName = "";
+    let studentId = "";
+
+    // ===================== FUNCTIONS =====================
+    function startQuiz() {
+      const name = document.getElementById("hoten").value.trim();
+      const id = document.getElementById("masv").value.trim();
+      if (!name) {
+        alert("Vui lòng nhập Họ và tên.");
+        document.getElementById("hoten").focus();
+        return;
+      }
+      if (!id) {
+        alert("Vui lòng nhập Mã sinh viên.");
+        document.getElementById("masv").focus();
+        return;
+      }
+      studentName = name;
+      studentId = id;
+      document.getElementById("display-name").textContent = name;
+      document.getElementById("display-id").textContent = id;
+      document.getElementById("start-screen").classList.add("hidden");
+      document.getElementById("quiz-screen").classList.remove("hidden");
+      buildNav();
+      showQuestion(0);
+    }
+
+    function buildNav() {
+      const nav = document.getElementById("q-nav");
+      nav.innerHTML = "";
+      questions.forEach((_, i) => {
+        const btn = document.createElement("button");
+        btn.className = "q-dot";
+        btn.textContent = i + 1;
+        btn.onclick = () => showQuestion(i);
+        nav.appendChild(btn);
+      });
+    }
+
+    function updateNav() {
+      const dots = document.querySelectorAll(".q-dot");
+      dots.forEach((d, i) => {
+        d.classList.remove("current", "answered");
+        if (i === current) d.classList.add("current");
+        else if (answers[i] !== null) d.classList.add("answered");
+      });
+    }
+
+    function updateProgress() {
+      const done = answers.filter(a => a !== null).length;
+      const pct = (done / questions.length) * 100;
+      document.getElementById("progress-fill").style.width = pct + "%";
+      document.getElementById("progress-text").textContent = done + " / " + questions.length;
+    }
+
+    function showQuestion(index) {
+      current = index;
+      const q = questions[index];
+      document.getElementById("q-num").textContent = `Câu ${index + 1} / ${questions.length}`;
+      document.getElementById("q-text").textContent = q.text;
+
+      const opts = document.getElementById("q-options");
+      opts.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+      q.options.forEach((opt, i) => {
+        const div = document.createElement("label");
+        div.className = "option" + (answers[index] === i ? " selected" : "");
+        div.innerHTML = `
+          <input type="radio" name="q${index}" value="${i}" ${answers[index] === i ? "checked" : ""} />
+          <span class="option-label"><span class="option-letter">${letters[i]}.</span> ${opt}</span>
+        `;
+        div.querySelector("input").addEventListener("change", () => {
+          answers[index] = i;
+          document.querySelectorAll(".option").forEach(o => o.classList.remove("selected"));
+          div.classList.add("selected");
+          updateNav();
+          updateProgress();
+        });
+        opts.appendChild(div);
+      });
+
+      // Answer reveal for teacher
+      const reveal = document.getElementById("answer-reveal");
+      if (teacherUnlocked) {
+        reveal.classList.remove("hidden-ans");
+        reveal.innerHTML = `<strong>Đáp án đúng:</strong> ${letters[q.answer]}. ${q.options[q.answer]}<br><em>${q.explain}</em>`;
+      } else {
+        reveal.classList.add("hidden-ans");
+        reveal.innerHTML = "";
+      }
+
+      document.getElementById("btn-prev").disabled = index === 0;
+      document.getElementById("btn-next").textContent = index === questions.length - 1 ? "Câu cuối" : "Câu sau →";
+      updateNav();
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function prevQuestion() {
+      if (current > 0) showQuestion(current - 1);
+    }
+    function nextQuestion() {
+      if (current < questions.length - 1) showQuestion(current + 1);
+    }
+
+    function unlockTeacher() {
+      const pass = document.getElementById("gv-pass").value;
+      if (pass === TEACHER_PASSWORD) {
+        teacherUnlocked = true;
+        document.getElementById("gv-status").textContent = "✅ Đã mở khóa đáp án";
+        document.getElementById("gv-status").style.color = "#059669";
+        document.getElementById("gv-pass").value = "";
+        showQuestion(current); // refresh current to show answer
+      } else {
+        document.getElementById("gv-status").textContent = "❌ Sai mật khẩu";
+        document.getElementById("gv-status").style.color = "#dc2626";
+      }
+    }
+
+    function submitQuiz() {
+      const unanswered = answers.filter(a => a === null).length;
+      if (unanswered > 0) {
+        if (!confirm(`Bạn còn ${unanswered} câu chưa trả lời. Bạn có chắc muốn nộp bài?`)) return;
+      } else {
+        if (!confirm("Bạn có chắc muốn nộp bài?")) return;
+      }
+
+      let correct = 0;
+      const letters = ["A", "B", "C", "D"];
+      const tbody = document.getElementById("result-body");
+      tbody.innerHTML = "";
+
+      questions.forEach((q, i) => {
+        const userAns = answers[i];
+        const isCorrect = userAns === q.answer;
+        if (isCorrect) correct++;
+
+        const tr = document.createElement("tr");
+        const userText = userAns === null ? "—" : letters[userAns] + ". " + q.options[userAns].substring(0, 40) + (q.options[userAns].length > 40 ? "…" : "");
+        const correctText = letters[q.answer] + ". " + q.options[q.answer].substring(0, 40) + (q.options[q.answer].length > 40 ? "…" : "");
+        let badge = "";
+        if (userAns === null) badge = '<span class="badge badge-skip">Chưa làm</span>';
+        else if (isCorrect) badge = '<span class="badge badge-ok">Đúng</span>';
+        else badge = '<span class="badge badge-err">Sai</span>';
+
+        tr.innerHTML = `
+          <td><strong>${i + 1}</strong></td>
+          <td>${userText}</td>
+          <td>${correctText}</td>
+          <td>${badge}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("final-score").textContent = correct;
+      const pct = Math.round((correct / questions.length) * 100);
+      let msg = "";
+      if (pct >= 90) msg = "Xuất sắc! 🎉";
+      else if (pct >= 70) msg = "Khá tốt!";
+      else if (pct >= 50) msg = "Đạt yêu cầu.";
+      else msg = "Cần cố gắng thêm.";
+      document.getElementById("score-msg").textContent = msg;
+      document.getElementById("result-info").textContent =
+        `Sinh viên: ${studentName} · MSSV: ${studentId} · Số câu đúng: ${correct}/${questions.length} (${pct}%)`;
+
+      document.getElementById("quiz-screen").classList.add("hidden");
+      document.getElementById("result-screen").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    // Allow Enter key on start form
+    document.getElementById("masv").addEventListener("keydown", e => {
+      if (e.key === "Enter") startQuiz();
+    });
+    document.getElementById("hoten").addEventListener("keydown", e => {
+      if (e.key === "Enter") document.getElementById("masv").focus();
+    });
+  </script>
+</body>
+</html>

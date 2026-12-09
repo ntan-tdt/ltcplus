@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bài kiểm tra trắc nghiệm - Chương 2: Cấu trúc rẽ nhánh & Cấu trúc lặp</title>
+  <style>
+    :root {
+      --primary: #1a56db;
+      --primary-dark: #1e40af;
+      --success: #059669;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+    }
+    header {
+      background: linear-gradient(135deg, #0f766e, #0d9488);
+      color: white;
+      padding: 28px 20px;
+      text-align: center;
+      border-radius: 0 0 16px 16px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.25);
+    }
+    header h1 { font-size: 1.55rem; font-weight: 700; margin-bottom: 6px; }
+    header p { opacity: 0.92; font-size: 0.95rem; }
+    .card {
+      background: var(--card);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .hidden { display: none !important; }
+
+    #start-screen label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 6px;
+      font-size: 0.95rem;
+    }
+    #start-screen input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      font-size: 1rem;
+      margin-bottom: 16px;
+      transition: border-color 0.2s;
+    }
+    #start-screen input:focus {
+      outline: none;
+      border-color: #0d9488;
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.15);
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-primary {
+      background: #0d9488;
+      color: white;
+    }
+    .btn-primary:hover { background: #0f766e; }
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+    .btn-success:hover { background: #047857; }
+    .btn-outline {
+      background: white;
+      color: #0d9488;
+      border: 1.5px solid #0d9488;
+    }
+    .btn-outline:hover { background: #f0fdfa; }
+    .btn-block { width: 100%; }
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .quiz-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .student-info {
+      font-size: 0.92rem;
+      color: #475569;
+    }
+    .student-info strong { color: var(--text); }
+    .progress-wrap {
+      flex: 1;
+      min-width: 180px;
+      max-width: 280px;
+    }
+    .progress-bar {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #14b8a6, #0d9488);
+      border-radius: 99px;
+      transition: width 0.3s ease;
+      width: 0%;
+    }
+    .progress-text {
+      font-size: 0.82rem;
+      color: #64748b;
+      margin-top: 4px;
+      text-align: right;
+    }
+
+    .question-num {
+      display: inline-block;
+      background: #ccfbf1;
+      color: #0f766e;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 3px 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+    .question-text {
+      font-size: 1.08rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      line-height: 1.55;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .option {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+      background: #fafafa;
+    }
+    .option:hover {
+      border-color: #5eead4;
+      background: #f0fdfa;
+    }
+    .option.selected {
+      border-color: #0d9488;
+      background: #f0fdfa;
+    }
+    .option input {
+      margin-top: 3px;
+      accent-color: #0d9488;
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+    .option-label {
+      flex: 1;
+      font-size: 0.98rem;
+    }
+    .option-letter {
+      font-weight: 700;
+      color: #0d9488;
+      margin-right: 6px;
+    }
+
+    .nav-btns {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 22px;
+      flex-wrap: wrap;
+    }
+    .question-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .q-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: white;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+    .q-dot:hover { border-color: #5eead4; }
+    .q-dot.current {
+      background: #0d9488;
+      color: white;
+      border-color: #0d9488;
+    }
+    .q-dot.answered {
+      background: #ccfbf1;
+      border-color: #5eead4;
+      color: #0f766e;
+    }
+
+    .score-box {
+      text-align: center;
+      padding: 28px 16px;
+      background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+      border-radius: 12px;
+      margin-bottom: 24px;
+    }
+    .score-box .score-num {
+      font-size: 3rem;
+      font-weight: 800;
+      color: var(--success);
+      line-height: 1.1;
+    }
+    .score-box .score-label {
+      font-size: 1.05rem;
+      color: #065f46;
+      margin-top: 4px;
+    }
+    .result-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    .result-table th,
+    .result-table td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    .result-table th {
+      background: #f8fafc;
+      font-weight: 600;
+      color: #475569;
+    }
+    .result-table tr:hover td { background: #f8fafc; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .badge-ok { background: #d1fae5; color: #065f46; }
+    .badge-err { background: #fee2e2; color: #991b1b; }
+    .badge-skip { background: #f1f5f9; color: #64748b; }
+
+    .teacher-bar {
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+    .teacher-bar input {
+      padding: 8px 12px;
+      border: 1.5px solid #fbbf24;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      width: 160px;
+    }
+    .answer-reveal {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #ecfdf5;
+      border-left: 4px solid var(--success);
+      border-radius: 0 8px 8px 0;
+      font-size: 0.92rem;
+    }
+    .answer-reveal.hidden-ans { display: none; }
+
+    footer {
+      text-align: center;
+      margin-top: 32px;
+      font-size: 0.82rem;
+      color: #94a3b8;
+    }
+    @media (max-width: 560px) {
+      header h1 { font-size: 1.25rem; }
+      .card { padding: 16px; }
+      .q-dot { width: 30px; height: 30px; font-size: 0.78rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Bài kiểm tra trắc nghiệm</h1>
+    <p>Chương 2: Cấu trúc rẽ nhánh &amp; Cấu trúc lặp (if, switch, for, while, do-while)</p>
+	<div class="header-controls">
+    <!-- Thêm nút Quay về Trang chủ tại đây -->
+    <a href="Tracnghiem_CPP.html" 
+       onclick="return confirm('Bạn có chắc muốn quay về Trang chủ? Tiến trình làm bài hiện tại sẽ không được lưu.');"
+       style="background-color: rgba(255, 255, 255, 0.18); color: #ffffff; text-decoration: none; padding: 0.5rem 0.9rem; border-radius: 6px; font-weight: 600; font-size: 0.875rem; border: 1px solid rgba(255, 255, 255, 0.3); display: inline-flex; align-items: center; gap: 0.4rem; transition: background 0.2s;"
+       onmouseover="this.style.backgroundColor='rgba(255, 255, 255, 0.28)'"
+       onmouseout="this.style.backgroundColor='rgba(255, 255, 255, 0.18)'">
+        🏠 Trang chủ
+    </a>
+
+    <!-- Các nút có sẵn bên dưới giữ nguyên -->
+    <span class="badge-info" id="timer-display" style="display:none;">⏱ 60:00</span>
+    <button class="btn btn-teacher" id="btn-toggle-teacher" onclick="handleTeacherToggle()">
+        🔒 Chế độ Giáo viên (Ẩn/Hiện Đáp án)
+    </button>
+</div>
+  </header>
+
+  <div class="container">
+    <!-- MÀN HÌNH BẮT ĐẦU -->
+    <div id="start-screen" class="card">
+      <h2 style="margin-bottom: 8px; font-size: 1.25rem;">Thông tin sinh viên</h2>
+      <p style="color:#64748b; margin-bottom: 20px; font-size: 0.95rem;">
+        Vui lòng nhập đầy đủ thông tin để bắt đầu làm bài. Bài thi gồm <strong>50 câu</strong> trắc nghiệm (A, B, C, D).
+      </p>
+      <label for="hoten">Họ và tên</label>
+      <input type="text" id="hoten" placeholder="Ví dụ: Nguyễn Văn A" autocomplete="name" />
+      <label for="masv">Mã sinh viên</label>
+      <input type="text" id="masv" placeholder="Ví dụ: 22123456" autocomplete="off" />
+      <button class="btn btn-primary btn-block" id="btn-start" onclick="startQuiz()">
+        Bắt đầu làm bài
+      </button>
+      <p style="margin-top: 16px; font-size: 0.85rem; color: #94a3b8; text-align: center;">
+        Thời gian làm bài không giới hạn. Nộp bài khi hoàn thành.
+      </p>
+    </div>
+
+    <!-- MÀN HÌNH LÀM BÀI -->
+    <div id="quiz-screen" class="hidden">
+      <div class="quiz-header card" style="padding: 16px 20px;">
+        <div class="student-info">
+          <div><strong id="display-name">—</strong></div>
+          <div>MSSV: <strong id="display-id">—</strong></div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+          <div class="progress-text" id="progress-text">0 / 50</div>
+        </div>
+      </div>
+
+      <div class="teacher-bar" id="teacher-bar">
+        <span style="font-weight:600; color:#92400e;">🔒 Chế độ Giáo viên:</span>
+        <input type="password" id="gv-pass" placeholder="Nhập mật khẩu GV" />
+        <button class="btn btn-outline" style="padding:8px 14px; font-size:0.9rem;" onclick="unlockTeacher()">Mở khóa đáp án</button>
+        <span id="gv-status" style="font-size:0.9rem; color:#92400e;"></span>
+      </div>
+
+      <div class="card" id="question-card">
+        <div class="question-num" id="q-num">Câu 1 / 50</div>
+        <div class="question-text" id="q-text"></div>
+        <div class="options" id="q-options"></div>
+        <div class="answer-reveal hidden-ans" id="answer-reveal"></div>
+        <div class="nav-btns">
+          <button class="btn btn-outline" id="btn-prev" onclick="prevQuestion()">← Câu trước</button>
+          <button class="btn btn-primary" id="btn-next" onclick="nextQuestion()">Câu sau →</button>
+        </div>
+        <div class="question-nav" id="q-nav"></div>
+        <div style="margin-top: 20px; text-align: center;">
+          <button class="btn btn-success" onclick="submitQuiz()" style="min-width: 200px;">
+            Nộp bài
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MÀN HÌNH KẾT QUẢ -->
+    <div id="result-screen" class="hidden">
+      <div class="score-box">
+        <div class="score-num" id="final-score">0</div>
+        <div class="score-label">/ 50 điểm</div>
+        <p style="margin-top:12px; color:#047857; font-weight:600;" id="score-msg"></p>
+        <p style="margin-top:6px; font-size:0.92rem; color:#475569;" id="result-info"></p>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:14px;">Chi tiết từng câu</h3>
+        <div style="overflow-x:auto;">
+          <table class="result-table" id="result-table">
+            <thead>
+              <tr>
+                <th>Câu</th>
+                <th>Đáp án bạn chọn</th>
+                <th>Đáp án đúng</th>
+                <th>Kết quả</th>
+              </tr>
+            </thead>
+            <tbody id="result-body"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:20px; display:flex; gap:12px; flex-wrap:wrap;">
+          <button class="btn btn-outline" onclick="location.reload()">Làm lại bài mới</button>
+          <button class="btn btn-primary" onclick="window.print()">In kết quả</button>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      Ngân hàng câu hỏi Chương 2 – Cấu trúc rẽ nhánh &amp; Cấu trúc lặp · Lập trình C++
+    </footer>
+  </div>
+
+  <script>
+    // ===================== 50 CÂU HỎI CHƯƠNG 2 =====================
+    const questions = [
+      // ===== IF / IF-ELSE =====
+      {
+        id: 1,
+        text: "Cấu trúc nào sau đây là cấu trúc rẽ nhánh đầy đủ (có cả nhánh đúng và nhánh sai) trong C++?",
+        options: [
+          "if (điều_kiện) { ... }",
+          "if (điều_kiện) { ... } else { ... }",
+          "switch (biểu_thức) { ... }",
+          "for ( ; ; ) { ... }"
+        ],
+        answer: 1,
+        explain: "if-else là cấu trúc rẽ nhánh đầy đủ: thực hiện khối if khi điều kiện đúng, khối else khi điều kiện sai."
+      },
+      {
+        id: 2,
+        text: "Khi điều kiện trong câu lệnh if bằng 0, điều gì xảy ra?",
+        options: [
+          "Khối lệnh trong if được thực thi",
+          "Khối lệnh trong if bị bỏ qua",
+          "Chương trình báo lỗi biên dịch",
+          "Chương trình dừng ngay lập tức"
+        ],
+        answer: 1,
+        explain: "Trong C++, giá trị 0 được xem là false. Do đó khối lệnh trong if sẽ không được thực thi."
+      },
+      {
+        id: 3,
+        text: "Đâu là cách viết đúng của cấu trúc if-else if-else?",
+        options: [
+          "if (dk1) {...} else if (dk2) {...} else {...}",
+          "if (dk1) {...} elseif (dk2) {...} else {...}",
+          "if (dk1) {...} else (dk2) {...} else {...}",
+          "if (dk1) {...} else if dk2 {...} else {...}"
+        ],
+        answer: 0,
+        explain: "Cú pháp chuẩn là: if (...) else if (...) else (...). Không có từ khóa 'elseif'."
+      },
+      {
+        id: 4,
+        text: "Trong câu lệnh if không có dấu ngoặc nhọn {}, bao nhiêu câu lệnh được thực thi khi điều kiện đúng?",
+        options: [
+          "Tất cả các câu lệnh phía sau if",
+          "Chỉ duy nhất 1 câu lệnh ngay sau if",
+          "Không có câu lệnh nào",
+          "Tùy thuộc vào trình biên dịch"
+        ],
+        answer: 1,
+        explain: "Nếu không dùng {}, if chỉ điều khiển đúng 1 câu lệnh đứng ngay sau nó."
+      },
+      {
+        id: 5,
+        text: "Kết quả in ra của đoạn mã sau là gì?\nint x = 5;\nif (x > 3)\n  if (x < 10)\n    cout << \"A\";\n  else\n    cout << \"B\";\nelse\n  cout << \"C\";",
+        options: [
+          "A",
+          "B",
+          "C",
+          "Lỗi biên dịch"
+        ],
+        answer: 0,
+        explain: "x=5 thỏa x>3 và x<10 nên in \"A\". else gắn với if gần nhất (if x<10)."
+      },
+      {
+        id: 6,
+        text: "Toán tử điều kiện 3 ngôi (ternary operator) có dạng nào?",
+        options: [
+          "điều_kiện ? giá_trị_đúng : giá_trị_sai",
+          "điều_kiện : giá_trị_đúng ? giá_trị_sai",
+          "điều_kiện ?? giá_trị_đúng : giá_trị_sai",
+          "if điều_kiện then giá_trị_đúng else giá_trị_sai"
+        ],
+        answer: 0,
+        explain: "Cú pháp chuẩn của toán tử 3 ngôi là: điều_kiện ? biểu_thức_đúng : biểu_thức_sai."
+      },
+      {
+        id: 7,
+        text: "Đoạn mã nào sau đây tương đương với:\nint max = (a > b) ? a : b;",
+        options: [
+          "int max; if (a > b) max = a; else max = b;",
+          "int max = a > b;",
+          "int max; if (a > b) max = b; else max = a;",
+          "int max = a > b ? b : a;"
+        ],
+        answer: 0,
+        explain: "Toán tử 3 ngôi (a > b) ? a : b chính là viết tắt của cấu trúc if-else gán giá trị lớn hơn cho max."
+      },
+
+      // ===== SWITCH =====
+      {
+        id: 8,
+        text: "Biểu thức trong câu lệnh switch phải có kiểu dữ liệu nào?",
+        options: [
+          "Kiểu số nguyên hoặc kiểu liệt kê (enum) hoặc kiểu ký tự",
+          "Chỉ được là kiểu float hoặc double",
+          "Bắt buộc phải là kiểu string",
+          "Có thể là bất kỳ kiểu dữ liệu nào"
+        ],
+        answer: 0,
+        explain: "switch chỉ chấp nhận biểu thức kiểu nguyên (int, char, enum, short, long...). Không dùng được float/double/string."
+      },
+      {
+        id: 9,
+        text: "Từ khóa nào dùng để kết thúc một case trong switch để tránh 'lọt' sang case tiếp theo?",
+        options: [
+          "exit",
+          "break",
+          "continue",
+          "return"
+        ],
+        answer: 1,
+        explain: "break dùng để thoát khỏi switch ngay sau khi thực hiện xong case. Nếu thiếu break sẽ bị fall-through."
+      },
+      {
+        id: 10,
+        text: "Nhãn default trong switch có ý nghĩa gì?",
+        options: [
+          "Luôn được thực thi đầu tiên",
+          "Được thực thi khi không có case nào khớp với giá trị biểu thức",
+          "Bắt buộc phải có trong mọi switch",
+          "Chỉ dùng khi biểu thức là số âm"
+        ],
+        answer: 1,
+        explain: "default là nhánh mặc định, chạy khi không có case nào khớp. Không bắt buộc phải có."
+      },
+      {
+        id: 11,
+        text: "Hiện tượng 'fall-through' trong switch xảy ra khi nào?",
+        options: [
+          "Khi có quá nhiều case",
+          "Khi thiếu từ khóa break ở cuối case",
+          "Khi dùng default",
+          "Khi biểu thức switch là số thực"
+        ],
+        answer: 1,
+        explain: "Thiếu break khiến chương trình tiếp tục thực thi các case phía dưới (fall-through)."
+      },
+      {
+        id: 12,
+        text: "Có thể viết nhiều giá trị case liên tiếp không dùng break để xử lý chung một khối lệnh không?",
+        options: [
+          "Không, mỗi case phải có khối lệnh riêng",
+          "Có, đây là kỹ thuật fall-through có chủ đích",
+          "Chỉ được phép với case 0 và case 1",
+          "Chỉ trình biên dịch cũ mới hỗ trợ"
+        ],
+        answer: 1,
+        explain: "Hoàn toàn hợp lệ và thường dùng khi nhiều case chia sẻ cùng một xử lý."
+      },
+
+      // ===== FOR LOOP =====
+      {
+        id: 13,
+        text: "Cú pháp đầy đủ của vòng lặp for là:",
+        options: [
+          "for (khởi_tạo; điều_kiện; cập_nhật) { ... }",
+          "for (điều_kiện; khởi_tạo; cập_nhật) { ... }",
+          "for (khởi_tạo; cập_nhật; điều_kiện) { ... }",
+          "for (điều_kiện) { ... }"
+        ],
+        answer: 0,
+        explain: "Thứ tự chuẩn: khởi tạo → kiểm tra điều kiện → thực hiện thân → cập nhật → kiểm tra lại..."
+      },
+      {
+        id: 14,
+        text: "Vòng lặp for (int i = 0; i < 5; i++) sẽ thực hiện thân vòng lặp bao nhiêu lần?",
+        options: [
+          "4 lần",
+          "5 lần",
+          "6 lần",
+          "Vô hạn lần"
+        ],
+        answer: 1,
+        explain: "i chạy từ 0 đến 4 (i < 5), tổng cộng 5 lần."
+      },
+      {
+        id: 15,
+        text: "Trong vòng for, phần khởi tạo được thực hiện mấy lần?",
+        options: [
+          "Mỗi lần lặp một lần",
+          "Chỉ một lần duy nhất ở đầu vòng lặp",
+          "Sau mỗi lần cập nhật",
+          "Không bao giờ thực hiện"
+        ],
+        answer: 1,
+        explain: "Phần khởi tạo chỉ chạy đúng một lần trước khi vòng lặp bắt đầu."
+      },
+      {
+        id: 16,
+        text: "Đoạn mã for ( ; ; ) { ... } có ý nghĩa gì?",
+        options: [
+          "Lỗi cú pháp",
+          "Vòng lặp vô hạn",
+          "Vòng lặp chạy đúng 1 lần",
+          "Vòng lặp không bao giờ chạy"
+        ],
+        answer: 1,
+        explain: "Thiếu cả 3 thành phần → điều kiện luôn đúng → vòng lặp vô hạn (thường dùng kèm break)."
+      },
+      {
+        id: 17,
+        text: "Biến đếm i được khai báo trong for (int i = 0; i < n; i++) có phạm vi nào?",
+        options: [
+          "Toàn chương trình (global)",
+          "Chỉ bên trong vòng lặp for đó (từ C++98 trở đi)",
+          "Toàn bộ hàm chứa nó",
+          "Chỉ trong phần điều kiện"
+        ],
+        answer: 1,
+        explain: "Theo chuẩn C++, biến khai báo trong for chỉ có phạm vi trong vòng lặp đó."
+      },
+      {
+        id: 18,
+        text: "Có thể khai báo nhiều biến trong phần khởi tạo của for không?",
+        options: [
+          "Không bao giờ được",
+          "Có, miễn là cùng kiểu dữ liệu: for (int i = 0, j = 10; ...)",
+          "Chỉ được tối đa 2 biến",
+          "Chỉ được khi dùng kiểu auto"
+        ],
+        answer: 1,
+        explain: "Có thể khai báo nhiều biến cùng kiểu, ngăn cách bởi dấu phẩy."
+      },
+
+      // ===== WHILE & DO-WHILE =====
+      {
+        id: 19,
+        text: "Đặc điểm nổi bật của vòng lặp do-while so với while là:",
+        options: [
+          "do-while kiểm tra điều kiện trước khi chạy thân",
+          "do-while luôn thực hiện thân vòng lặp ít nhất một lần",
+          "do-while chạy nhanh hơn while",
+          "do-while không cần điều kiện"
+        ],
+        answer: 1,
+        explain: "do-while thực hiện thân trước, sau đó mới kiểm tra điều kiện → tối thiểu 1 lần."
+      },
+      {
+        id: 20,
+        text: "Vòng lặp while (false) { ... } sẽ thực hiện thân bao nhiêu lần?",
+        options: [
+          "1 lần",
+          "0 lần",
+          "Vô hạn lần",
+          "Phụ thuộc trình biên dịch"
+        ],
+        answer: 1,
+        explain: "Điều kiện false ngay từ đầu → thân vòng lặp không bao giờ được thực thi."
+      },
+      {
+        id: 21,
+        text: "Vòng lặp do { ... } while (false); sẽ thực hiện thân bao nhiêu lần?",
+        options: [
+          "0 lần",
+          "1 lần",
+          "Vô hạn lần",
+          "Lỗi biên dịch"
+        ],
+        answer: 1,
+        explain: "do-while chạy thân trước rồi mới kiểm tra → dù điều kiện false vẫn chạy đúng 1 lần."
+      },
+      {
+        id: 22,
+        text: "Khi nào nên ưu tiên dùng while thay vì for?",
+        options: [
+          "Khi đã biết trước số lần lặp",
+          "Khi số lần lặp không biết trước, phụ thuộc điều kiện phức tạp",
+          "Khi cần biến đếm tăng đều",
+          "Khi muốn code ngắn hơn"
+        ],
+        answer: 1,
+        explain: "while phù hợp khi điều kiện dừng phụ thuộc vào dữ liệu hoặc sự kiện, không biết trước số lần."
+      },
+      {
+        id: 23,
+        text: "Đoạn mã sau in ra gì?\nint i = 1;\nwhile (i < 5) {\n  cout << i;\n  i++;\n}",
+        options: [
+          "1234",
+          "12345",
+          "01234",
+          "1111"
+        ],
+        answer: 0,
+        explain: "i chạy từ 1 đến 4 (i < 5), in 1234."
+      },
+
+      // ===== BREAK & CONTINUE =====
+      {
+        id: 24,
+        text: "Lệnh break trong vòng lặp có tác dụng gì?",
+        options: [
+          "Bỏ qua lần lặp hiện tại và chuyển sang lần lặp kế tiếp",
+          "Thoát hoàn toàn khỏi vòng lặp chứa nó",
+          "Quay về đầu vòng lặp",
+          "Kết thúc chương trình"
+        ],
+        answer: 1,
+        explain: "break thoát khỏi vòng lặp (hoặc switch) gần nhất ngay lập tức."
+      },
+      {
+        id: 25,
+        text: "Lệnh continue trong vòng lặp có tác dụng gì?",
+        options: [
+          "Thoát khỏi vòng lặp",
+          "Bỏ qua phần còn lại của lần lặp hiện tại và chuyển sang lần lặp tiếp theo",
+          "Lặp lại lần hiện tại từ đầu",
+          "Tạm dừng chương trình"
+        ],
+        answer: 1,
+        explain: "continue bỏ qua phần code còn lại trong thân vòng lặp và chuyển sang lần lặp kế."
+      },
+      {
+        id: 26,
+        text: "Trong vòng lặp lồng nhau, break chỉ ảnh hưởng đến:",
+        options: [
+          "Tất cả các vòng lặp",
+          "Vòng lặp ngoài cùng",
+          "Vòng lặp chứa trực tiếp lệnh break",
+          "Chỉ vòng lặp for"
+        ],
+        answer: 2,
+        explain: "break chỉ thoát khỏi vòng lặp (hoặc switch) bao quanh gần nhất."
+      },
+      {
+        id: 27,
+        text: "Kết quả in ra của đoạn mã?\nfor (int i = 1; i <= 5; i++) {\n  if (i == 3) continue;\n  cout << i;\n}",
+        options: [
+          "12345",
+          "1245",
+          "12",
+          "345"
+        ],
+        answer: 1,
+        explain: "Khi i == 3 thì continue → bỏ qua cout, các giá trị khác vẫn in → 1245."
+      },
+      {
+        id: 28,
+        text: "Kết quả in ra của đoạn mã?\nfor (int i = 1; i <= 5; i++) {\n  if (i == 3) break;\n  cout << i;\n}",
+        options: [
+          "12345",
+          "12",
+          "123",
+          "345"
+        ],
+        answer: 1,
+        explain: "Khi i == 3 gặp break → thoát vòng lặp ngay, chỉ in được 12."
+      },
+
+      // ===== VÒNG LẶP LỒNG NHAU =====
+      {
+        id: 29,
+        text: "Hai vòng for lồng nhau: for (i=1; i<=3; i++) for (j=1; j<=2; j++) sẽ thực hiện thân trong cùng bao nhiêu lần?",
+        options: [
+          "3 lần",
+          "2 lần",
+          "5 lần",
+          "6 lần"
+        ],
+        answer: 3,
+        explain: "Vòng ngoài 3 lần, mỗi lần vòng trong chạy 2 lần → 3 × 2 = 6 lần."
+      },
+      {
+        id: 30,
+        text: "Muốn in bảng cửu chương từ 2 đến 9, cấu trúc phù hợp nhất là:",
+        options: [
+          "Một vòng while duy nhất",
+          "Hai vòng for lồng nhau",
+          "Một câu lệnh switch",
+          "Chỉ dùng if-else"
+        ],
+        answer: 1,
+        explain: "Vòng ngoài duyệt hệ số (2→9), vòng trong duyệt số nhân (1→10) → for lồng nhau là lựa chọn tự nhiên."
+      },
+
+      // ===== LỖI THƯỜNG GẶP & KIẾN THỨC NÂNG CAO =====
+      {
+        id: 31,
+        text: "Lỗi phổ biến: if (x = 5) thay vì if (x == 5). Hậu quả là gì?",
+        options: [
+          "Lỗi biên dịch",
+          "Gán 5 cho x và điều kiện luôn đúng (vì 5 ≠ 0)",
+          "Điều kiện luôn sai",
+          "Chương trình treo"
+        ],
+        answer: 1,
+        explain: "Toán tử = là gán. x được gán = 5, biểu thức trả về 5 (true) → if luôn thực thi."
+      },
+      {
+        id: 32,
+        text: "Trong C++, giá trị nào được xem là false trong điều kiện?",
+        options: [
+          "Chỉ có giá trị false của kiểu bool",
+          "Giá trị 0 (số nguyên), 0.0 (số thực), nullptr, false",
+          "Chỉ có số âm",
+          "Chỉ có chuỗi rỗng"
+        ],
+        answer: 1,
+        explain: "Mọi giá trị bằng 0 / 0.0 / nullptr / false đều được chuyển thành false trong ngữ cảnh điều kiện."
+      },
+      {
+        id: 33,
+        text: "Đâu là vòng lặp vô hạn?",
+        options: [
+          "for (int i = 0; i < 10; i++)",
+          "while (1) { ... }",
+          "do { ... } while (i < 10);",
+          "for (int i = 10; i > 0; i--)"
+        ],
+        answer: 1,
+        explain: "while (1) hoặc while (true) là vòng lặp vô hạn điển hình."
+      },
+      {
+        id: 34,
+        text: "Toán tử logic nào có tính chất short-circuit (đánh giá ngắn mạch)?",
+        options: [
+          "Chỉ có & và |",
+          "&& và ||",
+          "Chỉ có !",
+          "Tất cả toán tử bitwise"
+        ],
+        answer: 1,
+        explain: "&& và || có short-circuit: nếu đã đủ để kết luận thì không đánh giá vế còn lại."
+      },
+      {
+        id: 35,
+        text: "Trong biểu thức if (p != nullptr && p->value > 0), nếu p là nullptr thì:",
+        options: [
+          "Chương trình bị lỗi runtime khi truy cập p->value",
+          "Nhờ short-circuit của &&, p->value sẽ không được đánh giá",
+          "Luôn trả về true",
+          "Báo lỗi biên dịch"
+        ],
+        answer: 1,
+        explain: "Khi p == nullptr, vế trái của && là false → vế phải không được đánh giá → an toàn."
+      },
+      {
+        id: 36,
+        text: "Câu lệnh nào dùng để nhảy đến một nhãn (label) bất kỳ trong hàm?",
+        options: [
+          "break",
+          "continue",
+          "goto",
+          "jump"
+        ],
+        answer: 2,
+        explain: "goto nhãn; cho phép nhảy không cấu trúc. Hiện nay ít được khuyến khích sử dụng."
+      },
+      {
+        id: 37,
+        text: "Khi nào do-while được ưu tiên hơn while?",
+        options: [
+          "Khi muốn thân vòng lặp chắc chắn chạy ít nhất một lần (ví dụ: nhập dữ liệu đến khi hợp lệ)",
+          "Khi số lần lặp đã biết trước",
+          "Khi cần hiệu năng cao nhất",
+          "Khi làm việc với mảng"
+        ],
+        answer: 0,
+        explain: "Bài toán 'nhập đến khi đúng' là ví dụ kinh điển nên dùng do-while."
+      },
+      {
+        id: 38,
+        text: "Đoạn mã sau có vấn đề gì?\nint i = 0;\nwhile (i < 10);\n{\n  cout << i;\n  i++;\n}",
+        options: [
+          "Không có vấn đề gì",
+          "Dấu chấm phẩy sau while tạo vòng lặp vô hạn (thân rỗng)",
+          "Lỗi cú pháp vì thiếu ngoặc",
+          "Biến i không được phép dùng"
+        ],
+        answer: 1,
+        explain: "Dấu ; ngay sau while khiến thân vòng lặp là câu lệnh rỗng → vòng lặp vô hạn, khối {} phía sau không thuộc while."
+      },
+      {
+        id: 39,
+        text: "Trong for (int i = 0; i < n; ++i) và for (int i = 0; i < n; i++), về mặt kết quả lặp thì:",
+        options: [
+          "++i nhanh hơn rõ rệt",
+          "Hai cách viết cho kết quả số lần lặp giống nhau",
+          "i++ sẽ bỏ qua phần tử cuối",
+          "++i gây lỗi biên dịch"
+        ],
+        answer: 1,
+        explain: "Trong phần cập nhật của for, ++i và i++ cho kết quả lặp giống hệt nhau."
+      },
+      {
+        id: 40,
+        text: "Có thể lồng switch bên trong if, hoặc for bên trong switch không?",
+        options: [
+          "Không, C++ không cho phép lồng các cấu trúc điều khiển",
+          "Có, các cấu trúc điều khiển có thể lồng nhau tùy ý",
+          "Chỉ được lồng if trong for",
+          "Chỉ được lồng switch trong while"
+        ],
+        answer: 1,
+        explain: "C++ cho phép lồng tùy ý các cấu trúc if, switch, for, while, do-while."
+      },
+
+      // ===== CÂU HỎI TỔNG HỢP & THỰC HÀNH =====
+      {
+        id: 41,
+        text: "Muốn thoát khỏi 2 vòng lặp lồng nhau ngay lập tức, cách nào sau đây là hợp lệ và rõ ràng?",
+        options: [
+          "Dùng break hai lần liên tiếp",
+          "Dùng một biến cờ (flag) hoặc đưa vào hàm và dùng return",
+          "Dùng continue",
+          "Không có cách nào"
+        ],
+        answer: 1,
+        explain: "break chỉ thoát 1 vòng. Cách phổ biến: dùng biến cờ hoặc tách thành hàm rồi return."
+      },
+      {
+        id: 42,
+        text: "Kết quả của đoạn mã?\nint s = 0;\nfor (int i = 1; i <= 4; i++)\n  s += i;\ncout << s;",
+        options: [
+          "4",
+          "10",
+          "6",
+          "0"
+        ],
+        answer: 1,
+        explain: "s = 1+2+3+4 = 10."
+      },
+      {
+        id: 43,
+        text: "Cấu trúc nào phù hợp nhất để menu chọn chức năng (1. Thêm, 2. Xóa, 3. Thoát)?",
+        options: [
+          "Nhiều câu if độc lập",
+          "switch-case",
+          "Vòng for",
+          "Toán tử 3 ngôi lồng nhau"
+        ],
+        answer: 1,
+        explain: "switch-case rất phù hợp với việc chọn theo giá trị nguyên rời rạc như menu."
+      },
+      {
+        id: 44,
+        text: "Đoạn mã sau in ra bao nhiêu dấu * ?\nfor (int i = 0; i < 3; i++)\n  for (int j = 0; j < 3; j++)\n    cout << \"*\";",
+        options: [
+          "3",
+          "6",
+          "9",
+          "0"
+        ],
+        answer: 2,
+        explain: "3 × 3 = 9 dấu *."
+      },
+      {
+        id: 45,
+        text: "Trong C++, điều kiện của if/while/for có thể là một biểu thức gán không?",
+        options: [
+          "Không, bắt buộc phải là biểu thức so sánh",
+          "Có, vì biểu thức gán trả về giá trị được gán (thường dùng để cảnh báo)",
+          "Chỉ được trong while",
+          "Chỉ được khi dùng C++11 trở lên"
+        ],
+        answer: 1,
+        explain: "Hợp lệ về cú pháp (if (x = 5)), nhưng là nguồn lỗi phổ biến, nhiều trình biên dịch sẽ cảnh báo."
+      },
+      {
+        id: 46,
+        text: "Vòng lặp nào sau đây chắc chắn kết thúc với mọi giá trị n nguyên dương?",
+        options: [
+          "while (n > 0) { n--; }",
+          "while (n > 0) { n++; }",
+          "while (true) { }",
+          "for ( ; ; )"
+        ],
+        answer: 0,
+        explain: "n giảm dần về 0 → điều kiện sẽ sai và vòng lặp dừng."
+      },
+      {
+        id: 47,
+        text: "Khi dùng for (auto x : container), đây là tính năng của phiên bản C++ nào?",
+        options: [
+          "C++98",
+          "C++03",
+          "C++11 (range-based for)",
+          "C++20"
+        ],
+        answer: 2,
+        explain: "Range-based for loop được giới thiệu chính thức từ C++11."
+      },
+      {
+        id: 48,
+        text: "Muốn bỏ qua lần lặp hiện tại khi i là số chẵn, nên dùng:",
+        options: [
+          "if (i % 2 == 0) break;",
+          "if (i % 2 == 0) continue;",
+          "if (i % 2 == 0) return;",
+          "if (i % 2 == 0) goto end;"
+        ],
+        answer: 1,
+        explain: "continue đúng ý nghĩa 'bỏ qua lần hiện tại, chuyển sang lần kế'."
+      },
+      {
+        id: 49,
+        text: "Trong cấu trúc switch, thứ tự các case có bắt buộc phải tăng dần không?",
+        options: [
+          "Có, bắt buộc tăng dần",
+          "Không, thứ tự các case không ảnh hưởng đến việc khớp giá trị",
+          "Chỉ bắt buộc với case âm",
+          "Bắt buộc giảm dần"
+        ],
+        answer: 1,
+        explain: "Compiler khớp theo giá trị, không phụ thuộc thứ tự viết case."
+      },
+      {
+        id: 50,
+        text: "Tóm tắt đúng nhất về sự khác nhau giữa break và continue?",
+        options: [
+          "break thoát vòng lặp, continue bỏ qua lần hiện tại và tiếp tục vòng lặp",
+          "Cả hai đều thoát vòng lặp",
+          "Cả hai đều bỏ qua lần hiện tại",
+          "continue thoát vòng lặp, break chỉ bỏ qua lần hiện tại"
+        ],
+        answer: 0,
+        explain: "break = thoát hẳn vòng lặp; continue = bỏ qua phần còn lại của lần lặp hiện tại rồi sang lần kế."
+      }
+    ];
+
+    // ===================== STATE =====================
+    let current = 0;
+    let answers = new Array(questions.length).fill(null);
+    let teacherUnlocked = false;
+    const TEACHER_PASSWORD = "giaovien123";
+    let studentName = "";
+    let studentId = "";
+
+    function startQuiz() {
+      const name = document.getElementById("hoten").value.trim();
+      const id = document.getElementById("masv").value.trim();
+      if (!name) {
+        alert("Vui lòng nhập Họ và tên.");
+        document.getElementById("hoten").focus();
+        return;
+      }
+      if (!id) {
+        alert("Vui lòng nhập Mã sinh viên.");
+        document.getElementById("masv").focus();
+        return;
+      }
+      studentName = name;
+      studentId = id;
+      document.getElementById("display-name").textContent = name;
+      document.getElementById("display-id").textContent = id;
+      document.getElementById("start-screen").classList.add("hidden");
+      document.getElementById("quiz-screen").classList.remove("hidden");
+      buildNav();
+      showQuestion(0);
+    }
+
+    function buildNav() {
+      const nav = document.getElementById("q-nav");
+      nav.innerHTML = "";
+      questions.forEach((_, i) => {
+        const btn = document.createElement("button");
+        btn.className = "q-dot";
+        btn.textContent = i + 1;
+        btn.onclick = () => showQuestion(i);
+        nav.appendChild(btn);
+      });
+    }
+
+    function updateNav() {
+      const dots = document.querySelectorAll(".q-dot");
+      dots.forEach((d, i) => {
+        d.classList.remove("current", "answered");
+        if (i === current) d.classList.add("current");
+        else if (answers[i] !== null) d.classList.add("answered");
+      });
+    }
+
+    function updateProgress() {
+      const done = answers.filter(a => a !== null).length;
+      const pct = (done / questions.length) * 100;
+      document.getElementById("progress-fill").style.width = pct + "%";
+      document.getElementById("progress-text").textContent = done + " / " + questions.length;
+    }
+
+    function showQuestion(index) {
+      current = index;
+      const q = questions[index];
+      document.getElementById("q-num").textContent = `Câu ${index + 1} / ${questions.length}`;
+      document.getElementById("q-text").textContent = q.text;
+
+      const opts = document.getElementById("q-options");
+      opts.innerHTML = "";
+      const letters = ["A", "B", "C", "D"];
+      q.options.forEach((opt, i) => {
+        const div = document.createElement("label");
+        div.className = "option" + (answers[index] === i ? " selected" : "");
+        div.innerHTML = `
+          <input type="radio" name="q${index}" value="${i}" ${answers[index] === i ? "checked" : ""} />
+          <span class="option-label"><span class="option-letter">${letters[i]}.</span> ${opt}</span>
+        `;
+        div.querySelector("input").addEventListener("change", () => {
+          answers[index] = i;
+          document.querySelectorAll(".option").forEach(o => o.classList.remove("selected"));
+          div.classList.add("selected");
+          updateNav();
+          updateProgress();
+        });
+        opts.appendChild(div);
+      });
+
+      const reveal = document.getElementById("answer-reveal");
+      if (teacherUnlocked) {
+        reveal.classList.remove("hidden-ans");
+        reveal.innerHTML = `<strong>Đáp án đúng:</strong> ${letters[q.answer]}. ${q.options[q.answer]}<br><em>${q.explain}</em>`;
+      } else {
+        reveal.classList.add("hidden-ans");
+        reveal.innerHTML = "";
+      }
+
+      document.getElementById("btn-prev").disabled = index === 0;
+      document.getElementById("btn-next").textContent = index === questions.length - 1 ? "Câu cuối" : "Câu sau →";
+      updateNav();
+      updateProgress();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function prevQuestion() {
+      if (current > 0) showQuestion(current - 1);
+    }
+    function nextQuestion() {
+      if (current < questions.length - 1) showQuestion(current + 1);
+    }
+
+    function unlockTeacher() {
+      const pass = document.getElementById("gv-pass").value;
+      if (pass === TEACHER_PASSWORD) {
+        teacherUnlocked = true;
+        document.getElementById("gv-status").textContent = "✅ Đã mở khóa đáp án";
+        document.getElementById("gv-status").style.color = "#059669";
+        document.getElementById("gv-pass").value = "";
+        showQuestion(current);
+      } else {
+        document.getElementById("gv-status").textContent = "❌ Sai mật khẩu";
+        document.getElementById("gv-status").style.color = "#dc2626";
+      }
+    }
+
+    function submitQuiz() {
+      const unanswered = answers.filter(a => a === null).length;
+      if (unanswered > 0) {
+        if (!confirm(`Bạn còn ${unanswered} câu chưa trả lời. Bạn có chắc muốn nộp bài?`)) return;
+      } else {
+        if (!confirm("Bạn có chắc muốn nộp bài?")) return;
+      }
+
+      let correct = 0;
+      const letters = ["A", "B", "C", "D"];
+      const tbody = document.getElementById("result-body");
+      tbody.innerHTML = "";
+
+      questions.forEach((q, i) => {
+        const userAns = answers[i];
+        const isCorrect = userAns === q.answer;
+        if (isCorrect) correct++;
+
+        const tr = document.createElement("tr");
+        const userText = userAns === null ? "—" : letters[userAns] + ". " + q.options[userAns].substring(0, 45) + (q.options[userAns].length > 45 ? "…" : "");
+        const correctText = letters[q.answer] + ". " + q.options[q.answer].substring(0, 45) + (q.options[q.answer].length > 45 ? "…" : "");
+        let badge = "";
+        if (userAns === null) badge = '<span class="badge badge-skip">Chưa làm</span>';
+        else if (isCorrect) badge = '<span class="badge badge-ok">Đúng</span>';
+        else badge = '<span class="badge badge-err">Sai</span>';
+
+        tr.innerHTML = `
+          <td><strong>${i + 1}</strong></td>
+          <td>${userText}</td>
+          <td>${correctText}</td>
+          <td>${badge}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("final-score").textContent = correct;
+      const pct = Math.round((correct / questions.length) * 100);
+      let msg = "";
+      if (pct >= 90) msg = "Xuất sắc! 🎉";
+      else if (pct >= 70) msg = "Khá tốt!";
+      else if (pct >= 50) msg = "Đạt yêu cầu.";
+      else msg = "Cần cố gắng thêm.";
+      document.getElementById("score-msg").textContent = msg;
+      document.getElementById("result-info").textContent =
+        `Sinh viên: ${studentName} · MSSV: ${studentId} · Số câu đúng: ${correct}/${questions.length} (${pct}%)`;
+
+      document.getElementById("quiz-screen").classList.add("hidden");
+      document.getElementById("result-screen").classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("masv").addEventListener("keydown", e => {
+      if (e.key === "Enter") startQuiz();
+    });
+    document.getElementById("hoten").addEventListener("keydown", e => {
+      if (e.key === "Enter") document.getElementById("masv").focus();
+    });
+  </script>
+</body>
+</html>
