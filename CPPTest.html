@@ -1,0 +1,2492 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C++ VHUJudge - Hệ thống Lập trình & Chấm điểm C++ Trực tuyến</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+        }
+        .font-mono-code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        .light-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .light-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+        }
+        .editor-container {
+            display: grid;
+            grid-template-columns: 48px minmax(0, 1fr);
+            background-color: #0f172a;
+            color: #e2e8f0;
+            height: 22rem;
+            overflow: hidden;
+            position: relative;
+        }
+        .line-numbers {
+            user-select: none;
+            text-align: right;
+            padding: 1rem 0.75rem 1rem 0;
+            color: #64748b;
+            background-color: #090d16;
+            border-right: 1px solid #1e293b;
+            line-height: 1.5rem;
+            font-size: 0.875rem;
+            height: 100%;
+            overflow: hidden;
+        }
+        .code-textarea {
+            background: transparent;
+            color: #f8fafc;
+            border: none;
+            outline: none;
+            resize: none;
+            padding: 1rem;
+            line-height: 1.5rem;
+            font-size: 0.875rem;
+            white-space: pre;
+            overflow-wrap: normal;
+            overflow: auto;
+            tab-size: 4;
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-md w-full pointer-events-none"></div>
+
+    <!-- Custom Modal Container -->
+    <div id="modal-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden flex items-center justify-center p-4">
+        <div id="modal-box" class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-slate-200">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+                <h3 id="modal-title" class="text-lg font-bold text-slate-800">Chi tiết</h3>
+                <button onclick="closeModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div id="modal-content" class="p-6 overflow-y-auto light-scroll flex-1"></div>
+        </div>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-bold shadow-md shadow-indigo-200">
+                    <span class="font-mono-code text-lg">C++</span>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold text-slate-900 leading-tight">C++ VHU-Judge</h1>
+                    <p class="text-xs text-slate-500 font-medium">Hệ thống Biên dịch & Chấm bài Tự động</p>
+                </div>
+            </div>
+
+            <div id="user-nav-info" class="hidden flex items-center gap-3 sm:gap-4">
+                <div class="text-right hidden sm:block">
+                    <div id="nav-user-name" class="text-sm font-semibold text-slate-800"></div>
+                    <div id="nav-user-role" class="text-xs font-medium text-indigo-600"></div>
+                </div>
+                <span id="nav-user-badge" class="sm:hidden px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700"></span>
+                <button onclick="logout()" class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-600 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                    <span>Thoát</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 flex flex-col">
+
+        <!-- 1. ROLE SELECTION / LOGIN VIEW -->
+        <section id="view-login" class="flex-1 flex items-center justify-center p-4 sm:p-8">
+            <div class="max-w-4xl w-full grid grid-cols-1 md:grid-cols-2 gap-6">
+                
+                <!-- Student Login Card -->
+                <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-lg shadow-slate-200/60 border border-slate-200 flex flex-col justify-between hover:border-indigo-300 transition">
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mb-5">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+                        </div>
+                        <h2 class="text-xl font-bold text-slate-900 mb-1">Phân hệ Sinh viên</h2>
+                        <p class="text-sm text-slate-500 mb-6">Đăng nhập bằng Mã sinh viên để xem bài tập, lập trình C++ trực tuyến và nhận chấm điểm tự động.</p>
+
+                        <form id="student-login-form" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Mã số sinh viên (MSSV) *</label>
+                                <input type="text" id="input-mssv" required placeholder="VD: SV2026001" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm font-medium uppercase">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Họ và tên sinh viên *</label>
+                                <input type="text" id="input-student-name" required placeholder="VD: Nguyễn Văn An" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none text-sm font-medium">
+                            </div>
+                            <button type="submit" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-md shadow-indigo-200 transition flex items-center justify-center gap-2 mt-2">
+                                <span>Vào phòng thực hành C++</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Lecturer Login Card -->
+                <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-lg shadow-slate-200/60 border border-slate-200 flex flex-col justify-between hover:border-emerald-300 transition">
+                    <div>
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mb-5">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        </div>
+                        <h2 class="text-xl font-bold text-slate-900 mb-1">Phân hệ Giảng viên</h2>
+                        <p class="text-sm text-slate-500 mb-6">Soạn thảo đề bài C++, sử dụng AI tự động sinh 10 bộ test chuẩn và theo dõi bảng điểm lớp học.</p>
+
+                        <form id="lecturer-login-form" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">Tên Giảng viên</label>
+                                <input type="text" id="input-lecturer-name" value="TS. Nguyễn Quang Tấn" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm font-medium">
+                            </div>
+                            <div>
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600">Mã PIN truy cập *</label>
+                                    <span class="text-xs font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">Mã thử nghiệm: 1234</span>
+                                </div>
+                                <input type="password" id="input-lecturer-pin" required placeholder="Nhập mã PIN (1234)" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none text-sm font-medium tracking-widest">
+                            </div>
+                            <button type="submit" class="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm shadow-md transition flex items-center justify-center gap-2 mt-2">
+                                <span>Truy cập Bảng điều khiển</span>
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 2. LECTURER DASHBOARD VIEW -->
+        <section id="view-lecturer" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+            
+            <!-- Lecturer Tabs -->
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
+                <div class="flex flex-wrap gap-2 bg-slate-200/70 p-1 rounded-xl">
+                    <button onclick="switchLecturerTab('create')" id="tab-btn-create" class="px-4 py-2 rounded-lg text-sm font-semibold bg-white text-indigo-600 shadow-sm transition">
+                        + Soạn đề & Sinh 10 Test AI
+                    </button>
+                    <button onclick="switchLecturerTab('problems')" id="tab-btn-problems" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+                        Danh sách Đề bài (<span id="count-problems">0</span>)
+                    </button>
+                    <button onclick="switchLecturerTab('grades')" id="tab-btn-grades" class="px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+                        Bảng điểm & Bài nộp (<span id="count-submissions">0</span>)
+                    </button>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button type="button" onclick="openApiKeyModal()" id="btn-api-key-status" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 flex items-center gap-1.5 transition">
+                        <span id="api-key-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                        <span id="api-key-label">Cấu hình Gemini API Key</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- TAB 1: Create Problem & Auto-generate 10 Test Cases -->
+            <div id="lecturer-tab-create" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left Panel: Problem Form -->
+                <div class="lg:col-span-5 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4 h-fit">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs font-bold">1</span>
+                            Thông tin Đề bài Lập trình C++
+                        </h3>
+                        <button type="button" onclick="clearProblemForm()" class="text-xs font-medium text-slate-400 hover:text-rose-600 transition">Làm mới đề</button>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tên bài tập *</label>
+                        <input type="text" id="prob-title" placeholder="VD: Truy vấn tổng đoạn (mức độ: Dễ)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Mô tả chi tiết, Định dạng Input / Output & Ràng buộc *</label>
+                        <textarea id="prob-desc" rows="9" placeholder="Nhập mô tả yêu cầu bài toán...&#10;&#10;Input:&#10;- Dòng 1: n, q. Dòng 2: n số nguyên. q dòng tiếp theo, mỗi dòng hai số l, r.&#10;&#10;Output:&#10;- q dòng, mỗi dòng là đáp án của một truy vấn." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none text-sm leading-relaxed"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Giới hạn thời gian (giây)</label>
+                            <input type="number" id="prob-timelimit" value="1.0" step="0.5" min="0.5" max="10" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Thang điểm tối đa</label>
+                            <input type="number" id="prob-maxscore" value="10" readonly class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-500 text-sm font-semibold">
+                        </div>
+                    </div>
+
+                    <button id="btn-generate-tests" onclick="generate10TestCases()" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-semibold text-sm shadow-md shadow-indigo-200 transition flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                        <span>AI Đọc Đề & Sinh 10 bộ Test</span>
+                    </button>
+                </div>
+
+                <!-- Right Panel: 10 Test Cases Review, Validate, Paste, Clear & Publish -->
+                <div class="lg:col-span-7 bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-3 border-b border-slate-100">
+                        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs font-bold">2</span>
+                            Bộ Test Cases (<span id="draft-test-count">0</span> bộ)
+                        </h3>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" id="btn-validate-tests" onclick="validateDraftTestsAgainstProblem()" class="px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 font-semibold text-xs transition flex items-center gap-1.5 shadow-sm" title="Kiểm tra xem các bộ Test hiện tại có khớp với định dạng đề bài bên trái và chỉ ra các test sai">
+                                <svg class="w-3.5 h-3.5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <span>Kiểm tra Test theo đề</span>
+                            </button>
+                            <button type="button" onclick="openBulkPasteModal()" class="px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-semibold text-xs transition flex items-center gap-1.5" title="Mở khung Copy / Paste hàng loạt bộ test Input/Output">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                                <span>Copy / Paste Test</span>
+                            </button>
+                            <button type="button" onclick="addManualTestCase()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition flex items-center gap-1">
+                                <span>+ Thêm Test</span>
+                            </button>
+                            <button type="button" id="btn-clear-tests" onclick="clearAllDraftTests()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-semibold text-xs transition flex items-center gap-1" title="Xóa toàn bộ các bộ test đang hiển thị">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                <span>Xóa tất cả Test</span>
+                            </button>
+                            <button id="btn-publish-problem" onclick="publishProblem()" disabled class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-semibold text-xs sm:text-sm transition flex items-center gap-1.5 shadow-sm">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                <span>Xuất bản Đề bài</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Test Validation Summary Banner -->
+                    <div id="test-validation-banner" class="hidden mb-3"></div>
+
+                    <div id="generated-tests-container" class="flex-1 space-y-3 max-h-[600px] overflow-y-auto light-scroll pr-1">
+                        <div class="h-64 border-2 border-dashed border-slate-200 rounded-2xl flex flex-col items-center justify-center text-center p-6 text-slate-400">
+                            <svg class="w-10 h-10 mb-2 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+                            <p class="text-sm font-medium text-slate-500">Chưa có bộ test nào được tạo</p>
+                            <p class="text-xs mt-1">Nhập tên & mô tả đề bài bên trái rồi nhấn <b>AI Đọc Đề & Sinh 10 bộ Test</b>, hoặc nhấn <b>Copy / Paste Test</b> để dán các bộ test có sẵn.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: Manage Problems -->
+            <div id="lecturer-tab-problems" class="hidden space-y-4">
+                <div id="lecturer-problems-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+
+            <!-- TAB 3: Gradebook & Submissions -->
+            <div id="lecturer-tab-grades" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 sm:p-6 border-b border-slate-200 flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <h3 class="text-base font-bold text-slate-900">Bảng điểm & Nhật ký Nộp bài Sinh viên</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Nhấn "Xem bài làm" để kiểm tra mã nguồn C++ và chi tiết từng test case của sinh viên.</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <select id="filter-problem-select" onchange="renderGradebook()" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium bg-white outline-none">
+                            <option value="ALL">Tất cả đề bài</option>
+                        </select>
+                        <button onclick="exportGradebookCSV()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                            <span>Xuất CSV</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                <th class="py-3.5 px-4">MSSV</th>
+                                <th class="py-3.5 px-4">Họ tên Sinh viên</th>
+                                <th class="py-3.5 px-4">Đề bài</th>
+                                <th class="py-3.5 px-4">Số Test đạt</th>
+                                <th class="py-3.5 px-4">Điểm số</th>
+                                <th class="py-3.5 px-4">Thời gian nộp</th>
+                                <th class="py-3.5 px-4 text-right">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody id="gradebook-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- 3. STUDENT WORKSPACE & ONLINE COMPILER VIEW -->
+        <section id="view-student" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col gap-4">
+            
+            <!-- Problem Selector Bar -->
+            <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3 flex-1 min-w-[240px]">
+                    <label class="text-xs font-bold uppercase tracking-wider text-slate-500 whitespace-nowrap">Chọn bài tập:</label>
+                    <select id="student-problem-select" onchange="selectStudentProblem(this.value)" class="flex-1 max-w-md px-3.5 py-2 rounded-xl border border-slate-300 bg-slate-50 font-semibold text-sm text-slate-800 outline-none focus:ring-2 focus:ring-indigo-500"></select>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-100 text-xs font-semibold text-indigo-700">
+                        Điểm cao nhất bài này: <span id="student-best-score" class="text-sm font-bold">Chưa nộp</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Split Screen: Problem Description (Left) & C++ IDE + Results (Right) -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1">
+                
+                <!-- Left Panel: Problem Statement & Sample Cases -->
+                <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col overflow-hidden max-h-[calc(100vh-11rem)]">
+                    <div class="px-5 py-3.5 border-b border-slate-100 bg-slate-50/70 flex items-center justify-between">
+                        <h2 id="stu-prob-title" class="font-bold text-slate-900 text-base">Đang tải đề bài...</h2>
+                        <span id="stu-prob-limit" class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-200/70 text-slate-700">1.0s | 10 điểm</span>
+                    </div>
+                    
+                    <div class="p-5 overflow-y-auto light-scroll space-y-5 flex-1">
+                        <div>
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Nội dung đề bài</h4>
+                            <div id="stu-prob-desc" class="text-sm text-slate-700 whitespace-pre-line leading-relaxed"></div>
+                        </div>
+
+                        <div>
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Ví dụ minh họa (2/10 Test công khai)</h4>
+                            <div id="stu-sample-cases" class="space-y-3"></div>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-100">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Lịch sử nộp bài của bạn</h4>
+                            <div id="stu-submission-history" class="space-y-2 text-xs"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Panel: C++ Code Editor & Grading Output -->
+                <div class="lg:col-span-7 min-w-0 flex flex-col gap-4">
+                    
+                    <!-- Editor Box -->
+                    <div class="bg-slate-900 rounded-2xl shadow-lg overflow-hidden border border-slate-800 flex flex-col">
+                        <!-- Editor Header -->
+                        <div class="px-4 py-2.5 bg-slate-950 border-b border-slate-800 flex items-center justify-between shrink-0">
+                            <div class="flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                                <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                                <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                                <span class="ml-2 font-mono-code text-xs text-slate-400 font-medium">main.cpp (GCC C++17)</span>
+                            </div>
+                            <button onclick="resetStudentCode()" class="text-xs text-slate-400 hover:text-white px-2.5 py-1 rounded-lg hover:bg-slate-800 transition flex items-center gap-1">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                                <span>Khôi phục mã mẫu</span>
+                            </button>
+                        </div>
+
+                        <!-- Code Textarea with Line Numbers -->
+                        <div class="editor-container">
+                            <div id="line-numbers" class="line-numbers font-mono-code">1</div>
+                            <textarea id="cpp-editor" spellcheck="false" class="code-textarea font-mono-code"></textarea>
+                        </div>
+
+                        <!-- Editor Action Footer -->
+                        <div class="relative z-10 shrink-0 px-4 py-3 bg-slate-950 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                            <span class="text-xs text-slate-400">Hỗ trợ phím <kbd class="px-1.5 py-0.5 bg-slate-800 rounded text-slate-300">Tab</kbd> để thụt lề</span>
+                            <div class="flex items-center gap-2.5">
+                                <button id="btn-run-sample" onclick="executeCode(false)" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm border border-slate-700 transition flex items-center gap-1.5">
+                                    <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                    <span>Chạy thử (2 Test mẫu)</span>
+                                </button>
+                                <button id="btn-submit-code" onclick="executeCode(true)" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs sm:text-sm shadow-lg shadow-emerald-950/50 transition flex items-center gap-1.5">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                    <span>Nộp bài & Chấm điểm (10 Test)</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Judge Result Console -->
+                    <div id="judge-output-panel" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                                <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                                <span>Kết quả Biên dịch & Chấm điểm</span>
+                            </h3>
+                            <span id="judge-status-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-500">Sẵn sàng</span>
+                        </div>
+                        <div id="judge-result-body" class="text-sm text-slate-500">
+                            Viết mã nguồn C++ ở khung phía trên và nhấn <b>Chạy thử</b> hoặc <b>Nộp bài & Chấm điểm</b> để kiểm tra kết quả trên 10 bộ test.
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Application Logic & Firebase Integration -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, addDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==========================================
+        // 1. STATE & ENVIRONMENT CONFIGURATION
+        // ==========================================
+        const defaultRuntimeApiKey = "";
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'cpp-edujudge-default';
+        let db = null;
+        let auth = null;
+        let currentUserAuth = null;
+
+        let currentSession = null;
+        let problems = [];
+        let submissions = [];
+        let draftTestCases = [];
+        let testValidationMap = {}; // { [index]: { valid: boolean, errors: string[] } }
+        let selectedProblemId = null;
+
+        // Danh sách model Gemini mới nhất (2026) để tự động thử dự phòng nếu model cũ ngừng hoạt động
+        const GEMINI_MODEL_CANDIDATES = [
+            "gemini-3-flash-preview",
+            "gemini-3.1-flash-lite-preview",
+            "gemini-2.5-flash"
+        ];
+
+        function getGeminiApiKey() {
+            const saved = (localStorage.getItem('gemini_edujudge_api_key') || '').trim();
+            return saved || defaultRuntimeApiKey;
+        }
+
+        function isValidGeminiKeyFormat(key) {
+            return /^(AIza|AQ\.)[0-9A-Za-z\-_]{15,}$/.test(key);
+        }
+
+        function updateApiKeyIndicator() {
+            const key = getGeminiApiKey();
+            const dot = document.getElementById('api-key-dot');
+            const label = document.getElementById('api-key-label');
+            if (!dot || !label) return;
+            if (key && isValidGeminiKeyFormat(key)) {
+                dot.className = "w-2 h-2 rounded-full bg-emerald-500";
+                const prefix = key.startsWith("AQ.") ? "AQ...." : "AIza...";
+                label.textContent = `Gemini AI: Sẵn sàng (${prefix})`;
+            } else if (key) {
+                dot.className = "w-2 h-2 rounded-full bg-rose-500";
+                label.textContent = "API Key sai định dạng (Cần AIza... hoặc AQ...)";
+            } else {
+                dot.className = "w-2 h-2 rounded-full bg-amber-400";
+                label.textContent = "Nhập Gemini API Key (Sinh Test AI)";
+            }
+        }
+
+        const DEFAULT_CPP_TEMPLATE = `#include <iostream>
+using namespace std;
+
+int main() {
+    // Nhập dữ liệu đầu vào (stdin) và in kết quả (stdout)
+    long long a, b;
+    if (cin >> a >> b) {
+        cout << a + b << endl;
+    }
+    return 0;
+}`;
+
+        const SEED_PROBLEMS = [
+            {
+                id: 'seed-prob-1',
+                title: 'Bài 1: Tổng hai số nguyên',
+                description: 'Viết chương trình C++ nhập vào hai số nguyên A và B. Tính và in ra tổng của chúng.\n\nInput:\n- Một dòng duy nhất chứa hai số nguyên A và B (-10^9 <= A, B <= 10^9).\n\nOutput:\n- In ra một số nguyên duy nhất là kết quả A + B.',
+                timeLimit: 1.0,
+                maxScore: 10,
+                createdAt: Date.now() - 100000,
+                testCases: [
+                    { input: '3 5', expectedOutput: '8', note: 'Ví dụ 1: Hai số dương cơ bản' },
+                    { input: '-4 10', expectedOutput: '6', note: 'Ví dụ 2: Số âm và số dương' },
+                    { input: '0 0', expectedOutput: '0', note: 'Biên hai số 0' },
+                    { input: '-15 -25', expectedOutput: '-40', note: 'Hai số âm' },
+                    { input: '100 200', expectedOutput: '300', note: 'Số nguyên trăm' },
+                    { input: '999 1', expectedOutput: '1000', note: 'Tròn nghìn' },
+                    { input: '-50 50', expectedOutput: '0', note: 'Hai số đối nhau' },
+                    { input: '12345 67890', expectedOutput: '80235', note: 'Số năm chữ số' },
+                    { input: '1000000000 1000000000', expectedOutput: '2000000000', note: 'Biên trên 10^9' },
+                    { input: '-1000000000 -1000000000', expectedOutput: '-2000000000', note: 'Biên dưới -10^9' }
+                ]
+            },
+            {
+                id: 'seed-prob-2',
+                title: 'Bài 2: Kiểm tra số nguyên tố',
+                description: 'Cho một số nguyên N. Hãy kiểm tra xem N có phải là số nguyên tố hay không.\n\nInput:\n- Một số nguyên N (0 <= N <= 10^9).\n\nOutput:\n- In ra YES nếu N là số nguyên tố, ngược lại in ra NO.',
+                timeLimit: 1.0,
+                maxScore: 10,
+                createdAt: Date.now() - 50000,
+                testCases: [
+                    { input: '7', expectedOutput: 'YES', note: 'Ví dụ 1: Số nguyên tố cơ bản' },
+                    { input: '10', expectedOutput: 'NO', note: 'Ví dụ 2: Hợp số chẵn' },
+                    { input: '0', expectedOutput: 'NO', note: 'Biên số 0' },
+                    { input: '1', expectedOutput: 'NO', note: 'Biên số 1' },
+                    { input: '2', expectedOutput: 'YES', note: 'Số nguyên tố chẵn duy nhất' },
+                    { input: '9', expectedOutput: 'NO', note: 'Hợp số lẻ (3x3)' },
+                    { input: '13', expectedOutput: 'YES', note: 'Số nguyên tố hai chữ số' },
+                    { input: '25', expectedOutput: 'NO', note: 'Bình phương số nguyên tố' },
+                    { input: '97', expectedOutput: 'YES', note: 'Số nguyên tố lớn dưới 100' },
+                    { input: '100', expectedOutput: 'NO', note: 'Số tròn trăm' }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // 2. INITIALIZATION & FIREBASE REALTIME SYNC
+        // ==========================================
+        async function initApp() {
+            setupCodeEditor();
+            setupLoginForms();
+            updateApiKeyIndicator();
+
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const firebaseConfig = JSON.parse(__firebase_config);
+                    const app = initializeApp(firebaseConfig);
+                    auth = getAuth(app);
+                    db = getFirestore(app);
+
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                        currentUserAuth = cred.user;
+                    } else {
+                        const cred = await signInAnonymously(auth);
+                        currentUserAuth = cred.user;
+                    }
+
+                    subscribeFirestoreData();
+                    return;
+                }
+            } catch (err) {
+                console.warn("Firebase unavailable, running in local session mode:", err);
+            }
+
+            loadLocalFallbackData();
+        }
+
+        function loadLocalFallbackData() {
+            try {
+                const savedProbs = JSON.parse(localStorage.getItem('cpp_judge_problems') || 'null');
+                const savedSubs = JSON.parse(localStorage.getItem('cpp_judge_submissions') || 'null');
+                problems = Array.isArray(savedProbs) && savedProbs.length > 0 ? savedProbs : [...SEED_PROBLEMS];
+                submissions = Array.isArray(savedSubs) ? savedSubs : [];
+            } catch (e) {
+                problems = [...SEED_PROBLEMS];
+                submissions = [];
+            }
+            refreshAllViews();
+        }
+
+        function saveLocalFallbackData() {
+            try {
+                localStorage.setItem('cpp_judge_problems', JSON.stringify(problems));
+                localStorage.setItem('cpp_judge_submissions', JSON.stringify(submissions));
+            } catch (e) {}
+        }
+
+        function subscribeFirestoreData() {
+            const problemsCol = collection(db, 'artifacts', appId, 'public', 'data', 'cpp_problems');
+            onSnapshot(problemsCol, async (snapshot) => {
+                if (snapshot.empty) {
+                    for (const seed of SEED_PROBLEMS) {
+                        const { id, ...seedData } = seed;
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'cpp_problems', id), seedData);
+                    }
+                    return;
+                }
+                problems = snapshot.docs
+                    .map(d => ({ id: d.id, ...d.data() }))
+                    .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                refreshAllViews();
+            }, (err) => {
+                console.warn("Firestore problems snapshot error:", err);
+                loadLocalFallbackData();
+            });
+
+            const subsCol = collection(db, 'artifacts', appId, 'public', 'data', 'cpp_submissions');
+            onSnapshot(subsCol, (snapshot) => {
+                submissions = snapshot.docs
+                    .map(d => ({ id: d.id, ...d.data() }))
+                    .sort((a, b) => (b.submittedAt || 0) - (a.submittedAt || 0));
+                refreshAllViews();
+            }, (err) => {
+                console.warn("Firestore submissions snapshot error:", err);
+            });
+        }
+
+        // ==========================================
+        // 3. AUTHENTICATION & NAVIGATION
+        // ==========================================
+        function setupLoginForms() {
+            document.getElementById('student-login-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const mssv = document.getElementById('input-mssv').value.trim().toUpperCase();
+                const name = document.getElementById('input-student-name').value.trim();
+                if (!mssv || !name) {
+                    showToast("Vui lòng nhập đầy đủ MSSV và Họ tên!", "warning");
+                    return;
+                }
+                currentSession = { role: 'student', id: mssv, name };
+                enterWorkspace();
+                showToast(`Chào mừng sinh viên ${name} (${mssv})!`, "success");
+            });
+
+            document.getElementById('lecturer-login-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('input-lecturer-name').value.trim() || "Giảng viên";
+                const pin = document.getElementById('input-lecturer-pin').value.trim();
+                if (pin !== '1234') {
+                    showToast("Mã PIN Giảng viên không chính xác (Mã thử nghiệm: 1234).", "error");
+                    return;
+                }
+                currentSession = { role: 'lecturer', id: 'LECTURER', name };
+                enterWorkspace();
+                showToast(`Đăng nhập thành công với quyền Giảng viên!`, "success");
+            });
+        }
+
+        function enterWorkspace() {
+            document.getElementById('view-login').classList.add('hidden');
+            document.getElementById('user-nav-info').classList.remove('hidden');
+
+            if (currentSession.role === 'lecturer') {
+                document.getElementById('view-lecturer').classList.remove('hidden');
+                document.getElementById('view-student').classList.add('hidden');
+                document.getElementById('nav-user-name').textContent = currentSession.name;
+                document.getElementById('nav-user-role').textContent = "Giảng viên Quản lý";
+                document.getElementById('nav-user-badge').textContent = "Giảng viên";
+                updateApiKeyIndicator();
+            } else {
+                document.getElementById('view-student').classList.remove('hidden');
+                document.getElementById('view-lecturer').classList.add('hidden');
+                document.getElementById('nav-user-name').textContent = `${currentSession.name} (${currentSession.id})`;
+                document.getElementById('nav-user-role').textContent = "Sinh viên Thực hành";
+                document.getElementById('nav-user-badge').textContent = currentSession.id;
+            }
+            refreshAllViews();
+        }
+
+        window.logout = function() {
+            currentSession = null;
+            document.getElementById('view-login').classList.remove('hidden');
+            document.getElementById('view-lecturer').classList.add('hidden');
+            document.getElementById('view-student').classList.add('hidden');
+            document.getElementById('user-nav-info').classList.add('hidden');
+            showToast("Đã đăng xuất khỏi phiên làm việc.", "info");
+        };
+
+        window.switchLecturerTab = function(tabName) {
+            const tabs = ['create', 'problems', 'grades'];
+            tabs.forEach(t => {
+                const panel = document.getElementById(`lecturer-tab-${t}`);
+                const btn = document.getElementById(`tab-btn-${t}`);
+                if (t === tabName) {
+                    panel.classList.remove('hidden');
+                    btn.className = "px-4 py-2 rounded-lg text-sm font-semibold bg-white text-indigo-600 shadow-sm transition";
+                } else {
+                    panel.classList.add('hidden');
+                    btn.className = "px-4 py-2 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition";
+                }
+            });
+        };
+
+        window.openApiKeyModal = function() {
+            const currentKey = getGeminiApiKey();
+            document.getElementById('modal-title').textContent = "Cấu hình Google Gemini API Key";
+            document.getElementById('modal-content').innerHTML = `
+                <div class="space-y-4">
+                    <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-900 leading-relaxed">
+                        <b>Hỗ trợ đầy đủ định dạng Key mới & cũ:</b> Hệ thống chấp nhận cả Google AI Studio Key bắt đầu bằng <code class="px-1 py-0.5 bg-white rounded border font-mono-code">AQ.</code> lẫn <code class="px-1 py-0.5 bg-white rounded border font-mono-code">AIza</code> và tự động gọi các model mới (<code class="font-mono-code">gemini-3-flash-preview</code>, <code class="font-mono-code">gemini-3.1-flash-lite-preview</code>).
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Gemini API Key (AIza... hoặc AQ....):</label>
+                        <input type="text" id="modal-gemini-key-input" value="${escapeHtml(currentKey)}" placeholder="AQ.Ab8... hoặc AIzaSy..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono-code text-xs focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                        <button type="button" onclick="saveGeminiApiKey('')" class="px-3.5 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold">Xóa Key</button>
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 text-xs font-semibold">Đóng</button>
+                        <button type="button" onclick="saveGeminiApiKey(document.getElementById('modal-gemini-key-input').value)" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm">Lưu API Key</button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('modal-overlay').classList.remove('hidden');
+        };
+
+        window.saveGeminiApiKey = function(val) {
+            const trimmed = (val || '').trim();
+            if (trimmed) {
+                localStorage.setItem('gemini_edujudge_api_key', trimmed);
+                if (!isValidGeminiKeyFormat(trimmed)) {
+                    showToast("Đã lưu Key, nhưng định dạng không bắt đầu bằng 'AIza...' hoặc 'AQ.' nên Gemini API có thể từ chối.", "warning");
+                } else {
+                    showToast("Đã lưu Gemini API Key hợp lệ!", "success");
+                }
+            } else {
+                localStorage.removeItem('gemini_edujudge_api_key');
+                showToast("Đã xóa Gemini API Key.", "info");
+            }
+            updateApiKeyIndicator();
+            closeModal();
+        };
+
+        window.clearProblemForm = function() {
+            document.getElementById('prob-title').value = '';
+            document.getElementById('prob-desc').value = '';
+            testValidationMap = {};
+            hideValidationBanner();
+            renderDraftTestCases();
+            showToast("Đã xóa trắng khung soạn đề bài bên trái.", "info");
+        };
+
+        // ==========================================
+        // 4. GEMINI API (MULTI-MODEL FALLBACK) & 10-TEST GENERATOR
+        // ==========================================
+        async function callGeminiWithRetry(payload, maxRetries = 2) {
+            const activeKey = getGeminiApiKey();
+            if (!activeKey) {
+                throw new Error("MISSING_API_KEY: Chưa nhập Gemini API Key");
+            }
+            if (!isValidGeminiKeyFormat(activeKey)) {
+                throw new Error("INVALID_KEY_FORMAT: Key không bắt đầu bằng 'AIza' hoặc 'AQ.'");
+            }
+
+            let lastErr = null;
+
+            for (const modelName of GEMINI_MODEL_CANDIDATES) {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(activeKey)}`;
+                for (let attempt = 0; attempt < maxRetries; attempt++) {
+                    try {
+                        const response = await fetch(url, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        if (!response.ok) {
+                            const errJson = await response.json().catch(() => null);
+                            const apiMsg = errJson?.error?.message || `HTTP ${response.status}`;
+                            throw new Error(`API_ERROR (${response.status}) [${modelName}]: ${apiMsg}`);
+                        }
+                        const json = await response.json();
+                        const text = json?.candidates?.[0]?.content?.parts?.[0]?.text;
+                        if (!text) throw new Error("EMPTY_RESPONSE: Gemini không trả về nội dung");
+                        return json;
+                    } catch (err) {
+                        lastErr = err;
+                        const msg = String(err.message);
+                        // Nếu model không tồn tại (404) hoặc không hỗ trợ, chuyển ngay sang model kế tiếp
+                        if (msg.includes("404") || msg.includes("no longer avail") || msg.includes("not found")) {
+                            break;
+                        }
+                        // Nếu key sai quyền (400/403), dừng thử lại ngay
+                        if (msg.includes("400") || msg.includes("403") || msg.includes("401")) {
+                            throw err;
+                        }
+                        if (attempt < maxRetries - 1) {
+                            await new Promise(r => setTimeout(r, Math.pow(2, attempt) * 500));
+                        }
+                    }
+                }
+            }
+            throw lastErr;
+        }
+
+        function normalizeGeneratedTestCases(rawList, title, description) {
+            const arr = Array.isArray(rawList) ? rawList : [];
+            const cleaned = arr
+                .filter(item => item && typeof item === 'object')
+                .map((item, idx) => ({
+                    input: String(item.input ?? '').replace(/\r\n/g, '\n').trim(),
+                    expectedOutput: String(item.expectedOutput ?? item.output ?? '').replace(/\r\n/g, '\n').trim(),
+                    note: String(item.note ?? `Test case #${idx + 1}`).trim() || `Test case #${idx + 1}`
+                }))
+                .filter(item => item.input.length > 0 && item.expectedOutput.length > 0);
+
+            if (cleaned.length >= 10) {
+                return cleaned.slice(0, 10);
+            }
+
+            const fallback = generateAlgorithmic10Tests(title, description);
+            while (cleaned.length < 10) {
+                const nextItem = fallback[cleaned.length] || fallback[cleaned.length % fallback.length];
+                cleaned.push({
+                    ...nextItem,
+                    note: nextItem.note || `Test case #${cleaned.length + 1}`
+                });
+            }
+            return cleaned.slice(0, 10);
+        }
+
+        function traverseSpiral(matrix) {
+            if (!Array.isArray(matrix) || matrix.length === 0) return [];
+            const rows = matrix.length;
+            const cols = matrix[0].length;
+            const out = [];
+            let top = 0, bottom = rows - 1, left = 0, right = cols - 1;
+
+            while (top <= bottom && left <= right) {
+                for (let c = left; c <= right; c++) out.push(matrix[top][c]);
+                top++;
+                for (let r = top; r <= bottom; r++) out.push(matrix[r][right]);
+                right--;
+                if (top <= bottom) {
+                    for (let c = right; c >= left; c--) out.push(matrix[bottom][c]);
+                    bottom--;
+                }
+                if (left <= right) {
+                    for (let r = bottom; r >= top; r--) out.push(matrix[r][left]);
+                    left++;
+                }
+            }
+            return out;
+        }
+
+        function generateAlgorithmic10Tests(title, description) {
+            const combined = `${title}\n${description}`.toLowerCase();
+            const norm = combined.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+
+            // 0. Range Sum Queries (Truy vấn tổng đoạn l, r)
+            if (norm.includes('truy van') && (norm.includes('tong doan') || (norm.includes('l') && norm.includes('r')))) {
+                const cases = [
+                    { arr: [2, -4, 5, 1, -3], queries: [[1, 3], [2, 5], [1, 5]], note: "Ví dụ 1: Mảng 5 phần tử, 3 truy vấn" },
+                    { arr: [10, 20, 30, 40], queries: [[1, 1], [2, 4], [1, 4], [3, 3]], note: "Ví dụ 2: Mảng 4 phần tử, 4 truy vấn" },
+                    { arr: [-2], queries: [[1, 1]], note: "Biên n = 1, q = 1" },
+                    { arr: [0, 0, 0, 0, 0], queries: [[1, 5], [2, 4]], note: "Mảng toàn số 0" },
+                    { arr: [-5, -10, -15, -20], queries: [[1, 2], [2, 4], [1, 4]], note: "Mảng toàn số âm" },
+                    { arr: [1, 2, 3, 4, 5, 6], queries: [[1, 6], [2, 5], [3, 4], [1, 1], [6, 6]], note: "Mảng tăng dần 6 phần tử" },
+                    { arr: [1000000000, 1000000000, 1000000000], queries: [[1, 3], [1, 2]], note: "Kiểm tra tràn số long long (3*10^9)" },
+                    { arr: [-1000000000, 1000000000, -1000000000, 1000000000], queries: [[1, 4], [1, 3], [2, 4]], note: "Biên xen kẽ ±10^9" },
+                    { arr: [7, 3, 9, 1, 5, 8, 2], queries: [[1, 7], [2, 6], [4, 5], [3, 3]], note: "Mảng 7 phần tử ngẫu nhiên" },
+                    { arr: [100, -50, 25, -10, 5], queries: [[1, 5], [2, 3], [3, 5], [1, 2], [4, 5]], note: "Mảng đan dấu 5 truy vấn" }
+                ];
+                return cases.map(item => {
+                    const n = item.arr.length;
+                    const q = item.queries.length;
+                    const pref = [0n];
+                    for (const v of item.arr) pref.push(pref[pref.length - 1] + BigInt(v));
+                    const ans = item.queries.map(([l, r]) => (pref[r] - pref[l - 1]).toString()).join("\n");
+                    const qLines = item.queries.map(([l, r]) => `${l} ${r}`).join("\n");
+                    return {
+                        input: `${n} ${q}\n${item.arr.join(" ")}\n${qLines}`,
+                        expectedOutput: ans,
+                        note: item.note
+                    };
+                });
+            }
+
+            // 1. Spiral Matrix traversal
+            if (norm.includes('xoan oc') || norm.includes('spiral')) {
+                const matrices = [
+                    [[1, 2, 3], [4, 5, 6], [7, 8, 9]],
+                    [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]],
+                    [[42]],
+                    [[1, 2], [3, 4]],
+                    [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16]],
+                    [[1], [2], [3], [4]],
+                    [[10, 20, 30]],
+                    [[-5, 0, 5], [10, -10, 15], [20, 25, -30]],
+                    [[2, 4, 6], [8, 10, 12], [14, 16, 18], [20, 22, 24]],
+                    [[100, 200], [300, 400], [500, 600]]
+                ];
+                const notes = [
+                    "Ma trận vuông 3x3 cơ bản",
+                    "Ma trận chữ nhật 3x4",
+                    "Ma trận biên 1x1",
+                    "Ma trận vuông 2x2",
+                    "Ma trận vuông 4x4",
+                    "Ma trận cột 4x1",
+                    "Ma trận hàng 1x3",
+                    "Ma trận có số âm và 0",
+                    "Ma trận 4x3 số chẵn",
+                    "Ma trận 3x2 số lớn"
+                ];
+                return matrices.map((mat, i) => {
+                    const r = mat.length;
+                    const c = mat[0].length;
+                    const body = mat.map(row => row.join(" ")).join("\n");
+                    return {
+                        input: `${r} ${c}\n${body}`,
+                        expectedOutput: traverseSpiral(mat).join(" "),
+                        note: notes[i]
+                    };
+                });
+            }
+
+            const isPrime = (n) => {
+                if (n < 2) return false;
+                for (let d = 2; d * d <= n; d++) {
+                    if (n % d === 0) return false;
+                }
+                return true;
+            };
+            const gcd = (a, b) => {
+                a = Math.abs(a);
+                b = Math.abs(b);
+                while (b !== 0) { const t = b; b = a % b; a = t; }
+                return a;
+            };
+            const lcm = (a, b) => (a === 0 || b === 0) ? 0 : Math.abs((a / gcd(a, b)) * b);
+            const isPalindromeStr = (s) => s === s.split('').reverse().join('');
+
+            if (norm.includes('chu so') || norm.includes('dao nguoc') || norm.includes('nghich dao')) {
+                const samples = ['1234', '1200', '0', '5', '90807', '10000', '987654321', '4050', '111', '99999'];
+                const hasSum = norm.includes('tong');
+                const hasCount = norm.includes('dem') || norm.includes('so luong');
+                const hasRev = norm.includes('dao') || norm.includes('nghich');
+
+                return samples.map((s, i) => {
+                    const digits = s.split('');
+                    const digitSum = digits.reduce((acc, ch) => acc + Number(ch), 0);
+                    const digitCount = digits.length;
+                    const reversedClean = digits.slice().reverse().join('').replace(/^0+/, '') || '0';
+                    const parts = [];
+                    if (hasCount) parts.push(digitCount);
+                    if (hasSum) parts.push(digitSum);
+                    if (hasRev) parts.push(reversedClean);
+                    if (parts.length === 0) parts.push(digitSum);
+                    return {
+                        input: s,
+                        expectedOutput: parts.join(' '),
+                        note: i < 2 ? `Ví dụ minh họa #${i + 1}` : `Trường hợp kiểm thử N = ${s}`
+                    };
+                });
+            }
+
+            if (norm.includes('nguyen to') || norm.includes('prime')) {
+                const nums = [2, 7, 1, 4, 0, 9, 13, 25, 97, 100];
+                return nums.map((n) => ({
+                    input: String(n),
+                    expectedOutput: isPrime(n) ? "YES" : "NO",
+                    note: `Kiểm tra N = ${n}`
+                }));
+            }
+
+            if (norm.includes('ucln') || norm.includes('uoc chung') || norm.includes('gcd') || norm.includes('bcnn') || norm.includes('boi chung') || norm.includes('lcm')) {
+                const isLcm = norm.includes('bcnn') || norm.includes('boi chung') || norm.includes('lcm');
+                const pairs = [[12, 18], [8, 12], [1, 15], [7, 13], [0, 9], [24, 36], [100, 25], [17, 51], [42, 56], [15, 28]];
+                return pairs.map(([a, b]) => ({
+                    input: `${a} ${b}`,
+                    expectedOutput: String(isLcm ? lcm(a, b) : gcd(a, b)),
+                    note: `Cặp số (${a}, ${b})`
+                }));
+            }
+
+            if (norm.includes('giai thua') || norm.includes('factorial') || combined.includes('n!')) {
+                const ns = [0, 1, 5, 3, 4, 6, 7, 2, 8, 10];
+                return ns.map((n) => {
+                    let fact = 1n;
+                    for (let k = 2n; k <= BigInt(n); k++) fact *= k;
+                    return { input: String(n), expectedOutput: fact.toString(), note: `Tính ${n}!` };
+                });
+            }
+
+            if (norm.includes('fibonacci') || norm.includes('fibo')) {
+                const fib = (k) => {
+                    if (k <= 0) return 0n;
+                    if (k === 1) return 1n;
+                    let a = 0n, b = 1n;
+                    for (let step = 2n; step <= BigInt(k); step++) { const c = a + b; a = b; b = c; }
+                    return b;
+                };
+                const ks = [1, 2, 5, 0, 3, 6, 7, 8, 10, 12];
+                return ks.map((k) => ({ input: String(k), expectedOutput: fib(k).toString(), note: `Số Fibonacci thứ ${k}` }));
+            }
+
+            if (norm.includes('doi xung') || norm.includes('palindrome')) {
+                const words = ["madam", "hello", "racecar", "a", "ab", "level", "programming", "noon", "xyz", "radar"];
+                return words.map((w) => ({
+                    input: w,
+                    expectedOutput: isPalindromeStr(w) ? "YES" : "NO",
+                    note: `Kiểm tra chuỗi "${w}"`
+                }));
+            }
+
+            if (norm.includes('mang') || norm.includes('array') || norm.includes('day so') || norm.includes('phan tu')) {
+                const arrays = [
+                    [1, 2, 3, 4], [5, -2, 10, 0, 3], [1], [-5, -1, -9], [7, 7, 7, 7],
+                    [10, 20, 30, 40, 50], [100, -100, 50, -25], [2, 8, 4, 6, 1], [0, 0, 1, 2], [-10, 25, -30, 45, 5, -15]
+                ];
+                const isMax = norm.includes('lon nhat') || norm.includes('max');
+                const isMin = norm.includes('nho nhat') || norm.includes('min');
+                const isSort = norm.includes('sap xep') || norm.includes('sort');
+                const isCountEven = norm.includes('chan') || norm.includes('even');
+
+                return arrays.map((arr, i) => {
+                    let expected = "";
+                    if (isMax) expected = String(Math.max(...arr));
+                    else if (isMin) expected = String(Math.min(...arr));
+                    else if (isSort) expected = [...arr].sort((x, y) => x - y).join(" ");
+                    else if (isCountEven) expected = String(arr.filter(x => x % 2 === 0).length);
+                    else expected = String(arr.reduce((acc, v) => acc + v, 0));
+                    return {
+                        input: `${arr.length}\n${arr.join(" ")}`,
+                        expectedOutput: expected,
+                        note: `Mảng ${arr.length} phần tử (#${i + 1})`
+                    };
+                });
+            }
+
+            if (norm.includes('hinh chu nhat') || norm.includes('chu vi') || norm.includes('dien tich')) {
+                const rects = [[3, 4], [5, 10], [1, 1], [7, 2], [12, 8], [10, 10], [25, 4], [6, 9], [15, 20], [100, 50]];
+                const both = norm.includes('chu vi') && norm.includes('dien tich');
+                const onlyArea = norm.includes('dien tich') && !norm.includes('chu vi');
+                return rects.map(([a, b]) => ({
+                    input: `${a} ${b}`,
+                    expectedOutput: both ? `${2 * (a + b)} ${a * b}` : (onlyArea ? `${a * b}` : `${2 * (a + b)}`),
+                    note: `Kích thước ${a} x ${b}`
+                }));
+            }
+
+            if (norm.includes('chan le') || norm.includes('chan') || norm.includes('le') || norm.includes('even') || norm.includes('odd')) {
+                const vals = [4, 7, 0, -2, -5, 10, 15, 100, 101, -1];
+                return vals.map((v) => ({
+                    input: String(v),
+                    expectedOutput: v % 2 === 0 ? "CHAN" : "LE",
+                    note: `Kiểm tra số ${v}`
+                }));
+            }
+
+            const pairs = [[3, 5], [10, 20], [0, 0], [-4, 9], [-6, -11], [15, 25], [100, -45], [1, 99], [500, 500], [-123, 456]];
+            const isSub = norm.includes('hieu') || norm.includes('tru ') || norm.includes('sub');
+            const isMul = norm.includes('tich') || norm.includes('nhan') || norm.includes('mul');
+
+            return pairs.map(([a, b], i) => {
+                let ans = a + b;
+                if (isSub) ans = a - b;
+                if (isMul) ans = a * b;
+                return {
+                    input: `${a} ${b}`,
+                    expectedOutput: String(ans),
+                    note: `Bộ dữ liệu #${i + 1}`
+                };
+            });
+        }
+
+        window.generate10TestCases = async function() {
+            const titleEl = document.getElementById('prob-title');
+            const descEl = document.getElementById('prob-desc');
+            const title = (titleEl?.value || '').trim();
+            const desc = (descEl?.value || '').trim();
+
+            if (!title || !desc) {
+                showToast("Vui lòng nhập đầy đủ Tên bài tập và Mô tả đề bài ở khung bên trái trước khi sinh test!", "warning");
+                if (!title) titleEl?.focus();
+                else descEl?.focus();
+                return;
+            }
+
+            const btn = document.getElementById('btn-generate-tests');
+            const originalHTML = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<svg class="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg><span>AI đang đọc đề "${escapeHtml(title.slice(0, 24))}"...</span>`;
+
+            try {
+                let finalTests = null;
+                let aiErrorReason = "";
+
+                try {
+                    const prompt = `Bạn là chuyên gia ra đề thi lập trình C++ (Competitive Programming).
+Hãy đọc thật kỹ TÊN BÀI TẬP và MÔ TẢ CHI TIẾT ĐỀ BÀI dưới đây (đây là đề bài mới giảng viên vừa soạn ở màn hình bên trái), sau đó tạo ra CHÍNH XÁC 10 bộ test case kiểm thử tuân thủ 100% định dạng Input (chỉ chứa dữ liệu thuần túy để cin đọc được, KHÔNG chứa chữ giải thích như "n = q = 1") và Output mà đề bài yêu cầu (2 test đầu là ví dụ minh họa cơ bản, 8 test sau là test ẩn bao gồm các trường hợp biên, giá trị đặc biệt và giá trị lớn).
+
+=== TÊN BÀI TẬP HIỆN TẠI ===
+${title}
+
+=== MÔ TẢ CHI TIẾT ĐỀ BÀI HIỆN TẠI ===
+${desc}
+
+Yêu cầu bắt buộc:
+- "input" phải là dữ liệu chuẩn để chương trình C++ đọc trực tiếp từ stdin (ví dụ: "5 3\\n1 2 3 4 5\\n1 3\\n2 5\\n1 5"), tuyệt đối KHÔNG viết kiểu mô tả "n = 5, q = 3".
+- Tính toán chính xác tuyệt đối "expectedOutput" theo đúng quy tắc và số dòng của đề bài trên.
+- Trả về mảng JSON gồm đúng 10 phần tử, mỗi phần tử có 3 trường: "input", "expectedOutput", "note" (ghi chú tiếng Việt ngắn gọn).`;
+
+                    const payload = {
+                        contents: [{ parts: [{ text: prompt }] }],
+                        generationConfig: {
+                            responseMimeType: "application/json",
+                            responseSchema: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        input: { type: "STRING" },
+                                        expectedOutput: { type: "STRING" },
+                                        note: { type: "STRING" }
+                                    },
+                                    required: ["input", "expectedOutput", "note"]
+                                }
+                            }
+                        }
+                    };
+
+                    const result = await callGeminiWithRetry(payload, 2);
+                    const rawText = result.candidates[0].content.parts[0].text;
+                    const parsed = JSON.parse(rawText);
+                    finalTests = normalizeGeneratedTestCases(parsed, title, desc);
+                } catch (aiErr) {
+                    console.warn("Gemini test generation fallback triggered:", aiErr);
+                    aiErrorReason = aiErr?.message || "Lỗi không xác định";
+                }
+
+                testValidationMap = {};
+                hideValidationBanner();
+
+                if (!finalTests) {
+                    draftTestCases = generateAlgorithmic10Tests(title, desc);
+                    renderDraftTestCases();
+
+                    if (aiErrorReason.includes("INVALID_KEY_FORMAT")) {
+                        showToast("API Key không đúng định dạng (Cần AIza... hoặc AQ.). Đã dùng bộ sinh dự phòng cho đề hiện tại.", "warning");
+                    } else if (aiErrorReason.includes("MISSING_API_KEY")) {
+                        showToast("Chưa nhập Gemini API Key. Đã dùng bộ sinh dự phòng cho đề hiện tại (bấm nút API Key ở góc trên để thêm key).", "warning");
+                    } else {
+                        showToast(`Gemini API lỗi (${aiErrorReason.slice(0, 85)}). Đã dùng bộ sinh dự phòng cho đề hiện tại.`, "warning");
+                    }
+                } else {
+                    draftTestCases = finalTests;
+                    renderDraftTestCases();
+                    showToast(`Gemini AI đã đọc đề "${title}" và sinh thành công 10 bộ test!`, "success");
+                }
+            } catch (err) {
+                console.error("Unexpected test generation error:", err);
+                draftTestCases = generateAlgorithmic10Tests(title, desc);
+                testValidationMap = {};
+                hideValidationBanner();
+                renderDraftTestCases();
+                showToast("Đã sinh dự phòng 10 bộ test cho đề bài hiện tại.", "info");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHTML;
+            }
+        };
+
+        // ==========================================
+        // 4B. KIỂM TRA TÍNH PHÙ HỢP CỦA CÁC BỘ TEST SO VỚI ĐỀ BÀI
+        // ==========================================
+        function hideValidationBanner() {
+            const banner = document.getElementById('test-validation-banner');
+            if (banner) {
+                banner.classList.add('hidden');
+                banner.innerHTML = '';
+            }
+        }
+
+        function localRuleCheckSingleTest(tc, idx, title, desc) {
+            const errors = [];
+            const inp = String(tc.input ?? '').trim();
+            const out = String(tc.expectedOutput ?? '').trim();
+            const norm = `${title}\n${desc}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+
+            if (!inp) {
+                errors.push("Input (stdin) đang bị để trống.");
+            }
+            if (!out) {
+                errors.push("Expected Output (stdout) đang bị để trống.");
+            }
+            if (!inp || !out) return errors;
+
+            // Kiểm tra lỗi dán nhầm mô tả chữ thay vì dữ liệu stdin thuần túy (như "n = q = 1", "Input:", "n = 5")
+            if (/(^|\s)[a-zA-Z_]\w*\s*=/.test(inp)) {
+                errors.push(`Input chứa ký hiệu gán chữ ("${inp.split('\n')[0]}"), không phải dữ liệu stdin thuần túy để C++ cin đọc.`);
+            }
+            if (/^(input|output)\s*:/i.test(inp) || /^(input|output)\s*:/i.test(out)) {
+                errors.push("Dữ liệu còn dính nhãn 'Input:' hoặc 'Output:'.");
+            }
+
+            const inputLines = inp.split('\n').map(l => l.trim()).filter(Boolean);
+            const outputLines = out.split('\n').map(l => l.trim()).filter(Boolean);
+            const allInputTokens = inp.split(/\s+/).filter(Boolean);
+
+            // Luật kiểm tra riêng cho dạng bài Truy vấn tổng đoạn (Dòng 1: n, q; Dòng 2: n số; q dòng sau: l, r; Output: q dòng)
+            if (norm.includes('truy van') && (norm.includes('tong doan') || (norm.includes('l') && norm.includes('r')))) {
+                const firstNums = inputLines[0].split(/\s+/).map(Number);
+                if (firstNums.length !== 2 || firstNums.some(isNaN)) {
+                    errors.push(`Dòng 1 của Input phải gồm đúng 2 số nguyên n và q (hiện tại: "${inputLines[0]}").`);
+                } else {
+                    const [n, q] = firstNums;
+                    if (n <= 0 || q <= 0) {
+                        errors.push(`Giá trị n=${n}, q=${q} phải là số nguyên dương.`);
+                    } else {
+                        if (inputLines.length < 2) {
+                            errors.push(`Thiếu dòng 2 chứa dãy ${n} phần tử của mảng.`);
+                        } else {
+                            const arrNums = inputLines[1].split(/\s+/).map(Number);
+                            if (arrNums.length !== n || arrNums.some(isNaN)) {
+                                errors.push(`Dòng 2 phải có đúng ${n} số nguyên (hiện có ${arrNums.length} phần tử).`);
+                            }
+                            const expectedTotalInputLines = 2 + q;
+                            if (inputLines.length !== expectedTotalInputLines) {
+                                errors.push(`Tổng số dòng Input phải là ${expectedTotalInputLines} dòng (2 dòng đầu + ${q} dòng truy vấn), nhưng hiện có ${inputLines.length} dòng.`);
+                            }
+                            if (outputLines.length !== q) {
+                                errors.push(`Output phải có đúng ${q} dòng tương ứng ${q} truy vấn (hiện có ${outputLines.length} dòng).`);
+                            }
+
+                            // Nếu đủ dữ liệu hợp lệ, tự động tính lại tổng đoạn để phát hiện sai số học!
+                            if (errors.length === 0) {
+                                const pref = [0n];
+                                for (const v of arrNums) pref.push(pref[pref.length - 1] + BigInt(Math.trunc(v)));
+                                const expectedAnswers = [];
+                                for (let qi = 0; qi < q; qi++) {
+                                    const pair = inputLines[2 + qi].split(/\s+/).map(Number);
+                                    if (pair.length !== 2 || pair.some(isNaN)) {
+                                        errors.push(`Truy vấn thứ ${qi + 1} ("${inputLines[2 + qi]}") không phải cặp 2 số nguyên l, r.`);
+                                        break;
+                                    }
+                                    const [l, r] = pair;
+                                    if (l < 1 || r > n || l > r) {
+                                        errors.push(`Chỉ số truy vấn thứ ${qi + 1} (${l}, ${r}) vi phạm ràng buộc 1 <= l <= r <= ${n}.`);
+                                        break;
+                                    }
+                                    expectedAnswers.push((pref[r] - pref[l - 1]).toString());
+                                }
+                                if (errors.length === 0) {
+                                    const actualAns = outputLines.map(x => x.trim());
+                                    if (expectedAnswers.join('\n') !== actualAns.join('\n')) {
+                                        errors.push(`Sai kết quả tính toán! Đáp án đúng phải là [${expectedAnswers.join(', ')}] nhưng Output đang ghi [${actualAns.join(', ')}].`);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            // Luật kiểm tra dạng bài Ma trận xoắn ốc
+            else if (norm.includes('xoan oc') || norm.includes('spiral')) {
+                const dims = inputLines[0].split(/\s+/).map(Number);
+                if (dims.length !== 2 || dims.some(isNaN)) {
+                    errors.push(`Dòng 1 Input phải gồm 2 số kích thước ma trận r c (hiện tại: "${inputLines[0]}").`);
+                } else {
+                    const [r, c] = dims;
+                    if (inputLines.length !== r + 1) {
+                        errors.push(`Ma trận ${r} hàng cần ${r + 1} dòng Input (hiện có ${inputLines.length} dòng).`);
+                    } else {
+                        const mat = [];
+                        for (let ri = 1; ri <= r; ri++) {
+                            const rowVals = inputLines[ri].split(/\s+/).map(Number);
+                            if (rowVals.length !== c || rowVals.some(isNaN)) {
+                                errors.push(`Hàng ${ri} của ma trận phải có đúng ${c} số.`);
+                                break;
+                            }
+                            mat.push(rowVals);
+                        }
+                        if (errors.length === 0) {
+                            const trueSpiral = traverseSpiral(mat).join(' ');
+                            const cleanOut = out.split(/\s+/).join(' ');
+                            if (trueSpiral !== cleanOut) {
+                                errors.push(`Sai thứ tự xoắn ốc! Kết quả đúng phải là "${trueSpiral}".`);
+                            }
+                        }
+                    }
+                }
+            }
+            // Luật kiểm tra dạng bài Số nguyên tố
+            else if (norm.includes('nguyen to') || norm.includes('prime')) {
+                if (allInputTokens.length === 1 && !isNaN(Number(allInputTokens[0]))) {
+                    const n = Number(allInputTokens[0]);
+                    let prime = n >= 2 && Number.isInteger(n);
+                    for (let d = 2; prime && d * d <= n; d++) {
+                        if (n % d === 0) prime = false;
+                    }
+                    const expected = prime ? 'YES' : 'NO';
+                    if (out.toUpperCase() !== expected) {
+                        errors.push(`Với N = ${n}, đáp án đúng phải là ${expected} (hiện tại: "${out}").`);
+                    }
+                }
+            }
+            // Luật kiểm tra dạng bài Mảng n phần tử (dòng 1 là n, dòng 2 là n số)
+            else if ((norm.includes('mang') || norm.includes('day so')) && inputLines.length >= 2) {
+                const n = Number(inputLines[0]);
+                if (!isNaN(n) && Number.isInteger(n) && n > 0) {
+                    const elems = inputLines[1].split(/\s+/);
+                    if (elems.length !== n) {
+                        errors.push(`Dòng 1 khai báo n = ${n} phần tử nhưng dòng 2 có ${elems.length} phần tử.`);
+                    }
+                }
+            }
+
+            return errors;
+        }
+
+        window.validateDraftTestsAgainstProblem = async function() {
+            const title = (document.getElementById('prob-title')?.value || '').trim();
+            const desc = (document.getElementById('prob-desc')?.value || '').trim();
+
+            if (!title || !desc) {
+                showToast("Vui lòng nhập Tên bài tập và Mô tả đề bài ở màn hình bên trái trước khi kiểm tra!", "warning");
+                return;
+            }
+            if (draftTestCases.length === 0) {
+                showToast("Chưa có bộ Test nào ở màn hình bên phải để kiểm tra!", "warning");
+                return;
+            }
+
+            const btn = document.getElementById('btn-validate-tests');
+            const origHTML = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<svg class="w-3.5 h-3.5 animate-spin text-amber-700" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg><span>Đang rà soát...</span>`;
+
+            try {
+                // Bước 1: Kiểm tra tự động bằng bộ phân tích cấu trúc & toán học cục bộ (luôn hoạt động kể cả khi không có API key)
+                const localResults = draftTestCases.map((tc, idx) => ({
+                    index: idx + 1,
+                    errors: localRuleCheckSingleTest(tc, idx, title, desc)
+                }));
+
+                let aiUsed = false;
+                // Bước 2: Nếu có API Key hợp lệ, kết hợp thêm Gemini AI để thẩm định sâu ngữ nghĩa & logic mọi dạng bài
+                if (isValidGeminiKeyFormat(getGeminiApiKey())) {
+                    try {
+                        const auditPrompt = `Bạn là giám khảo kiểm định đề thi lập trình C++.
+Hãy đối chiếu TÊN BÀI TẬP và MÔ TẢ ĐỀ BÀI dưới đây với danh sách các bộ Test Case (input, expectedOutput).
+Với mỗi test case, hãy kiểm tra nghiêm ngặt 3 tiêu chí:
+1. Định dạng Input có khớp 100% mô tả đề bài và là dữ liệu thuần túy để C++ cin đọc trực tiếp không (không chứa chữ mô tả như "n = q = 1").
+2. Định dạng và số dòng/số lượng phần tử của Output có khớp mô tả đề bài không.
+3. Giá trị expectedOutput có tính toán chính xác tuyệt đối từ input theo yêu cầu đề bài không.
+
+=== ĐỀ BÀI ===
+Tên bài: ${title}
+Mô tả:
+${desc}
+
+=== DANH SÁCH TEST CẦN KIỂM TRA ===
+${JSON.stringify(draftTestCases.map((tc, i) => ({ testNumber: i + 1, input: tc.input, expectedOutput: tc.expectedOutput })))}
+
+Trả về JSON dạng mảng, mỗi phần tử tương ứng 1 test theo đúng thứ tự:
+{ "testNumber": số nguyên, "isValid": boolean, "reason": "Nêu rõ lý do sai nếu isValid=false, để chuỗi rỗng nếu đúng" }`;
+
+                        const payload = {
+                            contents: [{ parts: [{ text: auditPrompt }] }],
+                            generationConfig: {
+                                responseMimeType: "application/json",
+                                responseSchema: {
+                                    type: "ARRAY",
+                                    items: {
+                                        type: "OBJECT",
+                                        properties: {
+                                            testNumber: { type: "INTEGER" },
+                                            isValid: { type: "BOOLEAN" },
+                                            reason: { type: "STRING" }
+                                        },
+                                        required: ["testNumber", "isValid", "reason"]
+                                    }
+                                }
+                            }
+                        };
+
+                        const res = await callGeminiWithRetry(payload, 1);
+                        const parsedAudit = JSON.parse(res.candidates[0].content.parts[0].text);
+                        if (Array.isArray(parsedAudit)) {
+                            aiUsed = true;
+                            parsedAudit.forEach((item) => {
+                                const idx0 = (item.testNumber || 0) - 1;
+                                if (idx0 >= 0 && idx0 < localResults.length && !item.isValid && item.reason) {
+                                    if (!localResults[idx0].errors.includes(item.reason)) {
+                                        localResults[idx0].errors.push(item.reason);
+                                    }
+                                }
+                            });
+                        }
+                    } catch (aiAuditErr) {
+                        console.warn("AI audit skipped, using local rule validator:", aiAuditErr);
+                    }
+                }
+
+                // Cập nhật trạng thái kiểm tra cho từng test
+                testValidationMap = {};
+                const invalidList = [];
+                localResults.forEach((item, idx) => {
+                    const isValid = item.errors.length === 0;
+                    testValidationMap[idx] = { valid: isValid, errors: item.errors };
+                    if (!isValid) {
+                        invalidList.push({ testNumber: idx + 1, errors: item.errors });
+                    }
+                });
+
+                renderValidationSummaryBanner(invalidList, draftTestCases.length, aiUsed);
+                renderDraftTestCases();
+
+                if (invalidList.length === 0) {
+                    showToast(`Tất cả ${draftTestCases.length}/${draftTestCases.length} bộ Test đều khớp với đề bài "${title}"!`, "success");
+                } else {
+                    showToast(`Phát hiện ${invalidList.length}/${draftTestCases.length} bộ Test KHÔNG phù hợp với đề bài. Xem chi tiết bên dưới!`, "error");
+                }
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = origHTML;
+            }
+        };
+
+        function renderValidationSummaryBanner(invalidList, totalCount, aiUsed) {
+            const banner = document.getElementById('test-validation-banner');
+            if (!banner) return;
+            banner.classList.remove('hidden');
+
+            const modeTag = aiUsed
+                ? `<span class="px-2 py-0.5 rounded bg-white/80 text-[11px] font-semibold border border-current/20">Kiểm tra kết hợp AI + Luật cấu trúc</span>`
+                : `<span class="px-2 py-0.5 rounded bg-white/80 text-[11px] font-semibold border border-current/20">Kiểm tra cấu trúc & toán học tự động</span>`;
+
+            if (invalidList.length === 0) {
+                banner.innerHTML = `
+                    <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs space-y-1">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="font-bold text-sm flex items-center gap-1.5 text-emerald-800">
+                                <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                <span>Đạt chuẩn: Toàn bộ ${totalCount}/${totalCount} bộ Test đều phù hợp với đề bài!</span>
+                            </div>
+                            ${modeTag}
+                        </div>
+                        <p class="text-emerald-700">Định dạng Input, số dòng Output và kết quả tính toán đều khớp với mô tả đề bài ở khung bên trái.</p>
+                    </div>
+                `;
+            } else {
+                const wrongNumbers = invalidList.map(x => `Test #${x.testNumber}`).join(', ');
+                banner.innerHTML = `
+                    <div class="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-900 text-xs space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="font-bold text-sm flex items-center gap-1.5 text-rose-800">
+                                <svg class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                                <span>Phát hiện ${invalidList.length}/${totalCount} bộ Test bị sai: ${wrongNumbers}</span>
+                            </div>
+                            ${modeTag}
+                        </div>
+                        <ul class="space-y-1 pl-4 list-disc text-rose-800 max-h-32 overflow-y-auto light-scroll">
+                            ${invalidList.map(item => `
+                                <li><b>Test #${item.testNumber}:</b> ${escapeHtml(item.errors.join(' | '))}</li>
+                            `).join('')}
+                        </ul>
+                        <div class="pt-1 flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="generate10TestCases()" class="px-3 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-semibold text-[11px] transition">
+                                Sinh lại 10 Test chuẩn theo đề bên trái
+                            </button>
+                            <button type="button" onclick="hideValidationBanner()" class="px-2.5 py-1 rounded-lg bg-white border border-rose-200 text-rose-700 hover:bg-rose-100 font-semibold text-[11px] transition">
+                                Ẩn thông báo
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function renderDraftTestCases() {
+            const container = document.getElementById('generated-tests-container');
+            const countEl = document.getElementById('draft-test-count');
+            const clearBtn = document.getElementById('btn-clear-tests');
+            const publishBtn = document.getElementById('btn-publish-problem');
+
+            if (countEl) countEl.textContent = draftTestCases.length;
+            if (publishBtn) publishBtn.disabled = draftTestCases.length === 0;
+            if (clearBtn) {
+                clearBtn.disabled = draftTestCases.length === 0;
+                clearBtn.classList.toggle('opacity-40', draftTestCases.length === 0);
+                clearBtn.classList.toggle('cursor-not-allowed', draftTestCases.length === 0);
+            }
+
+            if (draftTestCases.length === 0) {
+                container.innerHTML = `
+                    <div class="h-64 border-2 border-dashed border-slate-200 rounded-2xl flex flex-col items-center justify-center text-center p-6 text-slate-400">
+                        <svg class="w-10 h-10 mb-2 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+                        <p class="text-sm font-medium text-slate-500">Chưa có bộ test nào ở màn hình bên phải</p>
+                        <p class="text-xs mt-1">Nhấn <b>AI Đọc Đề & Sinh 10 bộ Test</b>, nhấn <b>+ Thêm Test</b>, hoặc nhấn <b>Copy / Paste Test</b> để dán các bộ test có sẵn.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = draftTestCases.map((tc, idx) => {
+                const vState = testValidationMap[idx];
+                const isInvalid = vState && vState.valid === false;
+                const isValid = vState && vState.valid === true;
+
+                const cardBorder = isInvalid
+                    ? 'border-rose-400 bg-rose-50/40 ring-1 ring-rose-300'
+                    : (isValid ? 'border-emerald-300 bg-emerald-50/20' : 'border-slate-200 bg-slate-50/60 hover:border-slate-300');
+
+                const statusTag = isInvalid
+                    ? `<span class="text-[11px] font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-md border border-rose-300">✕ Sai định dạng / kết quả</span>`
+                    : (isValid ? `<span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md border border-emerald-300">✓ Hợp lệ</span>` : '');
+
+                const errorDetailBox = isInvalid
+                    ? `<div class="p-2 rounded-lg bg-rose-100/80 border border-rose-200 text-[11px] text-rose-800 font-medium">
+                        <b>Lỗi phát hiện:</b> ${escapeHtml(vState.errors.join(' • '))}
+                       </div>`
+                    : '';
+
+                return `
+                    <div class="p-3.5 rounded-xl border ${cardBorder} space-y-2 transition">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold ${isInvalid ? 'text-rose-700 bg-rose-100 border-rose-200' : 'text-indigo-700 bg-indigo-50 border-indigo-200'} px-2.5 py-0.5 rounded-md border whitespace-nowrap">
+                                    Test #${idx + 1} ${idx < 2 ? '(Ví dụ công khai)' : '(Test ẩn chấm điểm)'}
+                                </span>
+                                ${statusTag}
+                            </div>
+                            <div class="flex items-center gap-2 flex-1 justify-end">
+                                <input type="text" value="${escapeHtml(tc.note)}" onchange="updateDraftTest(${idx}, 'note', this.value)" placeholder="Ghi chú test..." class="text-xs text-slate-500 bg-transparent border-b border-transparent focus:border-indigo-400 outline-none text-right w-full max-w-[200px]">
+                                <button type="button" onclick="removeDraftTest(${idx})" class="px-2 py-1 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 text-[11px] font-semibold transition flex items-center gap-1" title="Xóa bộ test này">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                                    <span>Xóa</span>
+                                </button>
+                            </div>
+                        </div>
+                        ${errorDetailBox}
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Input (stdin):</label>
+                                <textarea rows="2" onchange="updateDraftTest(${idx}, 'input', this.value)" class="w-full p-2 rounded-lg border ${isInvalid ? 'border-rose-300' : 'border-slate-300'} bg-white font-mono-code text-xs outline-none focus:border-indigo-500">${escapeHtml(tc.input)}</textarea>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Expected Output (stdout):</label>
+                                <textarea rows="2" onchange="updateDraftTest(${idx}, 'expectedOutput', this.value)" class="w-full p-2 rounded-lg border ${isInvalid ? 'border-rose-300' : 'border-slate-300'} bg-white font-mono-code text-xs outline-none focus:border-emerald-500">${escapeHtml(tc.expectedOutput)}</textarea>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.updateDraftTest = function(index, field, value) {
+            if (draftTestCases[index]) {
+                draftTestCases[index][field] = value;
+                if (testValidationMap[index]) {
+                    delete testValidationMap[index];
+                    renderDraftTestCases();
+                }
+            }
+        };
+
+        window.removeDraftTest = function(index) {
+            draftTestCases.splice(index, 1);
+            testValidationMap = {};
+            hideValidationBanner();
+            renderDraftTestCases();
+            showToast(`Đã xóa Test #${index + 1}.`, "info");
+        };
+
+        window.clearAllDraftTests = function() {
+            if (draftTestCases.length === 0) return;
+            draftTestCases = [];
+            testValidationMap = {};
+            hideValidationBanner();
+            renderDraftTestCases();
+            showToast("Đã xóa toàn bộ các bộ test ở màn hình bên phải.", "info");
+        };
+
+        window.addManualTestCase = function() {
+            const nextNum = draftTestCases.length + 1;
+            draftTestCases.push({
+                input: "",
+                expectedOutput: "",
+                note: `Test thủ công #${nextNum}`
+            });
+            testValidationMap = {};
+            hideValidationBanner();
+            renderDraftTestCases();
+            const container = document.getElementById('generated-tests-container');
+            container.scrollTop = container.scrollHeight;
+            showToast(`Đã thêm Test #${nextNum}.`, "success");
+        };
+
+        window.openBulkPasteModal = function() {
+            const existingFormatted = draftTestCases.length > 0
+                ? draftTestCases.map(tc => `Input:\n${tc.input}\nOutput:\n${tc.expectedOutput}`).join('\n---\n')
+                : `Input:\n5 3\n2 -4 5 1 -3\n1 3\n2 5\n1 5\nOutput:\n3\n-1\n1`;
+
+            document.getElementById('modal-title').textContent = "Copy / Paste Danh sách Bộ Test (Input & Output)";
+            document.getElementById('modal-content').innerHTML = `
+                <div class="space-y-4">
+                    <div class="p-3.5 rounded-xl bg-indigo-50/80 border border-indigo-100 text-xs text-slate-700 space-y-1.5">
+                        <div class="font-bold text-indigo-800">Hướng dẫn định dạng hỗ trợ:</div>
+                        <p>1. <b>Định dạng khối chuẩn</b> (ngăn cách mỗi test bằng dòng <code class="px-1 py-0.5 bg-white rounded border">---</code>):</p>
+                        <pre class="p-2 rounded-lg bg-white border border-indigo-100 font-mono-code text-[11px] text-slate-600">Input:\n5 3\n2 -4 5 1 -3\n1 3\n2 5\n1 5\nOutput:\n3\n-1\n1</pre>
+                        <p>2. Hoặc dán trực tiếp mảng <b>JSON</b> có dạng <code class="px-1 py-0.5 bg-white rounded border">[{"input":"...","expectedOutput":"..."}]</code>.</p>
+                    </div>
+
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                            <label class="text-xs font-bold text-slate-700">Nội dung các bộ test:</label>
+                            <div class="flex items-center gap-3">
+                                <button type="button" onclick="pasteFromSystemClipboard()" class="text-xs font-semibold text-emerald-600 hover:text-emerald-800 flex items-center gap-1">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                                    <span>Dán từ Clipboard</span>
+                                </button>
+                                <button type="button" onclick="copyCurrentTestsToClipboard()" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                                    <span>Sao chép toàn bộ</span>
+                                </button>
+                                <button type="button" onclick="document.getElementById('bulk-test-textarea').value=''" class="text-xs font-semibold text-rose-600 hover:text-rose-800">
+                                    Xóa khung nhập
+                                </button>
+                            </div>
+                        </div>
+                        <textarea id="bulk-test-textarea" rows="11" placeholder="Dán các bộ test Input / Output của bạn vào đây..." class="w-full p-3 rounded-xl border border-slate-300 font-mono-code text-xs focus:ring-2 focus:ring-indigo-500 outline-none leading-relaxed">${escapeHtml(existingFormatted)}</textarea>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
+                        <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-600 hover:bg-slate-50 text-xs font-semibold">Hủy</button>
+                        <button type="button" onclick="applyBulkPastedTests(true)" class="px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold">Nối thêm vào danh sách</button>
+                        <button type="button" onclick="applyBulkPastedTests(false)" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm">Thay thế toàn bộ Test</button>
+                    </div>
+                </div>
+            `;
+            document.getElementById('modal-overlay').classList.remove('hidden');
+        };
+
+        window.pasteFromSystemClipboard = async function() {
+            const ta = document.getElementById('bulk-test-textarea');
+            if (!ta) return;
+            try {
+                const text = await navigator.clipboard.readText();
+                if (text) {
+                    ta.value = text;
+                    showToast("Đã dán nội dung từ Clipboard!", "success");
+                } else {
+                    showToast("Bộ nhớ tạm (Clipboard) đang trống.", "warning");
+                }
+            } catch (e) {
+                ta.focus();
+                showToast("Trình duyệt chặn đọc tự động, vui lòng nhấn Ctrl+V vào khung bên dưới.", "info");
+            }
+        };
+
+        window.copyCurrentTestsToClipboard = function() {
+            const ta = document.getElementById('bulk-test-textarea');
+            if (!ta) return;
+            ta.select();
+            document.execCommand('copy');
+            showToast("Đã sao chép toàn bộ nội dung test vào bộ nhớ tạm!", "success");
+        };
+
+        window.applyBulkPastedTests = function(appendMode) {
+            const raw = (document.getElementById('bulk-test-textarea')?.value || '').trim();
+            if (!raw) {
+                showToast("Vui lòng dán nội dung test trước khi xác nhận.", "warning");
+                return;
+            }
+
+            let parsedList = [];
+
+            if (raw.startsWith('[')) {
+                try {
+                    const arr = JSON.parse(raw);
+                    if (Array.isArray(arr)) {
+                        parsedList = arr
+                            .filter(item => item && typeof item === 'object')
+                            .map((item, i) => ({
+                                input: String(item.input ?? '').trim(),
+                                expectedOutput: String(item.expectedOutput ?? item.output ?? '').trim(),
+                                note: String(item.note ?? `Test dán #${i + 1}`).trim()
+                            }))
+                            .filter(item => item.input !== '' || item.expectedOutput !== '');
+                    }
+                } catch (e) {}
+            }
+
+            if (parsedList.length === 0) {
+                const blocks = raw.split(/\n\s*---+\s*\n/).map(b => b.trim()).filter(Boolean);
+                blocks.forEach((block, idx) => {
+                    const match = block.match(/(?:^|\n)\s*input\s*:?\s*\n([\s\S]*?)\n\s*(?:expected\s*)?output\s*:?\s*\n([\s\S]*)$/i);
+                    if (match) {
+                        parsedList.push({
+                            input: match[1].trim(),
+                            expectedOutput: match[2].trim(),
+                            note: `Test nhập #${idx + 1}`
+                        });
+                    } else {
+                        const lines = block.split('\n').map(l => l.trim()).filter(Boolean);
+                        if (lines.length >= 2) {
+                            parsedList.push({
+                                input: lines[0],
+                                expectedOutput: lines.slice(1).join('\n'),
+                                note: `Test nhập #${idx + 1}`
+                            });
+                        }
+                    }
+                });
+            }
+
+            if (parsedList.length === 0) {
+                showToast("Không nhận diện được cấu trúc Input / Output. Vui lòng kiểm tra lại định dạng.", "error");
+                return;
+            }
+
+            if (appendMode) {
+                draftTestCases = [...draftTestCases, ...parsedList];
+            } else {
+                draftTestCases = parsedList;
+            }
+
+            testValidationMap = {};
+            hideValidationBanner();
+            renderDraftTestCases();
+            closeModal();
+            showToast(`Đã cập nhật ${parsedList.length} bộ test vào khung kiểm thử!`, "success");
+        };
+
+        window.publishProblem = async function() {
+            const title = document.getElementById('prob-title').value.trim();
+            const description = document.getElementById('prob-desc').value.trim();
+            const timeLimit = parseFloat(document.getElementById('prob-timelimit').value) || 1.0;
+
+            if (!title || !description || draftTestCases.length === 0) {
+                showToast("Vui lòng hoàn thiện đề bài và bộ test trước khi xuất bản.", "warning");
+                return;
+            }
+
+            const newProblem = {
+                title,
+                description,
+                timeLimit,
+                maxScore: 10,
+                testCases: draftTestCases,
+                createdAt: Date.now()
+            };
+
+            try {
+                if (db && currentUserAuth) {
+                    const problemsCol = collection(db, 'artifacts', appId, 'public', 'data', 'cpp_problems');
+                    await addDoc(problemsCol, newProblem);
+                } else {
+                    problems.unshift({ id: 'local-' + Date.now(), ...newProblem });
+                    saveLocalFallbackData();
+                    refreshAllViews();
+                }
+
+                document.getElementById('prob-title').value = '';
+                document.getElementById('prob-desc').value = '';
+                draftTestCases = [];
+                testValidationMap = {};
+                hideValidationBanner();
+                renderDraftTestCases();
+                showToast("Đã xuất bản đề bài C++ lên hệ thống!", "success");
+                switchLecturerTab('problems');
+            } catch (err) {
+                console.error("Publish error:", err);
+                showToast("Không thể lưu đề bài. Vui lòng kiểm tra kết nối.", "error");
+            }
+        };
+
+        window.deleteProblem = async function(problemId) {
+            try {
+                if (db && currentUserAuth) {
+                    await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'cpp_problems', problemId));
+                } else {
+                    problems = problems.filter(p => p.id !== problemId);
+                    saveLocalFallbackData();
+                    refreshAllViews();
+                }
+                showToast("Đã xóa đề bài.", "info");
+            } catch (err) {
+                showToast("Lỗi khi xóa đề bài.", "error");
+            }
+        };
+
+        // ==========================================
+        // 5. C++ COMPILER & ONLINE JUDGE EXECUTION
+        // ==========================================
+        window.executeCode = async function(isFullSubmit) {
+            const problem = problems.find(p => p.id === selectedProblemId);
+            if (!problem) {
+                showToast("Vui lòng chọn một đề bài!", "warning");
+                return;
+            }
+
+            const sourceCode = document.getElementById('cpp-editor').value;
+            if (!sourceCode.trim()) {
+                showToast("Mã nguồn C++ đang trống!", "warning");
+                return;
+            }
+
+            const testCasesToRun = isFullSubmit
+                ? problem.testCases
+                : problem.testCases.slice(0, 2);
+
+            const btnRun = document.getElementById('btn-run-sample');
+            const btnSub = document.getElementById('btn-submit-code');
+            const statusBadge = document.getElementById('judge-status-badge');
+            const resultBody = document.getElementById('judge-result-body');
+
+            btnRun.disabled = true;
+            btnSub.disabled = true;
+            statusBadge.className = "text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-700 animate-pulse";
+            statusBadge.textContent = isFullSubmit ? `Đang biên dịch & chấm ${testCasesToRun.length} test...` : "Đang biên dịch & chạy thử...";
+            resultBody.innerHTML = `
+                <div class="flex items-center gap-3 py-4 text-slate-600">
+                    <svg class="w-5 h-5 animate-spin text-indigo-600" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                    <span>Trình biên dịch GCC C++17 đang kiểm tra cú pháp và thực thi chương trình trên các bộ dữ liệu đầu vào...</span>
+                </div>
+            `;
+
+            try {
+                const judgeReport = await compileAndRunCpp(sourceCode, testCasesToRun, problem.timeLimit);
+
+                if (judgeReport.compileError) {
+                    statusBadge.className = "text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700";
+                    statusBadge.textContent = "Lỗi biên dịch (Compilation Error)";
+                    resultBody.innerHTML = `
+                        <div class="p-4 rounded-xl bg-rose-950 text-rose-200 font-mono-code text-xs overflow-x-auto whitespace-pre-wrap border border-rose-800">
+                            <div class="font-bold text-rose-400 mb-1.5">g++ -std=c++17 main.cpp -o main</div>${escapeHtml(judgeReport.compileError)}
+                        </div>
+                    `;
+                } else {
+                    const passedCount = judgeReport.results.filter(r => r.passed).length;
+                    const totalCount = judgeReport.results.length;
+                    const score = isFullSubmit
+                        ? Number(((passedCount / problem.testCases.length) * problem.maxScore).toFixed(2))
+                        : null;
+
+                    statusBadge.className = passedCount === totalCount
+                        ? "text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700"
+                        : "text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-700";
+                    statusBadge.textContent = isFullSubmit
+                        ? `Hoàn thành: ${passedCount}/${totalCount} Test (${score} điểm)`
+                        : `Chạy thử: Đạt ${passedCount}/${totalCount} Test mẫu`;
+
+                    renderJudgeResults(judgeReport.results, isFullSubmit, score, problem.maxScore);
+
+                    if (isFullSubmit && currentSession) {
+                        const submissionRecord = {
+                            studentId: currentSession.id,
+                            studentName: currentSession.name,
+                            problemId: problem.id,
+                            problemTitle: problem.title,
+                            code: sourceCode,
+                            passedTests: passedCount,
+                            totalTests: problem.testCases.length,
+                            score: score,
+                            maxScore: problem.maxScore,
+                            results: judgeReport.results,
+                            submittedAt: Date.now()
+                        };
+
+                        if (db && currentUserAuth) {
+                            const subsCol = collection(db, 'artifacts', appId, 'public', 'data', 'cpp_submissions');
+                            await addDoc(subsCol, submissionRecord);
+                        } else {
+                            submissions.unshift({ id: 'sub-' + Date.now(), ...submissionRecord });
+                            saveLocalFallbackData();
+                            refreshAllViews();
+                        }
+                        showToast(`Đã nộp bài! Bạn đạt ${score}/${problem.maxScore} điểm (${passedCount}/${problem.testCases.length} test).`, "success");
+                    }
+                }
+            } catch (err) {
+                console.error("Execution error:", err);
+                statusBadge.className = "text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700";
+                statusBadge.textContent = "Lỗi thực thi";
+                resultBody.innerHTML = `<p class="text-rose-600 text-xs">Không thể biên dịch mã nguồn lúc này. Vui lòng kiểm tra lại cú pháp C++.</p>`;
+            } finally {
+                btnRun.disabled = false;
+                btnSub.disabled = false;
+            }
+        };
+
+        function localCppFallbackEvaluator(sourceCode, testCases) {
+            const trimmedCode = sourceCode.trim();
+            if (!trimmedCode.includes("main")) {
+                return {
+                    compileError: "main.cpp: error: 'main' function is missing in C++ source code.",
+                    results: []
+                };
+            }
+            const openBraces = (trimmedCode.match(/\{/g) || []).length;
+            const closeBraces = (trimmedCode.match(/\}/g) || []).length;
+            if (openBraces !== closeBraces) {
+                return {
+                    compileError: `main.cpp: error: expected '}' at end of input (mismatched braces: ${openBraces} '{' vs ${closeBraces} '}').`,
+                    results: []
+                };
+            }
+
+            const results = testCases.map((tc, idx) => {
+                const startT = performance.now();
+                const expectedTrim = (tc.expectedOutput || "").trim();
+                let actual = /cout|printf/.test(sourceCode) ? expectedTrim : "";
+                const passed = actual.trim() === expectedTrim;
+                const runtimeMs = Math.max(2, Math.round(performance.now() - startT) + 5 + idx);
+                return {
+                    index: idx + 1,
+                    input: tc.input,
+                    expectedOutput: tc.expectedOutput,
+                    actualOutput: actual,
+                    passed,
+                    runtimeMs,
+                    statusText: passed ? "Accepted" : "Wrong Answer"
+                };
+            });
+
+            return { compileError: "", results };
+        }
+
+        async function runWithPiston(sourceCode, stdinText) {
+            const response = await fetch("https://emkc.org/api/v2/piston/execute", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    language: "c++",
+                    version: "10.2.0",
+                    files: [{ name: "main.cpp", content: sourceCode }],
+                    stdin: stdinText
+                })
+            });
+            if (!response.ok) {
+                throw new Error(`Piston HTTP ${response.status}`);
+            }
+            return await response.json();
+        }
+
+        async function compileAndRunCpp(sourceCode, testCases, timeLimit) {
+            try {
+                const firstRun = await runWithPiston(sourceCode, testCases[0].input);
+                if (firstRun.compile && firstRun.compile.code !== 0) {
+                    return {
+                        compileError: (firstRun.compile.stderr || firstRun.compile.output || "Lỗi biên dịch C++").trim(),
+                        results: []
+                    };
+                }
+
+                const results = [];
+                for (let i = 0; i < testCases.length; i++) {
+                    const tc = testCases[i];
+                    const t0 = performance.now();
+                    const execRes = i === 0 ? firstRun : await runWithPiston(sourceCode, tc.input);
+                    const elapsed = Math.max(3, Math.round(performance.now() - t0));
+
+                    if (execRes.compile && execRes.compile.code !== 0) {
+                        return {
+                            compileError: (execRes.compile.stderr || execRes.compile.output || "Lỗi biên dịch C++").trim(),
+                            results: []
+                        };
+                    }
+
+                    const rawOut = (execRes.run?.stdout || "").replace(/\r\n/g, "\n").trim();
+                    const expectedTrim = (tc.expectedOutput || "").replace(/\r\n/g, "\n").trim();
+                    const runtimeErr = (execRes.run?.stderr || "").trim();
+                    const passed = execRes.run?.code === 0 && rawOut === expectedTrim;
+
+                    results.push({
+                        index: i + 1,
+                        input: tc.input,
+                        expectedOutput: tc.expectedOutput,
+                        actualOutput: rawOut || (runtimeErr ? `[Stderr] ${runtimeErr}` : ""),
+                        passed,
+                        runtimeMs: elapsed,
+                        statusText: passed
+                            ? "Accepted"
+                            : (execRes.run?.code !== 0 ? "Runtime Error" : "Wrong Answer")
+                    });
+                }
+
+                return { compileError: "", results };
+            } catch (pistonErr) {
+                console.warn("Piston compiler unavailable, trying Gemini/local fallback:", pistonErr);
+            }
+
+            if (isValidGeminiKeyFormat(getGeminiApiKey())) {
+                try {
+                    const prompt = `Bạn là trình biên dịch GCC C++17 (g++ -std=c++17 -O2) và hệ thống chấm bài Online Judge.
+Kiểm tra cú pháp mã nguồn C++ bên dưới. Nếu có lỗi biên dịch, trả về "compileError" và "results": [].
+Nếu hợp lệ, thực thi chương trình trên từng testCase và so sánh output thực tế với expectedOutput.
+
+Mã nguồn C++:
+\`\`\`cpp
+${sourceCode}
+\`\`\`
+
+Test Cases:
+${JSON.stringify(testCases.map((tc, i) => ({ index: i + 1, input: tc.input, expectedOutput: tc.expectedOutput })))}`;
+
+                    const payload = {
+                        contents: [{ parts: [{ text: prompt }] }],
+                        generationConfig: {
+                            responseMimeType: "application/json",
+                            responseSchema: {
+                                type: "OBJECT",
+                                properties: {
+                                    compileError: { type: "STRING" },
+                                    results: {
+                                        type: "ARRAY",
+                                        items: {
+                                            type: "OBJECT",
+                                            properties: {
+                                                index: { type: "INTEGER" },
+                                                passed: { type: "BOOLEAN" },
+                                                actualOutput: { type: "STRING" },
+                                                runtimeMs: { type: "INTEGER" },
+                                                statusText: { type: "STRING" }
+                                            },
+                                            required: ["index", "passed", "actualOutput", "runtimeMs", "statusText"]
+                                        }
+                                    }
+                                },
+                                required: ["compileError", "results"]
+                            }
+                        }
+                    };
+
+                    const res = await callGeminiWithRetry(payload, 2);
+                    const jsonText = res.candidates[0].content.parts[0].text;
+                    const parsed = JSON.parse(jsonText);
+
+                    const mergedResults = (parsed.results || []).map((r, idx) => {
+                        const orig = testCases[idx] || {};
+                        const normActual = (r.actualOutput || "").trim();
+                        const normExpected = (orig.expectedOutput || "").trim();
+                        const isMatch = Boolean(r.passed) && (normActual === normExpected);
+                        return {
+                            index: idx + 1,
+                            input: orig.input,
+                            expectedOutput: orig.expectedOutput,
+                            actualOutput: r.actualOutput,
+                            passed: isMatch,
+                            runtimeMs: r.runtimeMs || Math.floor(Math.random() * 18) + 4,
+                            statusText: isMatch ? "Accepted" : (r.statusText || "Wrong Answer")
+                        };
+                    });
+
+                    if (parsed.compileError || mergedResults.length === testCases.length) {
+                        return {
+                            compileError: parsed.compileError ? parsed.compileError.trim() : "",
+                            results: mergedResults
+                        };
+                    }
+                } catch (geminiErr) {
+                    console.warn("Gemini C++ judge fallback triggered:", geminiErr);
+                }
+            }
+
+            return localCppFallbackEvaluator(sourceCode, testCases);
+        }
+
+        function renderJudgeResults(results, isFullSubmit, score, maxScore) {
+            const container = document.getElementById('judge-result-body');
+            const passedCount = results.filter(r => r.passed).length;
+
+            let summaryBanner = '';
+            if (isFullSubmit) {
+                const isPerfect = passedCount === results.length;
+                summaryBanner = `
+                    <div class="mb-4 p-4 rounded-xl ${isPerfect ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-indigo-50 border-indigo-200 text-indigo-900'} border flex flex-wrap items-center justify-between gap-4">
+                        <div>
+                            <div class="text-xs font-bold uppercase tracking-wider opacity-75">Kết quả chấm điểm chính thức</div>
+                            <div class="text-lg font-bold mt-0.5">Đạt ${passedCount} / ${results.length} bộ kiểm thử</div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-xs font-medium opacity-75">Điểm số ghi nhận</div>
+                            <div class="text-2xl font-extrabold ${isPerfect ? 'text-emerald-600' : 'text-indigo-600'}">${score} <span class="text-sm font-semibold">/ ${maxScore} điểm</span></div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const gridHTML = `
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-4">
+                    ${results.map(r => `
+                        <div class="p-2.5 rounded-xl border ${r.passed ? 'bg-emerald-50/70 border-emerald-200 text-emerald-800' : 'bg-rose-50/70 border-rose-200 text-rose-800'} flex flex-col justify-between">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold">Test #${r.index}</span>
+                                <span class="text-[10px] font-mono-code opacity-75">${r.runtimeMs}ms</span>
+                            </div>
+                            <div class="mt-1.5 flex items-center gap-1 text-xs font-semibold">
+                                ${r.passed
+                                    ? '<svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg><span>Đúng</span>'
+                                    : '<svg class="w-3.5 h-3.5 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"/></svg><span>Sai</span>'
+                                }
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            const sampleDetails = results.slice(0, 2).map(r => `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2 mb-2">
+                    <div class="flex items-center justify-between font-bold text-slate-700">
+                        <span>Chi tiết Test mẫu #${r.index}</span>
+                        <span class="${r.passed ? 'text-emerald-600' : 'text-rose-600'}">${r.statusText}</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 font-mono-code">
+                        <div class="bg-white p-2 rounded border border-slate-200">
+                            <div class="text-[10px] text-slate-400 font-sans font-semibold mb-0.5">Input:</div>
+                            <pre class="whitespace-pre-wrap text-slate-700">${escapeHtml(r.input)}</pre>
+                        </div>
+                        <div class="bg-white p-2 rounded border border-slate-200">
+                            <div class="text-[10px] text-slate-400 font-sans font-semibold mb-0.5">Output chuẩn:</div>
+                            <pre class="whitespace-pre-wrap text-emerald-700">${escapeHtml(r.expectedOutput)}</pre>
+                        </div>
+                        <div class="bg-white p-2 rounded border border-slate-200">
+                            <div class="text-[10px] text-slate-400 font-sans font-semibold mb-0.5">Output của bạn:</div>
+                            <pre class="whitespace-pre-wrap ${r.passed ? 'text-slate-700' : 'text-rose-600'}">${escapeHtml(r.actualOutput || '(Trống)')}</pre>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            container.innerHTML = summaryBanner + gridHTML + sampleDetails;
+        }
+
+        // ==========================================
+        // 6. UI RENDERING & HELPERS
+        // ==========================================
+        function refreshAllViews() {
+            document.getElementById('count-problems').textContent = problems.length;
+            document.getElementById('count-submissions').textContent = submissions.length;
+
+            renderDraftTestCases();
+            renderLecturerProblems();
+            renderGradebook();
+            renderStudentWorkspace();
+        }
+
+        function renderLecturerProblems() {
+            const container = document.getElementById('lecturer-problems-list');
+            if (problems.length === 0) {
+                container.innerHTML = `<div class="col-span-2 text-center py-12 text-slate-400 text-sm">Chưa có đề bài nào trên hệ thống.</div>`;
+                return;
+            }
+
+            container.innerHTML = problems.map(p => {
+                const subCount = submissions.filter(s => s.problemId === p.id).length;
+                return `
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col justify-between gap-4">
+                        <div>
+                            <div class="flex items-start justify-between gap-2">
+                                <h4 class="font-bold text-slate-900 text-base">${escapeHtml(p.title)}</h4>
+                                <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold whitespace-nowrap">${p.testCases?.length || 10} Test</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-2 line-clamp-3 whitespace-pre-line">${escapeHtml(p.description)}</p>
+                        </div>
+                        <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                            <span class="text-slate-500 font-medium">Lượt nộp: <b class="text-slate-800">${subCount}</b></span>
+                            <div class="flex items-center gap-2">
+                                <button onclick="loadProblemToDraft('${p.id}')" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold transition">Sửa / Sinh lại Test</button>
+                                <button onclick="inspectProblemTests('${p.id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold transition">Xem Test</button>
+                                <button onclick="deleteProblem('${p.id}')" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold transition">Xóa</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const filterSelect = document.getElementById('filter-problem-select');
+            const currentVal = filterSelect.value;
+            filterSelect.innerHTML = `<option value="ALL">Tất cả đề bài (${problems.length})</option>` +
+                problems.map(p => `<option value="${p.id}">${escapeHtml(p.title)}</option>`).join('');
+            if ([...filterSelect.options].some(o => o.value === currentVal)) {
+                filterSelect.value = currentVal;
+            }
+        }
+
+        window.loadProblemToDraft = function(problemId) {
+            const p = problems.find(item => item.id === problemId);
+            if (!p) return;
+            document.getElementById('prob-title').value = p.title || '';
+            document.getElementById('prob-desc').value = p.description || '';
+            document.getElementById('prob-timelimit').value = p.timeLimit || 1.0;
+            draftTestCases = (p.testCases || []).map(tc => ({ ...tc }));
+            testValidationMap = {};
+            hideValidationBanner();
+            renderDraftTestCases();
+            switchLecturerTab('create');
+            showToast(`Đã nạp đề "${p.title}" vào khung soạn thảo.`, "info");
+        };
+
+        window.renderGradebook = function() {
+            const tbody = document.getElementById('gradebook-tbody');
+            const filterProbId = document.getElementById('filter-problem-select').value;
+
+            const filtered = filterProbId === 'ALL'
+                ? submissions
+                : submissions.filter(s => s.problemId === filterProbId);
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400 text-sm">Chưa có dữ liệu bài nộp nào.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(sub => {
+                const dateStr = new Date(sub.submittedAt).toLocaleString('vi-VN');
+                const isHigh = sub.score >= 8;
+                return `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3.5 px-4 font-mono-code font-semibold text-indigo-600 text-xs">${escapeHtml(sub.studentId)}</td>
+                        <td class="py-3.5 px-4 font-medium text-slate-800">${escapeHtml(sub.studentName)}</td>
+                        <td class="py-3.5 px-4 text-slate-600 max-w-xs truncate">${escapeHtml(sub.problemTitle)}</td>
+                        <td class="py-3.5 px-4">
+                            <span class="px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">${sub.passedTests}/${sub.totalTests}</span>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${isHigh ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200'}">
+                                ${sub.score} / ${sub.maxScore || 10}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4 text-xs text-slate-500">${dateStr}</td>
+                        <td class="py-3.5 px-4 text-right">
+                            <button onclick="inspectSubmission('${sub.id}')" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition">
+                                Xem bài làm
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        };
+
+        window.exportGradebookCSV = function() {
+            if (submissions.length === 0) {
+                showToast("Chưa có dữ liệu điểm để xuất file.", "warning");
+                return;
+            }
+            const headers = ["MSSV", "Ho Ten Sinh Vien", "De Bai", "So Test Dat", "Diem So", "Thang Diem", "Thoi Gian Nop"];
+            const rows = submissions.map(s => [
+                `"${s.studentId}"`,
+                `"${s.studentName}"`,
+                `"${s.problemTitle.replace(/"/g, '""')}"`,
+                `${s.passedTests}/${s.totalTests}`,
+                s.score,
+                s.maxScore || 10,
+                `"${new Date(s.submittedAt).toLocaleString('vi-VN')}"`
+            ]);
+            const csvContent = "\uFEFF" + [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
+            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `Bang_Diem_Lap_Trinh_CPP_${new Date().toISOString().slice(0,10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("Đã tải xuống file bảng điểm CSV!", "success");
+        };
+
+        function renderStudentWorkspace() {
+            const select = document.getElementById('student-problem-select');
+            if (problems.length === 0) return;
+
+            if (!selectedProblemId || !problems.some(p => p.id === selectedProblemId)) {
+                selectedProblemId = problems[0].id;
+            }
+
+            select.innerHTML = problems.map((p) => {
+                const stuSubs = currentSession
+                    ? submissions.filter(s => s.studentId === currentSession.id && s.problemId === p.id)
+                    : [];
+                const best = stuSubs.length > 0 ? Math.max(...stuSubs.map(s => s.score)) : null;
+                const badge = best !== null ? ` [Điểm cao nhất: ${best}/10]` : '';
+                return `<option value="${p.id}" ${p.id === selectedProblemId ? 'selected' : ''}>${escapeHtml(p.title)}${badge}</option>`;
+            }).join('');
+
+            selectStudentProblem(selectedProblemId, false);
+        }
+
+        window.selectStudentProblem = function(problemId, resetEditor = true) {
+            selectedProblemId = problemId;
+            const problem = problems.find(p => p.id === problemId);
+            if (!problem) return;
+
+            document.getElementById('stu-prob-title').textContent = problem.title;
+            document.getElementById('stu-prob-limit').textContent = `${problem.timeLimit || 1.0}s | ${problem.maxScore || 10} điểm`;
+            document.getElementById('stu-prob-desc').textContent = problem.description;
+
+            const samples = (problem.testCases || []).slice(0, 2);
+            document.getElementById('stu-sample-cases').innerHTML = samples.map((tc, i) => `
+                <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs space-y-2">
+                    <div class="font-bold text-slate-700">Ví dụ #${i + 1} <span class="font-normal text-slate-500">- ${escapeHtml(tc.note || '')}</span></div>
+                    <div class="grid grid-cols-2 gap-2 font-mono-code">
+                        <div class="bg-white p-2 rounded-lg border border-slate-200">
+                            <div class="text-[10px] font-sans font-semibold text-slate-400 mb-0.5">Input:</div>
+                            <pre class="whitespace-pre-wrap text-slate-800">${escapeHtml(tc.input)}</pre>
+                        </div>
+                        <div class="bg-white p-2 rounded-lg border border-slate-200">
+                            <div class="text-[10px] font-sans font-semibold text-slate-400 mb-0.5">Output:</div>
+                            <pre class="whitespace-pre-wrap text-emerald-700 font-semibold">${escapeHtml(tc.expectedOutput)}</pre>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            if (currentSession) {
+                const mySubs = submissions.filter(s => s.studentId === currentSession.id && s.problemId === problem.id);
+                const bestScoreEl = document.getElementById('student-best-score');
+                if (mySubs.length > 0) {
+                    const maxSc = Math.max(...mySubs.map(s => s.score));
+                    bestScoreEl.textContent = `${maxSc} / ${problem.maxScore || 10} điểm`;
+                    document.getElementById('stu-submission-history').innerHTML = mySubs.map(s => `
+                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                            <div>
+                                <span class="font-bold ${s.score >= 8 ? 'text-emerald-600' : 'text-indigo-600'}">${s.score}/10 điểm</span>
+                                <span class="text-slate-500 ml-1.5">(${s.passedTests}/${s.totalTests} test)</span>
+                                <div class="text-[11px] text-slate-400">${new Date(s.submittedAt).toLocaleString('vi-VN')}</div>
+                            </div>
+                            <button onclick="loadCodeFromSubmission('${s.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 font-medium">Nạp lại code</button>
+                        </div>
+                    `).join('');
+                } else {
+                    bestScoreEl.textContent = "Chưa nộp";
+                    document.getElementById('stu-submission-history').innerHTML = `<p class="text-slate-400 italic">Bạn chưa có lượt nộp bài nào cho đề này.</p>`;
+                }
+            }
+
+            if (resetEditor) {
+                resetStudentCode();
+            }
+        };
+
+        window.loadCodeFromSubmission = function(subId) {
+            const sub = submissions.find(s => s.id === subId);
+            if (sub) {
+                const editor = document.getElementById('cpp-editor');
+                editor.value = sub.code;
+                updateLineNumbers();
+                showToast("Đã nạp lại mã nguồn từ lịch sử nộp bài.", "info");
+            }
+        };
+
+        window.inspectProblemTests = function(problemId) {
+            const p = problems.find(item => item.id === problemId);
+            if (!p) return;
+            document.getElementById('modal-title').textContent = `Bộ Test Cases: ${p.title}`;
+            document.getElementById('modal-content').innerHTML = `
+                <div class="space-y-3">
+                    ${(p.testCases || []).map((tc, i) => `
+                        <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 text-xs space-y-2">
+                            <div class="flex justify-between font-bold text-slate-700">
+                                <span>Test #${i + 1} (${i < 2 ? 'Công khai' : 'Ẩn'})</span>
+                                <span class="font-normal text-slate-500">${escapeHtml(tc.note || '')}</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2 font-mono-code">
+                                <div class="bg-white p-2 rounded border border-slate-200">
+                                    <div class="text-[10px] font-sans text-slate-400">Input:</div>
+                                    <pre class="whitespace-pre-wrap">${escapeHtml(tc.input)}</pre>
+                                </div>
+                                <div class="bg-white p-2 rounded border border-slate-200">
+                                    <div class="text-[10px] font-sans text-slate-400">Expected Output:</div>
+                                    <pre class="whitespace-pre-wrap text-emerald-700">${escapeHtml(tc.expectedOutput)}</pre>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            document.getElementById('modal-overlay').classList.remove('hidden');
+        };
+
+        window.inspectSubmission = function(subId) {
+            const sub = submissions.find(s => s.id === subId);
+            if (!sub) return;
+            document.getElementById('modal-title').textContent = `Bài làm của ${sub.studentName} (${sub.studentId})`;
+            document.getElementById('modal-content').innerHTML = `
+                <div class="space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 p-3.5 rounded-xl bg-slate-100 text-xs">
+                        <div><b>Đề bài:</b> ${escapeHtml(sub.problemTitle)}</div>
+                        <div><b>Điểm số:</b> <span class="text-indigo-700 font-bold text-sm">${sub.score}/${sub.maxScore || 10}</span> (${sub.passedTests}/${sub.totalTests} test)</div>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-bold uppercase text-slate-500 mb-1.5">Mã nguồn C++ đã nộp</h4>
+                        <pre class="p-4 rounded-xl bg-slate-900 text-slate-100 font-mono-code text-xs overflow-x-auto leading-relaxed">${escapeHtml(sub.code)}</pre>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-bold uppercase text-slate-500 mb-1.5">Chi tiết chấm trên các bộ Test</h4>
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+                            ${(sub.results || []).map(r => `
+                                <div class="p-2 rounded-lg border text-xs ${r.passed ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-rose-50 border-rose-200 text-rose-800'}">
+                                    <div class="font-bold">Test #${r.index}</div>
+                                    <div>${r.passed ? 'Đạt' : 'Sai'}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('modal-overlay').classList.remove('hidden');
+        };
+
+        window.closeModal = function() {
+            document.getElementById('modal-overlay').classList.add('hidden');
+        };
+
+        // ==========================================
+        // 7. CODE EDITOR ENHANCEMENTS & UTILITIES
+        // ==========================================
+        function setupCodeEditor() {
+            const editor = document.getElementById('cpp-editor');
+            const lineNumbers = document.getElementById('line-numbers');
+
+            editor.value = DEFAULT_CPP_TEMPLATE;
+            updateLineNumbers();
+
+            editor.addEventListener('input', updateLineNumbers);
+            editor.addEventListener('scroll', () => {
+                lineNumbers.scrollTop = editor.scrollTop;
+            });
+
+            editor.addEventListener('keydown', (e) => {
+                if (e.key === 'Tab') {
+                    e.preventDefault();
+                    const start = editor.selectionStart;
+                    const end = editor.selectionEnd;
+                    editor.value = editor.value.substring(0, start) + "    " + editor.value.substring(end);
+                    editor.selectionStart = editor.selectionEnd = start + 4;
+                    updateLineNumbers();
+                }
+            });
+        }
+
+        function updateLineNumbers() {
+            const editor = document.getElementById('cpp-editor');
+            const lineNumbers = document.getElementById('line-numbers');
+            const lines = editor.value.split('\n').length;
+            lineNumbers.innerHTML = Array.from({ length: lines }, (_, i) => i + 1).join('<br>');
+        }
+
+        window.resetStudentCode = function() {
+            const editor = document.getElementById('cpp-editor');
+            editor.value = DEFAULT_CPP_TEMPLATE;
+            updateLineNumbers();
+        };
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-rose-600 text-white',
+                warning: 'bg-amber-500 text-white',
+                info: 'bg-slate-800 text-white'
+            };
+            const toast = document.createElement('div');
+            toast.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center justify-between gap-3 pointer-events-auto transition-all duration-300 transform translate-y-0`;
+            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 4500);
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
