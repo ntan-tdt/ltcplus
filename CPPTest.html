@@ -106,16 +106,24 @@
                 </div>
             </div>
 
-            <div id="user-nav-info" class="hidden flex items-center gap-3 sm:gap-4">
-                <div class="text-right hidden sm:block">
-                    <div id="nav-user-name" class="text-sm font-semibold text-slate-800"></div>
-                    <div id="nav-user-role" class="text-xs font-medium text-indigo-600"></div>
-                </div>
-                <span id="nav-user-badge" class="sm:hidden px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700"></span>
-                <button onclick="logout()" class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-600 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 transition flex items-center gap-1.5">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
-                    <span>Thoát</span>
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Nút Trạng thái Đồng bộ Cloud (luôn hiển thị để dễ cấu hình khi đưa lên GitHub) -->
+                <button type="button" onclick="openCloudSyncModal()" id="btn-cloud-status" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 flex items-center gap-1.5 transition" title="Cấu hình đồng bộ đám mây thời gian thực (Firebase)">
+                    <span id="cloud-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <span id="cloud-label" class="hidden sm:inline">Đồng bộ Cloud</span>
                 </button>
+
+                <div id="user-nav-info" class="hidden flex items-center gap-3 sm:gap-4 pl-2 border-l border-slate-200">
+                    <div class="text-right hidden sm:block">
+                        <div id="nav-user-name" class="text-sm font-semibold text-slate-800"></div>
+                        <div id="nav-user-role" class="text-xs font-medium text-indigo-600"></div>
+                    </div>
+                    <span id="nav-user-badge" class="sm:hidden px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700"></span>
+                    <button onclick="logout()" class="px-3.5 py-2 rounded-xl text-sm font-medium text-slate-600 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 transition flex items-center gap-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                        <span>Thoát</span>
+                    </button>
+                </div>
             </div>
         </div>
     </header>
@@ -201,7 +209,11 @@
                         Bảng điểm & Bài nộp (<span id="count-submissions">0</span>)
                     </button>
                 </div>
-                <div class="flex items-center gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="openCloudSyncModal()" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 flex items-center gap-1.5 transition">
+                        <span id="lecturer-cloud-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                        <span id="lecturer-cloud-label">Cấu hình Đồng bộ Cloud</span>
+                    </button>
                     <button type="button" onclick="openApiKeyModal()" id="btn-api-key-status" class="px-3 py-1.5 rounded-xl text-xs font-semibold border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 flex items-center gap-1.5 transition">
                         <span id="api-key-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
                         <span id="api-key-label">Cấu hình Gemini API Key</span>
@@ -438,7 +450,7 @@
 
     </main>
 
-    <!-- Application Logic & Firebase Integration -->
+    <!-- Application Logic & Firebase Realtime Sync -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
@@ -448,7 +460,7 @@
         // 1. STATE & ENVIRONMENT CONFIGURATION
         // ==========================================
         const defaultRuntimeApiKey = "";
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'cpp-edujudge-default';
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'cpp-vhujudge-default';
         let db = null;
         let auth = null;
         let currentUserAuth = null;
@@ -466,6 +478,22 @@
             "gemini-3.1-flash-lite-preview",
             "gemini-2.5-flash"
         ];
+
+        // ==========================================
+        // ★ DÁN CẤU HÌNH FIREBASE CỦA BẠN VÀO ĐÂY NẾU MUỐN GẮN CỨNG TRÊN GITHUB PAGES
+        // Nếu để null, bạn vẫn có thể bấm nút "Đồng bộ Cloud" trên giao diện để dán trực tiếp.
+        // ==========================================
+        const HARDCODED_FIREBASE_CONFIG = null;
+        /* Ví dụ:
+        const HARDCODED_FIREBASE_CONFIG = {
+            apiKey: "AIzaSy...",
+            authDomain: "ten-project.firebaseapp.com",
+            projectId: "ten-project",
+            storageBucket: "ten-project.firebasestorage.app",
+            messagingSenderId: "1234567890",
+            appId: "1:1234567890:web:abcdef..."
+        };
+        */
 
         function getGeminiApiKey() {
             const saved = (localStorage.getItem('gemini_edujudge_api_key') || '').trim();
@@ -491,6 +519,26 @@
             } else {
                 dot.className = "w-2 h-2 rounded-full bg-amber-400";
                 label.textContent = "Nhập Gemini API Key (Sinh Test AI)";
+            }
+        }
+
+        function updateCloudStatusIndicator() {
+            const isConnected = Boolean(db && currentUserAuth);
+            const dot1 = document.getElementById('cloud-dot');
+            const lbl1 = document.getElementById('cloud-label');
+            const dot2 = document.getElementById('lecturer-cloud-dot');
+            const lbl2 = document.getElementById('lecturer-cloud-label');
+
+            if (isConnected) {
+                if (dot1) dot1.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
+                if (lbl1) lbl1.textContent = "Cloud: Đang đồng bộ";
+                if (dot2) dot2.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
+                if (lbl2) lbl2.textContent = "Đồng bộ Cloud: Đã kết nối";
+            } else {
+                if (dot1) dot1.className = "w-2 h-2 rounded-full bg-amber-500";
+                if (lbl1) lbl1.textContent = "Đồng bộ Cloud";
+                if (dot2) dot2.className = "w-2 h-2 rounded-full bg-amber-500";
+                if (lbl2) lbl2.textContent = "Cấu hình Đồng bộ Cloud";
             }
         }
 
@@ -557,10 +605,29 @@ int main() {
             setupLoginForms();
             updateApiKeyIndicator();
 
+            // 1. Tìm cấu hình Firebase theo thứ tự ưu tiên:
+            //    (a) Môi trường chạy (__firebase_config)
+            //    (b) Cấu hình gắn cứng trong code (HARDCODED_FIREBASE_CONFIG)
+            //    (c) Cấu hình người dùng đã lưu qua giao diện (localStorage)
+            let activeFirebaseConfig = null;
             try {
                 if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-                    const firebaseConfig = JSON.parse(__firebase_config);
-                    const app = initializeApp(firebaseConfig);
+                    activeFirebaseConfig = JSON.parse(__firebase_config);
+                } else if (HARDCODED_FIREBASE_CONFIG && HARDCODED_FIREBASE_CONFIG.apiKey) {
+                    activeFirebaseConfig = HARDCODED_FIREBASE_CONFIG;
+                } else {
+                    const savedCfg = localStorage.getItem('vhujudge_firebase_config');
+                    if (savedCfg) {
+                        activeFirebaseConfig = JSON.parse(savedCfg);
+                    }
+                }
+            } catch (e) {
+                console.warn("Invalid Firebase config:", e);
+            }
+
+            if (activeFirebaseConfig && activeFirebaseConfig.apiKey && activeFirebaseConfig.projectId) {
+                try {
+                    const app = initializeApp(activeFirebaseConfig);
                     auth = getAuth(app);
                     db = getFirestore(app);
 
@@ -572,13 +639,15 @@ int main() {
                         currentUserAuth = cred.user;
                     }
 
+                    updateCloudStatusIndicator();
                     subscribeFirestoreData();
                     return;
+                } catch (err) {
+                    console.warn("Firebase unavailable, running in local session mode:", err);
                 }
-            } catch (err) {
-                console.warn("Firebase unavailable, running in local session mode:", err);
             }
 
+            updateCloudStatusIndicator();
             loadLocalFallbackData();
         }
 
@@ -606,18 +675,23 @@ int main() {
             const problemsCol = collection(db, 'artifacts', appId, 'public', 'data', 'cpp_problems');
             onSnapshot(problemsCol, async (snapshot) => {
                 if (snapshot.empty) {
-                    for (const seed of SEED_PROBLEMS) {
-                        const { id, ...seedData } = seed;
-                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'cpp_problems', id), seedData);
+                    // Đồng bộ đề bài cục bộ (nếu có) hoặc đề mẫu lên Cloud lần đầu
+                    const initialList = problems.length > 0 ? problems : SEED_PROBLEMS;
+                    for (const p of initialList) {
+                        const pid = p.id || ('prob-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
+                        const { id, ...pData } = p;
+                        await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'cpp_problems', pid), pData);
                     }
                     return;
                 }
                 problems = snapshot.docs
                     .map(d => ({ id: d.id, ...d.data() }))
                     .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                saveLocalFallbackData();
                 refreshAllViews();
             }, (err) => {
                 console.warn("Firestore problems snapshot error:", err);
+                showToast("Không thể đọc dữ liệu Cloud (Kiểm tra Firestore Rules).", "warning");
                 loadLocalFallbackData();
             });
 
@@ -626,11 +700,101 @@ int main() {
                 submissions = snapshot.docs
                     .map(d => ({ id: d.id, ...d.data() }))
                     .sort((a, b) => (b.submittedAt || 0) - (a.submittedAt || 0));
+                saveLocalFallbackData();
                 refreshAllViews();
             }, (err) => {
                 console.warn("Firestore submissions snapshot error:", err);
             });
         }
+
+        // Modal cấu hình Đồng bộ Cloud trực tuyến (Cách 2: Firebase Console)
+        window.openCloudSyncModal = function() {
+            const isConnected = Boolean(db && currentUserAuth);
+            const savedCfg = localStorage.getItem('vhujudge_firebase_config') || '';
+            document.getElementById('modal-title').textContent = "Đồng bộ Đám mây Thời gian thực (Firebase Console)";
+            document.getElementById('modal-content').innerHTML = `
+                <div class="space-y-4 text-xs">
+                    <div class="p-3.5 rounded-xl ${isConnected ? 'bg-emerald-50 border-emerald-200 text-emerald-900' : 'bg-amber-50 border-amber-200 text-amber-900'} border flex items-center justify-between gap-2">
+                        <div>
+                            <div class="font-bold text-sm">${isConnected ? '✓ Đã kết nối Firebase Cloud' : 'Chưa kết nối Firebase Cloud'}</div>
+                            <p class="mt-0.5 opacity-90">${isConnected ? 'Mọi đề bài mới, điểm số và bài làm của sinh viên đều được lưu trữ trực tuyến vĩnh viễn và tự động đồng bộ thời gian thực.' : 'Dữ liệu hiện đang lưu tạm trên trình duyệt này. Kết nối Firebase để không bao giờ mất dữ liệu khi đăng xuất hoặc đưa lên GitHub.'}</p>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-slate-700 leading-relaxed">
+                        <div class="font-bold text-slate-900">Hướng dẫn kết nối nhanh (miễn phí trên Firebase Console):</div>
+                        <ol class="list-decimal pl-4 space-y-1">
+                            <li>Vào <b>Firebase Console</b> &rarr; Tạo Project mới &rarr; Bật <b>Authentication</b> (chọn <i>Anonymous</i>).</li>
+                            <li>Vào <b>Firestore Database</b> &rarr; Create database (chế độ <i>Test mode</i> để cho phép đọc/ghi).</li>
+                            <li>Vào <b>Project Settings</b> &rarr; Thêm Web App &rarr; Copy đoạn JSON <code class="px-1 bg-white rounded border font-mono-code">firebaseConfig</code> và dán vào khung bên dưới.</li>
+                        </ol>
+                    </div>
+
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1.5">Dán cấu hình JSON (firebaseConfig):</label>
+                        <textarea id="modal-firebase-config" rows="7" placeholder='{\n  "apiKey": "AIzaSy...",\n  "authDomain": "ten-project.firebaseapp.com",\n  "projectId": "ten-project",\n  "appId": "1:123456:web:abcdef"\n}' class="w-full p-3 rounded-xl border border-slate-300 font-mono-code text-[11px] focus:ring-2 focus:ring-indigo-500 outline-none bg-white">${escapeHtml(savedCfg)}</textarea>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+                        <button type="button" onclick="syncLocalDataToCloud()" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 font-semibold transition" ${isConnected ? '' : 'disabled opacity-50'}>
+                            Đẩy đề bài & điểm hiện có lên Cloud
+                        </button>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="clearCloudFirebaseConfig()" class="px-3.5 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 font-semibold">Ngắt kết nối</button>
+                            <button type="button" onclick="saveCloudFirebaseConfig()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold">Lưu & Kết nối</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('modal-overlay').classList.remove('hidden');
+        };
+
+        window.saveCloudFirebaseConfig = function() {
+            const raw = (document.getElementById('modal-firebase-config')?.value || '').trim();
+            if (!raw) {
+                showToast("Vui lòng dán đoạn JSON firebaseConfig trước khi lưu.", "warning");
+                return;
+            }
+            try {
+                const parsed = JSON.parse(raw);
+                if (!parsed.apiKey || !parsed.projectId) {
+                    throw new Error("Thiếu trường bắt buộc 'apiKey' hoặc 'projectId'.");
+                }
+                localStorage.setItem('vhujudge_firebase_config', JSON.stringify(parsed));
+                showToast("Đã lưu cấu hình Firebase! Đang tải lại trang để kết nối...", "success");
+                setTimeout(() => location.reload(), 800);
+            } catch (err) {
+                showToast("Định dạng JSON không hợp lệ: " + err.message, "error");
+            }
+        };
+
+        window.clearCloudFirebaseConfig = function() {
+            localStorage.removeItem('vhujudge_firebase_config');
+            showToast("Đã ngắt kết nối Cloud. Đang tải lại chế độ cục bộ...", "info");
+            setTimeout(() => location.reload(), 700);
+        };
+
+        window.syncLocalDataToCloud = async function() {
+            if (!db || !currentUserAuth) {
+                showToast("Chưa kết nối Firebase Cloud.", "warning");
+                return;
+            }
+            try {
+                for (const p of problems) {
+                    const pid = p.id || ('prob-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
+                    const { id, ...pData } = p;
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'cpp_problems', pid), pData);
+                }
+                for (const s of submissions) {
+                    const sid = s.id || ('sub-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6));
+                    const { id, ...sData } = s;
+                    await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'cpp_submissions', sid), sData);
+                }
+                showToast(`Đã đẩy ${problems.length} đề bài và ${submissions.length} bài nộp lên Cloud!`, "success");
+            } catch (err) {
+                showToast("Lỗi đẩy dữ liệu lên Cloud: " + err.message, "error");
+            }
+        };
 
         // ==========================================
         // 3. AUTHENTICATION & NAVIGATION
@@ -674,6 +838,7 @@ int main() {
                 document.getElementById('nav-user-role').textContent = "Giảng viên Quản lý";
                 document.getElementById('nav-user-badge').textContent = "Giảng viên";
                 updateApiKeyIndicator();
+                updateCloudStatusIndicator();
             } else {
                 document.getElementById('view-student').classList.remove('hidden');
                 document.getElementById('view-lecturer').classList.add('hidden');
@@ -791,11 +956,9 @@ int main() {
                     } catch (err) {
                         lastErr = err;
                         const msg = String(err.message);
-                        // Nếu model không tồn tại (404) hoặc không hỗ trợ, chuyển ngay sang model kế tiếp
                         if (msg.includes("404") || msg.includes("no longer avail") || msg.includes("not found")) {
                             break;
                         }
-                        // Nếu key sai quyền (400/403), dừng thử lại ngay
                         if (msg.includes("400") || msg.includes("403") || msg.includes("401")) {
                             throw err;
                         }
@@ -862,7 +1025,6 @@ int main() {
             const combined = `${title}\n${description}`.toLowerCase();
             const norm = combined.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
 
-            // 0. Range Sum Queries (Truy vấn tổng đoạn l, r)
             if (norm.includes('truy van') && (norm.includes('tong doan') || (norm.includes('l') && norm.includes('r')))) {
                 const cases = [
                     { arr: [2, -4, 5, 1, -3], queries: [[1, 3], [2, 5], [1, 5]], note: "Ví dụ 1: Mảng 5 phần tử, 3 truy vấn" },
@@ -891,7 +1053,6 @@ int main() {
                 });
             }
 
-            // 1. Spiral Matrix traversal
             if (norm.includes('xoan oc') || norm.includes('spiral')) {
                 const matrices = [
                     [[1, 2, 3], [4, 5, 6], [7, 8, 9]],
@@ -906,16 +1067,9 @@ int main() {
                     [[100, 200], [300, 400], [500, 600]]
                 ];
                 const notes = [
-                    "Ma trận vuông 3x3 cơ bản",
-                    "Ma trận chữ nhật 3x4",
-                    "Ma trận biên 1x1",
-                    "Ma trận vuông 2x2",
-                    "Ma trận vuông 4x4",
-                    "Ma trận cột 4x1",
-                    "Ma trận hàng 1x3",
-                    "Ma trận có số âm và 0",
-                    "Ma trận 4x3 số chẵn",
-                    "Ma trận 3x2 số lớn"
+                    "Ma trận vuông 3x3 cơ bản", "Ma trận chữ nhật 3x4", "Ma trận biên 1x1",
+                    "Ma trận vuông 2x2", "Ma trận vuông 4x4", "Ma trận cột 4x1",
+                    "Ma trận hàng 1x3", "Ma trận có số âm và 0", "Ma trận 4x3 số chẵn", "Ma trận 3x2 số lớn"
                 ];
                 return matrices.map((mat, i) => {
                     const r = mat.length;
@@ -931,14 +1085,11 @@ int main() {
 
             const isPrime = (n) => {
                 if (n < 2) return false;
-                for (let d = 2; d * d <= n; d++) {
-                    if (n % d === 0) return false;
-                }
+                for (let d = 2; d * d <= n; d++) { if (n % d === 0) return false; }
                 return true;
             };
             const gcd = (a, b) => {
-                a = Math.abs(a);
-                b = Math.abs(b);
+                a = Math.abs(a); b = Math.abs(b);
                 while (b !== 0) { const t = b; b = a % b; a = t; }
                 return a;
             };
@@ -1193,15 +1344,10 @@ Yêu cầu bắt buộc:
             const out = String(tc.expectedOutput ?? '').trim();
             const norm = `${title}\n${desc}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
 
-            if (!inp) {
-                errors.push("Input (stdin) đang bị để trống.");
-            }
-            if (!out) {
-                errors.push("Expected Output (stdout) đang bị để trống.");
-            }
+            if (!inp) errors.push("Input (stdin) đang bị để trống.");
+            if (!out) errors.push("Expected Output (stdout) đang bị để trống.");
             if (!inp || !out) return errors;
 
-            // Kiểm tra lỗi dán nhầm mô tả chữ thay vì dữ liệu stdin thuần túy (như "n = q = 1", "Input:", "n = 5")
             if (/(^|\s)[a-zA-Z_]\w*\s*=/.test(inp)) {
                 errors.push(`Input chứa ký hiệu gán chữ ("${inp.split('\n')[0]}"), không phải dữ liệu stdin thuần túy để C++ cin đọc.`);
             }
@@ -1213,7 +1359,6 @@ Yêu cầu bắt buộc:
             const outputLines = out.split('\n').map(l => l.trim()).filter(Boolean);
             const allInputTokens = inp.split(/\s+/).filter(Boolean);
 
-            // Luật kiểm tra riêng cho dạng bài Truy vấn tổng đoạn (Dòng 1: n, q; Dòng 2: n số; q dòng sau: l, r; Output: q dòng)
             if (norm.includes('truy van') && (norm.includes('tong doan') || (norm.includes('l') && norm.includes('r')))) {
                 const firstNums = inputLines[0].split(/\s+/).map(Number);
                 if (firstNums.length !== 2 || firstNums.some(isNaN)) {
@@ -1238,7 +1383,6 @@ Yêu cầu bắt buộc:
                                 errors.push(`Output phải có đúng ${q} dòng tương ứng ${q} truy vấn (hiện có ${outputLines.length} dòng).`);
                             }
 
-                            // Nếu đủ dữ liệu hợp lệ, tự động tính lại tổng đoạn để phát hiện sai số học!
                             if (errors.length === 0) {
                                 const pref = [0n];
                                 for (const v of arrNums) pref.push(pref[pref.length - 1] + BigInt(Math.trunc(v)));
@@ -1266,9 +1410,7 @@ Yêu cầu bắt buộc:
                         }
                     }
                 }
-            }
-            // Luật kiểm tra dạng bài Ma trận xoắn ốc
-            else if (norm.includes('xoan oc') || norm.includes('spiral')) {
+            } else if (norm.includes('xoan oc') || norm.includes('spiral')) {
                 const dims = inputLines[0].split(/\s+/).map(Number);
                 if (dims.length !== 2 || dims.some(isNaN)) {
                     errors.push(`Dòng 1 Input phải gồm 2 số kích thước ma trận r c (hiện tại: "${inputLines[0]}").`);
@@ -1295,9 +1437,7 @@ Yêu cầu bắt buộc:
                         }
                     }
                 }
-            }
-            // Luật kiểm tra dạng bài Số nguyên tố
-            else if (norm.includes('nguyen to') || norm.includes('prime')) {
+            } else if (norm.includes('nguyen to') || norm.includes('prime')) {
                 if (allInputTokens.length === 1 && !isNaN(Number(allInputTokens[0]))) {
                     const n = Number(allInputTokens[0]);
                     let prime = n >= 2 && Number.isInteger(n);
@@ -1309,9 +1449,7 @@ Yêu cầu bắt buộc:
                         errors.push(`Với N = ${n}, đáp án đúng phải là ${expected} (hiện tại: "${out}").`);
                     }
                 }
-            }
-            // Luật kiểm tra dạng bài Mảng n phần tử (dòng 1 là n, dòng 2 là n số)
-            else if ((norm.includes('mang') || norm.includes('day so')) && inputLines.length >= 2) {
+            } else if ((norm.includes('mang') || norm.includes('day so')) && inputLines.length >= 2) {
                 const n = Number(inputLines[0]);
                 if (!isNaN(n) && Number.isInteger(n) && n > 0) {
                     const elems = inputLines[1].split(/\s+/);
@@ -1343,14 +1481,12 @@ Yêu cầu bắt buộc:
             btn.innerHTML = `<svg class="w-3.5 h-3.5 animate-spin text-amber-700" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg><span>Đang rà soát...</span>`;
 
             try {
-                // Bước 1: Kiểm tra tự động bằng bộ phân tích cấu trúc & toán học cục bộ (luôn hoạt động kể cả khi không có API key)
                 const localResults = draftTestCases.map((tc, idx) => ({
                     index: idx + 1,
                     errors: localRuleCheckSingleTest(tc, idx, title, desc)
                 }));
 
                 let aiUsed = false;
-                // Bước 2: Nếu có API Key hợp lệ, kết hợp thêm Gemini AI để thẩm định sâu ngữ nghĩa & logic mọi dạng bài
                 if (isValidGeminiKeyFormat(getGeminiApiKey())) {
                     try {
                         const auditPrompt = `Bạn là giám khảo kiểm định đề thi lập trình C++.
@@ -1408,7 +1544,6 @@ Trả về JSON dạng mảng, mỗi phần tử tương ứng 1 test theo đún
                     }
                 }
 
-                // Cập nhật trạng thái kiểm tra cho từng test
                 testValidationMap = {};
                 const invalidList = [];
                 localResults.forEach((item, idx) => {
